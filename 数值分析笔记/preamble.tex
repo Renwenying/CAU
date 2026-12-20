@@ -1,0 +1,26 @@
+% 数值分析专用记号与考点框。共用版式见 course-notes.cls。
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\colorlet{NoteExam}{NoteFocus}
+\colorlet{NoteExamBack}{NoteFocusBack}
+\ifprintmode
+  \tcbset{exammarker/.style={borderline west={.7pt}{0pt}{black}}}
+\else
+  \tcbset{exammarker/.style={borderline={.35pt}{0pt}{NoteExam}}}
+\fi
+\newtcolorbox{examnote}{
+  notebox=NoteExamBack,exammarker,
+  before upper={\noindent\bfseries\color{NoteExam}考点\par\smallskip\normalfont\color{black}}
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\teacherdiff}{\textcolor{NoteFocus}{\bfseries\upshape【老师补充／差异】}}
+\newcommand{\teacherexam}{\textcolor{NoteExam}{\bfseries【老师考试要求】}}
+\newcommand{\econst}{\mathrm{e}}
+\newcommand{\diff}{\mathop{}\!\mathrm{d}}
+
+% Print-only A layout, following the current manifolds print edition.
+% Fonts, theorem body shapes, content and counters remain shared with color.
+\ifprintmode\input{print-style.tex}\fi
+

@@ -1,0 +1,1063 @@
+\chapter{插值法}\label{ch02-interpolation}
+
+\subsection*{本章导读与知识地图}
+已知离散节点上的函数值，怎样估计其他位置的函数值？先限制近似函数的类型，
+再研究解的存在唯一性、直接构造和余项。加入导数条件后得到埃尔米特插值；
+高次插值的振荡促使我们改用分段低次插值，而整体光滑性的要求又引出三次样条。
+\begin{keyidea}{知识地图}
+插值条件与次数限制
+\(\longrightarrow\) 存在唯一性
+\(\longrightarrow\) 拉格朗日基函数与牛顿承袭性
+\(\longrightarrow\) 函数值、导数值共同插值
+\(\longrightarrow\) 分段低次插值
+\(\longrightarrow\) 二阶光滑的三次样条。
+贯穿本章的问题是怎样构造，以及怎样估计和证明余项。
+\end{keyidea}
+
+\subsection*{课堂顺序与材料说明}
+本章对应课件 2-1 至 2-6，课堂从 9 月 22 日引入，经 9 月 24、29 日、
+10 月 8、13、20 日讲授，至 10 月 22 日小结。
+按数学依赖顺序，将分散在两次课中的拉格朗日余项证明合并，
+将埃尔米特余项及其证明放在构造方法之后。
+课堂反复使用「基函数」「开关性」「承袭性」解释构造，
+下文沿用这些术语。转写中的「奇函数」「乘积性」等按上下文校为相应术语。
+本章有对应课堂记录，缺课补记安排在第四章。
+等距节点的差分形式和重节点差商法仅在范围说明中记录课堂取舍。
+
+\section{插值问题与存在唯一性}\label{ch02-sec01-problem}
+
+\subsection{离散数据、插值与拟合}\label{ch02-sec01-data}
+飞机、轮船、汽车的外形设计可以先测量模型上的点，再用曲线或曲面表达外形。
+函数表只给出部分位置的函数值，查求未列位置的值也会遇到同样的问题。
+课堂将严格过点称为插值，将按某种标准靠近数据称为拟合，两者属于函数逼近。
+对给定观测值严格插值时，计算得到的函数仍可能受到观测误差影响。
+
+\begin{definition}[插值问题]\label{ch02-sec01-def-interpolation}
+给定区间 \([a,b]\) 上互异节点 \(x_0,\ldots,x_n\) 及数据 \(y_i=f(x_i)\)。
+求一个较简单的函数 \(\varphi\)，使
+\begin{equation}\label{ch02-sec01-eq-conditions}
+ \varphi(x_i)=y_i,\qquad i=0,\ldots,n.
+\end{equation}
+称为插值问题。\(\varphi\) 称为插值函数，\(f\) 为被插函数，
+\(x_i\) 为插值节点或基点，以上等式称为插值原则或插值条件。
+\end{definition}
+
+\begin{noteattention}
+仅要求过点通常不能确定唯一函数。可选类型包括代数多项式、三角多项式、
+有理函数等。本章主要限制为代数多项式及分段多项式。
+多项式便于求值、求导和积分，但次数过高时逼近效果仍需检查。
+\end{noteattention}
+
+\begin{definition}[代数多项式插值]\label{ch02-sec01-def-polynomial}
+记 \(\mathcal P_n\) 为次数不超过 \(n\) 的实系数多项式空间。
+在 \(\mathcal P_n\) 中求满足\cref{ch02-sec01-eq-conditions}的 \(P_n\)，
+称为 \(n\) 次代数多项式插值。这里的 \(n\) 给出次数上限，结果可能降次。
+\end{definition}
+
+\begin{theorem}[插值多项式的存在唯一性]\label{ch02-sec01-thm-unique}
+\(n+1\) 个互异节点及任意对应数据唯一确定一个 \(P_n\in\mathcal P_n\)。
+\end{theorem}
+\begin{proof}
+设 \(P_n(x)=a_0+a_1x+\cdots+a_nx^n\)，代入插值条件得到
+\[
+ \begin{pmatrix}
+ 1&x_0&\cdots&x_0^n\\
+ 1&x_1&\cdots&x_1^n\\
+ \vdots&\vdots&&\vdots\\
+ 1&x_n&\cdots&x_n^n
+ \end{pmatrix}
+ \begin{pmatrix}a_0\\a_1\\\vdots\\a_n\end{pmatrix}
+ =\begin{pmatrix}y_0\\y_1\\\vdots\\y_n\end{pmatrix}.
+\]
+范德蒙行列式为 \(\prod_{0\le i<j\le n}(x_j-x_i)\neq0\)，故系数存在唯一。
+\end{proof}
+课堂用解线性方程组证明存在唯一性，随后追求直接构造。
+\teacherexam\ 证明中的系数表示服务于理论论证；
+老师明确要求本学期构造题采用基函数或承袭性方法，具体见章末考试模块。
+
+\begin{example}[放宽次数后的非唯一性]\label{ch02-sec01-ex-nonunique}
+令 \(\omega_{n+1}(x)=\prod_{i=0}^n(x-x_i)\)。
+对任意多项式 \(q\)，\(P_n+\omega_{n+1}q\) 在原节点的值都不变。
+即使规定「次数至少为某值」，也不能据此得到上述唯一性。
+\end{example}
+
+\section{拉格朗日插值与导数型余项}\label{ch02-sec02-lagrange}
+
+\subsection{从直线到基函数}\label{ch02-sec02-basis}
+\begin{example}[线性插值的对称形式]\label{ch02-sec02-ex-linear}
+在两个互异节点 \(x_0,x_1\) 上，由点斜式
+\[
+ L_1(x)=y_0+\frac{y_1-y_0}{x_1-x_0}(x-x_0)
+\]
+整理为
+\[
+ L_1(x)=y_0\frac{x-x_1}{x_0-x_1}
+       +y_1\frac{x-x_0}{x_1-x_0}.
+\]
+这是连接 \((x_0,y_0)\)、\((x_1,y_1)\) 的直线。两项分别控制一个数据的贡献。
+\end{example}
+
+\begin{definition}[拉格朗日基函数]\label{ch02-sec02-def-basis}
+对互异的 \(x_0,\ldots,x_n\)，定义
+\begin{equation}\label{ch02-sec02-eq-basis}
+ l_i(x)=\prod_{\substack{0\le j\le n\\j\ne i}}
+       \frac{x-x_j}{x_i-x_j},\qquad i=0,\ldots,n.
+\end{equation}
+它们满足 \(l_i(x_j)=\delta_{ij}\)，其中同下标时 \(\delta_{ij}=1\)，
+异下标时为零。课堂称这种节点取值性质为「开关性」。
+\end{definition}
+
+\begin{example}[二次基函数的构造]\label{ch02-sec02-ex-quadratic}
+三个互异节点下，要求 \(l_0(x_1)=l_0(x_2)=0\)，先写
+\(l_0(x)=c(x-x_1)(x-x_2)\)。再由 \(l_0(x_0)=1\) 得
+\[
+ c=\frac1{(x_0-x_1)(x_0-x_2)}.
+\]
+另两个基函数同理，故
+\[
+ L_2(x)=
+ y_0\frac{(x-x_1)(x-x_2)}{(x_0-x_1)(x_0-x_2)}
+ +y_1\frac{(x-x_0)(x-x_2)}{(x_1-x_0)(x_1-x_2)}
+ +y_2\frac{(x-x_0)(x-x_1)}{(x_2-x_0)(x_2-x_1)}.
+\]
+一般情况下图像为抛物线，数据特殊时可降为直线或常数。
+\end{example}
+
+\begin{theorem}[拉格朗日插值公式]\label{ch02-sec02-thm-formula}
+满足给定 \(n+1\) 个节点条件的插值多项式为
+\begin{equation}\label{ch02-sec02-eq-formula}
+ L_n(x)=\sum_{i=0}^n y_i l_i(x).
+\end{equation}
+\end{theorem}
+\begin{proof}
+每个 \(l_i\) 的次数为 \(n\)，所以和式属于 \(\mathcal P_n\)。
+在节点 \(x_j\) 处，和式只有第 \(j\) 项贡献 \(y_j\)。
+由\cref{ch02-sec01-thm-unique}即得结论。
+若一个线性组合 \(\sum c_i l_i=0\)，逐节点代入得全部 \(c_i=0\)，
+因此这些基函数也是 \(\mathcal P_n\) 的一组基。
+\end{proof}
+
+\begin{proposition}[多项式的再现性质]\label{ch02-sec02-prop-reproduction}
+若 \(p\in\mathcal P_n\)，则 \(\sum_{i=0}^n p(x_i)l_i(x)=p(x)\)。
+特别地，当 \(n\ge1\) 时，
+\[
+ \sum_i l_i(x)=1,\qquad \sum_i x_i l_i(x)=x,
+\]
+当 \(n\ge2\) 时还有 \(\sum_i x_i^2l_i(x)=x^2\)。
+\end{proposition}
+\begin{proof}
+等式两边均属于 \(\mathcal P_n\)，且在全部节点相同，利用唯一性。
+\end{proof}
+课堂用 \(f(x)=x^2\) 说明，当次数上限至少为二时插值结果就是原函数；
+用一次插值时一般存在误差。上述恒等式也可用于简化表面上很长的求和题。
+
+\subsection{余项公式及完整证明}\label{ch02-sec02-remainder}
+\begin{definition}[插值余项]\label{ch02-sec02-def-remainder}
+定义 \(R_n(x)=f(x)-L_n(x)\) 为插值余项。
+这里用准确函数值减去插值值，与第一章的近似值减准确值的误差约定相反，
+但两者的绝对值相同。\(L_n\) 的下标表示次数上限，\(R_n\) 的下标标识相应插值，
+余项通常不是多项式。
+\end{definition}
+
+\begin{theorem}[导数型插值余项]\label{ch02-sec02-thm-remainder}
+设包含节点及待求点 \(x\) 的闭区间为 \(I\)，
+\(f\in C^{n+1}(I)\)。则存在 \(\xi\in I\) 的内部，使
+\begin{equation}\label{ch02-sec02-eq-remainder}
+ R_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\omega_{n+1}(x),\qquad
+ \omega_{n+1}(x)=\prod_{i=0}^n(x-x_i).
+\end{equation}
+\(\xi\) 一般随 \(x\) 改变。
+\end{theorem}
+\begin{proof}
+若 \(x=x_i\)，等式两边为零。以下固定一个非节点 \(x\)，令
+\[
+ K=\frac{f(x)-L_n(x)}{\omega_{n+1}(x)},\qquad
+ \Phi(t)=f(t)-L_n(t)-K\omega_{n+1}(t).
+\]
+固定 \(x\) 后 \(K\) 对变量 \(t\) 是常数。\(\Phi\) 在 \(n+1\) 个互异节点及 \(x\)
+处都为零，共有 \(n+2\) 个互异零点。
+按顺序排列零点，在每两个相邻零点间用罗尔定理，
+得 \(\Phi'\) 至少有 \(n+1\) 个零点。
+继续得到 \(\Phi''\) 至少有 \(n\) 个零点，直到
+\(\Phi^{(n+1)}\) 至少有一个零点 \(\xi\)。
+由于 \(L_n^{(n+1)}=0\)，\(\omega_{n+1}^{(n+1)}=(n+1)!\)，
+\[
+ 0=\Phi^{(n+1)}(\xi)=f^{(n+1)}(\xi)-K(n+1)!.
+\]
+解出 \(K\) 并代回即得公式。
+\end{proof}
+\sourcehint{9 月 29 日两段课堂逐字稿与手写第 12–14 页。上述连续可导假设便于统一使用罗尔定理；
+课件采用闭区间连续、开区间存在相应阶导数的表述。}
+
+若 \(M_{n+1}\) 控制 \(|f^{(n+1)}|\)，则
+\[
+ |R_n(x)|\le \frac{M_{n+1}}{(n+1)!}|\omega_{n+1}(x)|.
+\]
+课堂希望把余项写成乘积形式，以便分别控制因子。多次粗放估计可能导致上界过大。
+
+\begin{noteattention}
+余项在节点处为零，但非节点处也可能偶然为零。
+例如 \(f(x)=\sin x\) 在 \(0,2\pi,4\pi\) 上插值得 \(L_2=0\)，
+而在区间内的非节点 \(\pi\) 处误差也为零。
+课件「非多项式除节点外均有误差」应理解为一般情况下不能保证节点外精确。
+\end{noteattention}
+
+\subsection{选点与课堂误差计算}\label{ch02-sec02-examples}
+\begin{proposition}[表值误差的传播]\label{ch02-sec02-prop-data-error}
+若实际使用的表值为 \(\widetilde y_i=y_i+\delta_i\)，且
+\(|\delta_i|\le\varepsilon_i\)，记
+\(\widetilde L_n=\sum_i\widetilde y_i l_i\)，则
+\[
+ |f(x)-\widetilde L_n(x)|
+ \le |f(x)-L_n(x)|+\sum_i\varepsilon_i|l_i(x)|.
+\]
+\end{proposition}
+\begin{proof}
+由 \(\widetilde L_n-L_n=\sum_i\delta_i l_i\) 及三角不等式即得。
+\end{proof}
+第一项是准确节点值下的插值截断误差，第二项来自输入表值。
+内插的线性基函数非负且和为一；高次基函数则可取负值，
+所以即使 \(\sum_i l_i=1\)，也不能把 \(\sum_i|l_i|\) 一律写成一。
+
+\begin{definition}[内插与外插]\label{ch02-sec02-def-extrapolation}
+令 \(a_\ast=\min_i x_i\)，\(b_\ast=\max_i x_i\)。
+待求点在 \((a_\ast,b_\ast)\) 内称为内插，处于节点跨度之外称为外插。
+端点本身就是已知节点。
+\end{definition}
+对给定的低次插值，课堂建议选附近节点，尽量让待求点位于所用节点跨度的中部。
+还应考虑导数因子的上界。该建议用于选点，具体误差仍用余项估计。
+
+\begin{example}[为 \(f(4.8)\) 选点]\label{ch02-sec02-ex-select}\raggedright
+课件给出
+\[
+\begin{array}{c|rrrrrr}
+x&2&3&4&5&6&7\\ \hline
+f(x)&10&15&18&22&20&16
+\end{array}
+\]
+线性插值选 \(4,5\)，二次选 \(4,5,6\)，三次选 \(3,4,5,6\)，
+相应节点乘积在 \(4.8\) 处为 \(-0.16,0.192,0.3456\)。
+它们分别还要乘二、三、四阶导数的系数，不能只比较三个乘积就断定哪次一定更准。
+\end{example}
+
+\begin{example}[正弦函数的线性插值误差]\label{ch02-sec02-ex-sine}
+在 \(0,1\) 上对 \(f(x)=\sin x\) 做线性插值，
+\(L_1(x)=x\sin1\)。在 \(x=1/2\) 处
+\[
+ R_1(1/2)=\frac{-\sin\xi}{2}\left(\frac12\right)\left(-\frac12\right).
+\]
+取课堂使用的 \(|\sin\xi|\le1\) 得 \(|R_1(1/2)|\le1/8\)。
+这个上界来自插值余项；直接计算 \(\sin(1/2)-\sin1/2\) 时，
+第二项应明确写为 \((\sin1)/2\)，避免与第一项混淆。
+\end{example}
+
+\begin{example}[用表值估计 \(\ln10.5\)]\label{ch02-sec02-ex-log}
+已知 \(f(10)\approx2.303,\ f(11)\approx2.398\)，线性插值给出
+\[
+ \widetilde L_1(10.5)=\frac{2.303+2.398}{2}=2.3505.
+\]
+对于准确节点值构成的 \(L_1\)，由 \(f''(x)=-1/x^2\) 得
+\[
+ |f(10.5)-L_1(10.5)|
+ \le \frac1{2\cdot10^2}\left|\frac12\left(-\frac12\right)\right|=0.00125.
+\]
+若表值按最后一位四舍五入，每个节点误差限为 \(0.0005\)。
+两个基函数在中点均为 \(1/2\)，表值误差贡献不超过 \(0.0005\)，
+故总误差限可取 \(0.00175<0.005\)，能保证三位有效数字。
+课堂主要估计截断误差，这里另计表值误差以区分两种来源。
+\end{example}
+
+\begin{example}[零端点函数的不等式]\label{ch02-sec02-ex-bound}
+设 \(f\in C^2[a,b]\)，\(f(a)=f(b)=0\)，记 \(M=\max_{[a,b]}|f''|\)。
+以 \(a,b\) 为节点的线性插值为零，故
+\[
+ f(x)=\frac{f''(\xi)}2(x-a)(x-b),\qquad
+ |f(x)|\le\frac M2(x-a)(b-x).
+\]
+由 \((x-a)(b-x)\le(b-a)^2/4\)，得到
+\[
+ \max_{[a,b]}|f(x)|\le \frac{(b-a)^2}{8}\max_{[a,b]}|f''(x)|.
+\]
+课堂借此说明插值余项也能用于证明函数不等式。
+\end{example}
+
+\begin{example}[线性和二次插值估计 \(\ln11.5\)]\label{ch02-sec02-ex-logquadratic}\raggedright
+课件列出 \(x=10,11,12,13,14\) 处表值
+\(2.3062,2.3979,2.4849,2.5649,2.6391\)。
+其中首项与 \(\ln10\) 不符，以下使用其余可核对的表值。
+线性用 \(11,12\)，得到
+\[
+ \widetilde L_1(11.5)=\frac{2.3979+2.4849}{2}=2.4414,\qquad
+ |R_1(11.5)|\le\frac1{8\cdot11^2}\approx0.00103306.
+\]
+二次可选 \(11,12,13\)。在 \(11.5\) 处，三个基函数值为
+\(3/8,3/4,-1/8\)，所以
+\[
+ \widetilde L_2(11.5)
+ =\frac38(2.3979)+\frac34(2.4849)-\frac18(2.5649)=2.442275.
+\]
+因 \(f'''(x)=2/x^3\)，
+\[
+ |R_2(11.5)|\le\frac{2}{6\cdot11^3}
+ \left|\left(\frac12\right)\left(-\frac12\right)\left(-\frac32\right)\right|
+ =\frac{0.125}{1331}\approx0.0000939144.
+\]
+若表值误差限均为 \(0.00005\)，线性总误差限增加 \(0.00005\)，
+二次总误差限增加 \((3/8+3/4+1/8)0.00005=0.0000625\)。
+与 \(\ln11.5\approx2.442347035\) 比较，本例二次结果确实更接近。
+\todo{待核对：课件 2-2 第 35 张的 \(\ln10\) 表值疑为笔误，原列 \(2.3062\)。}
+\end{example}
+\teacherdiff\ 9 月 29 日讨论了 \(10,11,12\) 和 \(11,12,13\) 两组选点，
+并提到结果接近时可取平均。两种插值式的平均仍插值于共同节点，
+但通常不再满足其中任一整组的全部条件，其误差应另算。
+本例选择 \(11,12,13\) 并完整写出一组计算。
+
+\section{差商与牛顿插值}\label{ch02-sec03-newton}
+\subsection{差商、对称性与导数关系}\label{ch02-sec03-difference}
+\begin{definition}[差商]\label{ch02-sec03-def-divided}
+对互异节点，零阶差商 \(f[x_i]=f(x_i)\)，一阶差商为
+\[
+ f[x_i,x_j]=\frac{f(x_j)-f(x_i)}{x_j-x_i}.
+\]
+逐阶定义
+\begin{equation}\label{ch02-sec03-eq-divided}
+ f[x_0,\ldots,x_k]=
+ \frac{f[x_1,\ldots,x_k]-f[x_0,\ldots,x_{k-1}]}{x_k-x_0}.
+\end{equation}
+\(k\) 阶差商使用 \(k+1\) 个互异节点。课堂也提及「均差」这一叫法。
+\end{definition}
+例如二阶差商为
+\[
+ f[x_0,x_1,x_2]=\frac{
+ (f(x_2)-f(x_1))/(x_2-x_1)
+ -(f(x_1)-f(x_0))/(x_1-x_0)}{x_2-x_0}.
+\]
+
+\begin{proposition}[差商的基本性质]\label{ch02-sec03-prop-properties}
+差商对节点排列具有对称性，并可由低阶差商递推得到。
+若 \(f\in C^k(I)\)，则存在节点跨度内部的 \(\xi\)，使
+\[
+ f[x_0,\ldots,x_k]=\frac{f^{(k)}(\xi)}{k!},\qquad k\ge1.
+\]
+\end{proposition}
+\begin{proof}
+由递推式归纳可得
+\[
+ f[x_0,\ldots,x_k]=
+ \sum_{i=0}^k\frac{f(x_i)}{\prod_{0\le j\le k,\ j\ne i}(x_i-x_j)}.
+\]
+归纳时，中间项通分产生因子 \(x_k-x_0\)，与递推分母约去；
+两个端点项直接得到相应分母。此式对节点置换不变。
+它也等于 \(L_k\) 的最高次项系数。\(f-L_k\) 在 \(k+1\) 个节点为零，
+反复用罗尔定理得 \(f^{(k)}(\xi)-k!f[x_0,\ldots,x_k]=0\)。
+\end{proof}
+\sourcehint{性质据课件 2-3 与 10 月 8 日课堂；推导展开用于核对结论。}
+\begin{example}[差商识别次数]\label{ch02-sec03-ex-cubic}
+对 \(f(x)=x^3\)，任意四个互异节点上的三阶差商为 \(1\)，
+任意五个互异节点上的四阶差商为零。
+对一个次数为 \(d\) 的多项式，\(d\) 阶差商为其首项系数，更高阶为零。
+仅在有限数据中发现某几项差商为零，不能推出未知原函数全局就是这个多项式。
+\end{example}
+
+\subsection{承袭性与余项}\label{ch02-sec03-construction}
+已有 \(N_{k-1}\) 时，新多项式应保留旧节点值，因此修正项在旧节点全为零。
+取
+\[
+ N_k(x)=N_{k-1}(x)+c_k\prod_{j=0}^{k-1}(x-x_j).
+\]
+由新条件 \(N_k(x_k)=f(x_k)\) 决定 \(c_k\)。
+课堂称这个过程为「继承和修正」，即承袭性。
+
+\begin{theorem}[牛顿插值与差商型余项]\label{ch02-sec03-thm-newton}
+牛顿插值式为
+\begin{equation}\label{ch02-sec03-eq-newton}
+ N_n(x)=f[x_0]+\sum_{k=1}^n f[x_0,\ldots,x_k]\prod_{j=0}^{k-1}(x-x_j).
+\end{equation}
+对非节点 \(x\)，有恒等式
+\begin{equation}\label{ch02-sec03-eq-remainder}
+ f(x)-N_n(x)=f[x_0,\ldots,x_n,x]\omega_{n+1}(x).
+\end{equation}
+\end{theorem}
+\begin{proof}
+差商定义给出 \(f(x)=f[x_0]+(x-x_0)f[x_0,x]\)。
+再对末尾差商使用递推关系与对称性，得
+\[
+ f[x_0,x]=f[x_0,x_1]+(x-x_1)f[x_0,x_1,x].
+\]
+逐项代入，直到第 \(n\) 阶，得到两式。
+多项式部分在全部节点满足条件，由唯一性即为插值多项式。
+\end{proof}
+差商型余项只需要涉及各点的函数值。
+有足够可导性时，\cref{ch02-sec03-prop-properties}将余项系数化为
+\(f^{(n+1)}(\xi)/(n+1)!\)，与导数型余项相同。
+同一组节点下 \(N_n=L_n\)，两者的误差也完全相同。
+差商型恒等式本身并不自动提供可计算的误差上界，因为其中还包含未知的 \(f(x)\)。
+
+\begin{noteattention}
+\textbf{节点增加与停止。} 新增一个节点可在牛顿式后加一项；
+拉格朗日的直接基函数写法需更新各基函数。
+差商表能看出这组数据的插值多项式是否降次，但原函数是否适合用较低次多项式近似，
+还需要误差或数据背景，不能一见连续几项为零就停止采集数据。
+\end{noteattention}
+
+\begin{example}[完整差商表与二次近似]\label{ch02-sec03-ex-table}
+课件给定 \(x=0,2,4,5,6\)，对应 \(f=1,5,9,-4,13\)。
+递推计算例如
+\[
+ \begin{aligned} f[4,5]&=-13,\qquad f[5,6]=17,\\
+ f[2,4,5]&=\frac{-13-2}{5-2}=-5,\\
+ f[2,4,5,6]&=\frac{15-(-5)}{6-2}=5.\end{aligned}
+\]
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(x_i\)&\(f_i\)&一阶&二阶&三阶&四阶\\ \midrule
+0&1\\
+2&5&2\\
+4&9&2&0\\
+5&-4&-13&-5&-1\\
+6&13&17&15&5&1\\ \bottomrule
+\end{tabular}
+\end{center}
+全部节点的牛顿式为
+\[
+ N_4(x)=1+2x-x(x-2)(x-4)+x(x-2)(x-4)(x-5).
+\]
+用 \(2,4,5\) 三个节点做二次插值，
+\[
+ N_2(x)=5+2(x-2)-5(x-2)(x-4),\qquad N_2(3)=12.
+\]
+若只给前三个节点 \(0,2,4\)，则它们共线，插值式为 \(1+2x\)，
+在 \(3\) 处得到 \(7\)。增加数据后，先前三点共线不足以保证后续数据仍共线。
+\end{example}
+\sourcehint{课件 2-3 第 6–17 张。差商表和例题按课件完整保留。}
+
+\subsection*{课堂范围说明}
+10 月 8 日与 22 日老师说明，教材 §2.3.4 等距节点的差分形式未展开。
+它利用等距结构简化差商计算，本章保留这一说明，后续如补讲再加入公式。
+重节点差商构造埃尔米特插值也被提及为参考书方法，本学期没有讲授。
+
+\section{埃尔米特插值}\label{ch02-sec04-hermite}
+
+\subsection{条件、重零点与基函数}\label{ch02-sec04-basis}
+\begin{definition}[埃尔米特插值]\label{ch02-sec04-def-hermite}
+插值条件同时包含函数值及导数值，称为埃尔米特插值。
+标准情形在 \(n+1\) 个互异节点给出 \(y_i=f(x_i)\) 和 \(d_i=f'(x_i)\)，
+求 \(H_{2n+1}\in\mathcal P_{2n+1}\)，满足
+\(H_{2n+1}(x_i)=y_i,\ H_{2n+1}'(x_i)=d_i\)。
+不同节点也可提供不同阶数的导数条件。
+\end{definition}
+若一个多项式及其直到 \(r-1\) 阶导数在 \(a\) 为零，它含因子 \((x-a)^r\)。
+使用这个规则时，需要从函数值开始连续给出零条件。
+单独给出 \(p''(a)=0\)，不能推出 \(a\) 为三重零点。
+任意缺阶导数条件也不能仅凭条件个数断言解存在唯一。
+
+\begin{example}[三个条件的二次插值，两种构造]\label{ch02-sec04-ex-three}
+给定 \(H_2(0)=y_0,\ H_2(1)=y_1,\ H_2'(0)=d_0\)。
+基函数法设
+\[
+ H_2=y_0\alpha_0+y_1\alpha_1+d_0\beta_0.
+\]
+每列基函数的开关条件为
+\[
+\begin{array}{c|rrr}
+ &\alpha_0&\alpha_1&\beta_0\\ \hline
+p(0)&1&0&0\\
+p(1)&0&1&0\\
+p'(0)&0&0&1
+\end{array}
+\]
+\(\alpha_1(0)=\alpha_1'(0)=0\)，所以 \(\alpha_1=cx^2\)，由 \(\alpha_1(1)=1\) 得 \(c=1\)。
+\(\beta_0(0)=\beta_0(1)=0\)，所以 \(\beta_0=cx(x-1)\)，
+由 \(\beta_0'(0)=1\) 得 \(c=-1\)。
+最后 \(\alpha_0=1-\alpha_1=1-x^2\)，直接检验全部条件，得到
+\[
+ H_2(x)=y_0(1-x^2)+y_1x^2+d_0x(1-x).
+\]
+承袭性法先由两个函数值取 \(L_1=y_0+(y_1-y_0)x\)，再令
+\[
+ H_2=L_1+cx(x-1),\qquad
+ H_2'(0)=y_1-y_0-c=d_0,
+\]
+得 \(c=y_1-y_0-d_0\)。代回后与基函数式完全一致。
+\end{example}
+
+\begin{example}[两点函数值和一阶导数的四个基函数]\label{ch02-sec04-ex-four}
+记 \(h=b-a>0,\ t=(x-a)/h\)。四个基函数为
+\[
+\begin{aligned}
+ \alpha_0&=1-3t^2+2t^3,&\alpha_1&=3t^2-2t^3,\\
+ \beta_0&=h(t-2t^2+t^3),&\beta_1&=h(-t^2+t^3).
+\end{aligned}
+\]
+于是
+\begin{equation}\label{ch02-sec04-eq-cubic}
+ H_3(x)=y_0\alpha_0+y_1\alpha_1+d_0\beta_0+d_1\beta_1.
+\end{equation}
+例如 \(\alpha_0\) 在 \(b\) 处有二重零点，设
+\(\alpha_0=(x-b)^2(Ax+B)\)，再用在 \(a\) 的值为 \(1\)、导数为 \(0\)
+求出两个系数。其余基函数同理。
+\(\beta_i\) 的 \(h\) 因子保证对 \(x\) 求导后的开关值为 \(1\)。
+四个基函数的函数值与导数值依次为单位矩阵各列，故代回立即核对四个条件。
+
+再用承袭性，先按\cref{ch02-sec04-ex-three}的思想满足三个条件得 \(H_2\)，
+新增 \(b\) 点导数时写
+\[
+ H_3=H_2+c(x-a)^2(x-b),\qquad
+ c=\frac{d_1-H_2'(b)}{(b-a)^2}.
+\]
+旧条件保留，新增条件由 \(c\) 调整。
+\end{example}
+
+\begin{theorem}[标准埃尔米特基函数公式]\label{ch02-sec04-thm-general}
+令 \(l_i\) 为同一组节点的拉格朗日基函数，定义
+\[
+ \alpha_i(x)=\bigl[1-2l_i'(x_i)(x-x_i)\bigr]l_i(x)^2,\qquad
+ \beta_i(x)=(x-x_i)l_i(x)^2.
+\]
+则标准问题的唯一解为
+\begin{equation}\label{ch02-sec04-eq-general}
+ H_{2n+1}(x)=\sum_{i=0}^n\bigl[y_i\alpha_i(x)+d_i\beta_i(x)\bigr].
+\end{equation}
+\end{theorem}
+\begin{proof}
+在其他节点 \(x_j\) 上，\(l_i^2\) 的二重零点同时关闭函数值与导数贡献。
+在 \(x_i\) 上，\(\beta_i(x_i)=0,\ \beta_i'(x_i)=1\)。
+令 \(\alpha_i=(A+B(x-x_i))l_i^2\)，由
+\(\alpha_i(x_i)=1\) 得 \(A=1\)，由
+\(\alpha_i'(x_i)=B+2l_i'(x_i)=0\) 得 \(B=-2l_i'(x_i)\)。
+各项次数不超过 \(2n+1\)，故和式满足所有条件。
+若有两解，其差有 \(n+1\) 个二重零点，含因子 \(\omega_{n+1}^2\)。
+该因子次数为 \(2n+2\)，而差的次数不超过 \(2n+1\)，只能为零。
+\end{proof}
+\sourcehint{10 月 13 日两节与手写第 18–19 页。一般基函数的构造按开关性展开。}
+
+\subsection{承袭性算例与泰勒插值}\label{ch02-sec04-successive}
+修正项应在所有已满足的条件上关闭，再用新条件确定系数。
+若旧条件给出 \(a\) 处从函数值到 \(r-1\) 阶的导数，修正项须含 \((x-a)^r\)。
+新条件是导数时，还要核对该修正项的对应导数系数确实非零。
+
+\begin{example}[零条件使构造简化]\label{ch02-sec04-ex-zero}
+课件及课堂给出
+\[
+ H_3(0)=0,\quad H_3(1)=0,\quad H_3'(1)=0,\quad H_3(2)=1.
+\]
+先用前三个零条件得 \(H_2=0\)，新增 \(2\) 处的值时设
+\(H_3=cx(x-1)^2\)。由 \(H_3(2)=2c=1\)，得
+\[
+ H_3(x)=\tfrac12x(x-1)^2.
+\]
+换个次序，先由三个函数值 \(0,0,1\) 得 \(L_2=x(x-1)/2\)，
+再令 \(H_3=L_2+cx(x-1)(x-2)\)。
+由 \(H_3'(1)=1/2-c=0\) 得 \(c=1/2\)，得到相同结果。
+基函数法则只需求控制 \(2\) 点函数值的那个基函数，
+其余数据虽为零，开关条件仍要全部写出。
+\end{example}
+
+\begin{definition}[泰勒插值]\label{ch02-sec04-def-taylor}
+在一个点 \(a\) 连续给定函数值及直到 \(r\) 阶导数时，取
+\[
+ T_r(x)=\sum_{k=0}^r\frac{f^{(k)}(a)}{k!}(x-a)^k.
+\]
+它在 \(a\) 处满足所有这些导数条件，是单节点的埃尔米特插值。
+\end{definition}
+
+\begin{example}[同一点有二阶导数时的两条路线]\label{ch02-sec04-ex-taylor}
+给定 \(f(a)=y_0,f'(a)=d_0,f''(a)=q_0,f(b)=y_1\)，\(a\ne b\)。
+先一次性使用 \(a\) 处的三个条件，
+\[
+ T_2=y_0+d_0(x-a)+\tfrac12q_0(x-a)^2,\qquad
+ H_3=T_2+\frac{y_1-T_2(b)}{(b-a)^3}(x-a)^3.
+\]
+也可先过两个函数值作 \(L_1\)，再写
+\[
+ H_2=L_1+c_1(x-a)(x-b),\quad
+ c_1=\frac{d_0-L_1'(a)}{a-b},
+\]
+最后写
+\[
+ H_3=H_2+c_2(x-a)^2(x-b),\quad
+ c_2=\frac{q_0-H_2''(a)}{2(a-b)}.
+\]
+每步只调整新增的条件。
+课堂同时要求练习用基函数写四个条件的贡献。
+令 \(t=(x-a)/(b-a)\)，对应四个基函数可写为
+\(1-t^3,\ (b-a)(t-t^3),\ (b-a)^2(t^2-t^3)/2,\ t^3\)，
+分别乘 \(y_0,d_0,q_0,y_1\)。
+\end{example}
+
+\begin{example}[首项系数为一的四次多项式]\label{ch02-sec04-ex-monic}
+要求 \(H_4(a)=H_4'(a)=H_4''(a)=0,\ H_4'(b)=0\)，且 \(a\ne b\)。
+先用 \(a\) 处零条件得 \(T_2=0\)。
+最高次项系数为一，故设 \(H_4=(x-a)^3(x-c)\)。
+\[
+ H_4'(b)=(b-a)^2\bigl[3(b-c)+(b-a)\bigr]=0
+ \quad\Longrightarrow\quad c=\frac{4b-a}{3}.
+\]
+若 \(b\) 处的零条件上移为 \(H_4(b)=0\)，则 \(c=b\)。
+若下移为 \(H_4''(b)=0\)，由
+\(H_4''(b)=6(b-a)(2b-a-c)\) 得 \(c=2b-a\)。
+最高次项系数条件提供了额外一个约束。
+\end{example}
+
+\begin{example}[两节点四条件的数值例]\label{ch02-sec04-ex-four-numeric}
+课件 2-4 第 11 张给出 \(H(0)=H'(0)=0,\ H(1)=H'(1)=1\)。
+先取两个函数值的线性插值 \(L_1=x\)。
+令 \(H_2=x+cx(x-1)\)，由 \(H_2'(0)=1-c=0\) 得 \(c=1\)，即 \(H_2=x^2\)。
+再令 \(H_3=x^2+dx^2(x-1)\)，由 \(H_3'(1)=2+d=1\)，得 \(d=-1\)。
+故 \(H_3=2x^2-x^3\)。也可在四基函数公式中代入 \(y_0=d_0=0,y_1=d_1=1\)，
+得 \(\alpha_1+\beta_1=3x^2-2x^3+x^3-x^2\)，与前式一致。
+\end{example}
+
+\begin{example}[四个函数值再加一个导数值]\label{ch02-sec04-ex-four-nodes}
+课件 2-4 第 13 张给出 \(H(0)=0,H(1)=1,H(2)=2,H(3)=3,H'(2)=0\)。
+四个函数值均由 \(P_3=x\) 满足。保留旧条件，设
+\[
+ H_4=x+cx(x-1)(x-2)(x-3).
+\]
+节点乘积在 \(2\) 处的一阶导为 \(2\cdot1\cdot(-1)=-2\)，
+所以 \(H_4'(2)=1-2c=0\)，得 \(c=1/2\)。
+不能看到四个函数值共线就忽略新增的导数条件。
+\end{example}
+
+\begin{example}[课件四节点、两导数条件的承袭构造]\label{ch02-sec04-ex-six}
+课件 2-4 给出节点 \(-1,0,1,2\)，函数值 \(10,14,16,15\)，
+并在 \(-1,1\) 处给导数 \(1,0.1\)。
+先作差商表，其首行有效系数为 \(10,4,-1,-1/6\)，所以
+\[
+ P_3=10+4(x+1)-(x+1)x-\tfrac16(x+1)x(x-1).
+\]
+令 \(w=(x+1)x(x-1)(x-2)\)，先加 \(-1\) 处导数，
+\[
+ H_4=P_3+cw,\qquad
+ P_3'(-1)=\tfrac{14}{3},\quad w'(-1)=-6,\quad c=\tfrac{11}{18}.
+\]
+再加 \(1\) 处导数，
+\[
+ H_5=H_4+d(x+1)w,\quad
+ H_4'(1)=-\tfrac59,\quad ((x+1)w)'|_{x=1}=-4,
+\]
+故 \(d=(1/10+5/9)/(-4)=-59/360\)。
+保留此因式形式，直接核对六个条件即可。
+展开修正系数，\(H_5=P_3+(Ax+B)w\)，其中
+\(A=-59/360,\ B=161/360\)，与课件一致。
+\end{example}
+\sourcehint{课件 2-4 第 11–19 张的表格文字及嵌入公式图元，
+10 月 13 日承袭性课堂。第 12 张对应前面的零条件例，第 17 张对应同点二阶导数例。}
+\subsection{余项的书写与证明}\label{ch02-sec04-remainder}
+\begin{proposition}[连续阶导数条件下的存在唯一性]\label{ch02-sec04-prop-general-unique}
+在互异节点 \(x_i\) 处各给定从零阶至 \(r_i-1\) 阶的导数数据，
+令 \(m=\sum_i r_i\)。则存在唯一的 \(H\in\mathcal P_{m-1}\) 满足全部条件。
+\end{proposition}
+\begin{proof}
+将 \(\mathcal P_{m-1}\) 中的多项式映到其全部给定阶数的导数值，
+得到到 \(\mathbb R^m\) 的线性映射。核中多项式含因子
+\(\prod_i(x-x_i)^{r_i}\)，次数为 \(m\)，故核只有零多项式。
+定义域与值域同为 \(m\) 维，单射于是为满射，存在唯一性得证。
+\end{proof}
+这一论证仅用于补全条件与解之间的逻辑关系；具体构造仍用课堂要求的两种方法。
+
+\begin{theorem}[连续阶导数条件的埃尔米特余项]\label{ch02-sec04-thm-remainder}
+在互异节点 \(x_i\) 上给定从零阶到 \(r_i-1\) 阶的连续导数条件，
+令 \(m=\sum_i r_i\)，\(H\in\mathcal P_{m-1}\) 满足全部条件。
+若 \(f\in C^m(I)\)，\(I\) 包含所有节点与待求点，则
+\begin{equation}\label{ch02-sec04-eq-remainder}
+ f(x)-H(x)=\frac{f^{(m)}(\xi)}{m!}\prod_i(x-x_i)^{r_i}.
+\end{equation}
+这里 \(\xi\) 可取在节点与待求点所张成区间的内部；固定不同的 \(x\)，
+相应的 \(\xi\) 可以不同，也不要求唯一。
+\end{theorem}
+\begin{proof}
+节点处两边为零。固定非节点 \(x\)，令
+\[
+ W(t)=\prod_i(t-x_i)^{r_i},\quad
+ K=\frac{f(x)-H(x)}{W(x)},\quad
+ \Phi(t)=f(t)-H(t)-KW(t).
+\]
+\(\Phi\) 在 \(x_i\) 处的零点重数至少为 \(r_i\)，并在 \(x\) 处为零，
+按重数共至少 \(m+1\) 个零点。
+反复使用带重数的罗尔计数，求导一次后，
+每个 \(r_i\) 重零点保留至少 \(r_i-1\) 重，相邻不同零点间另有一个零点；
+所以总重数每次最多减少一。连续求 \(m\) 阶导数，得到某个 \(\xi\) 满足
+\[
+ 0=\Phi^{(m)}(\xi)=f^{(m)}(\xi)-Km!,
+\]
+因为 \(H^{(m)}=0,\ W^{(m)}=m!\)。解出 \(K\) 即得结论。
+\end{proof}
+\sourcehint{老师 10 月 13 日给出余项形式，要求自行证明并明确考试考查；
+此处沿课堂拉格朗日辅助函数路线补齐证明，10 月 20、22 日再次强调。}
+对\cref{ch02-sec04-ex-three}有
+\[
+ R_2(x)=\frac{f'''(\xi)}{3!}x^2(x-1).
+\]
+两点各有函数与一阶导数时，有
+\[
+ R_3(x)=\frac{f^{(4)}(\xi)}{4!}(x-a)^2(x-b)^2.
+\]
+标准 \(n+1\) 节点情形的余项为
+\[
+ R_{2n+1}(x)=\frac{f^{(2n+2)}(\xi)}{(2n+2)!}\omega_{n+1}(x)^2.
+\]
+单节点泰勒插值对应
+\(f(x)-T_r(x)=f^{(r+1)}(\xi)(x-a)^{r+1}/(r+1)!\)。
+有缺阶条件时，不能直接照搬重数乘积公式，须检查条件及证明。
+
+\section{分段低次插值}\label{ch02-sec05-piecewise}
+\subsection{高次插值与龙格现象}\label{ch02-sec05-runge}
+对 \(f(x)=x^2\)，次数上限增加到二后即精确再现。
+对课堂龙格函数 \(g(x)=1/(1+x^2)\)，在 \([-5,5]\) 上取等距节点，
+十次插值在中部较好，在靠近端点的区域出现明显振荡。
+\begin{figure}[H]
+\centering
+\input{figures/runge-comparison.tex}
+\caption{同一组十一等距节点上的龙格函数与十次插值；所有节点处仍精确过点。}
+\label{ch02-sec05-fig-runge}
+\end{figure}
+\begin{definition}[龙格现象]\label{ch02-sec05-def-runge}
+某些光滑函数采用等距节点作逐渐升高次数的全区间多项式插值时，
+会出现端点附近误差加剧、插值序列不能在整个区间一致收敛的现象，称为龙格现象。
+\end{definition}
+\teacherdiff\ 10 月 20 日课堂用「七次」作工程经验提醒，
+10 月 22 日学生汇报进一步明确这是经验阈值，不能据此断言所有七次以下插值都好、
+七次以上都差。节点位置、函数性质及误差增长共同决定逼近表现。
+汇报也提到复奇点、椭圆和切比雪夫节点，本章保留讨论背景，具体结论以另有定理假设为前提。
+节点处始终满足插值条件，因此端点为节点时，端点本身的误差仍为零。
+
+\subsection{分段线性插值}\label{ch02-sec05-linear}
+\begin{definition}[分段线性插值函数]\label{ch02-sec05-def-linear}
+设 \(a=x_0<\cdots<x_n=b\)，\(h_j=x_{j+1}-x_j\)，
+分段线性插值 \(I_h\) 在整个区间连续，满足 \(I_h(x_j)=f_j\)，
+在每个 \([x_j,x_{j+1}]\) 上属于 \(\mathcal P_1\)。
+\end{definition}
+由每段两个端点值，
+\begin{equation}\label{ch02-sec05-eq-linear}
+ I_h(x)=f_j\frac{x_{j+1}-x}{h_j}+f_{j+1}\frac{x-x_j}{h_j},
+ \quad x\in[x_j,x_{j+1}].
+\end{equation}
+相邻两段在公共节点取相同的 \(f_j\)，所以这些分段式自然拼接连续，
+节点处的斜率一般不同。
+
+\begin{proposition}[分段线性插值误差]\label{ch02-sec05-prop-linear-error}
+若 \(f\in C^2[a,b]\)，记 \(h=\max_jh_j\)，则
+\[
+ |f(x)-I_h(x)|\le\frac{\max|f''|}{8}h_j^2
+ \quad(x\in[x_j,x_{j+1}]),\qquad
+ \|f-I_h\|_\infty\le\frac{h^2}{8}\|f''\|_\infty.
+\]
+\end{proposition}
+\begin{proof}
+每段使用线性余项，再由
+\(|(x-x_j)(x-x_{j+1})|\le h_j^2/4\) 得局部界，最后取最大值。
+\end{proof}
+该估计说明网格逐渐加密可控制误差。课堂强调把已学余项用于每一小段。
+即使只假设 \(f\in C[a,b]\)，分段线性插值仍随最大步长趋零一致收敛。
+事实上，令连续模为
+\[
+ \omega_f(h)=\sup_{\substack{u,v\in[a,b]\\|u-v|\le h}}|f(u)-f(v)|.
+\]
+每段两个权重均非负且和为一，因而
+\(\|f-I_h\|_\infty\le\omega_f(h)\to0\)。
+这里不要求等距网格；二阶可导假设用于给出上述二阶误差界。
+
+\begin{example}[龙格函数的五节点分段线性插值]\label{ch02-sec05-ex-five}\raggedright
+取 \(-5,-5/2,0,5/2,5\)，函数值为 \(1/26,4/29,1,4/29,1/26\)。
+由对称性，令 \(u=|x|\)，可写
+\[
+ I_h(x)=
+ \begin{cases}
+ 1-\dfrac{10}{29}u,&0\le u\le5/2,\\[3pt]
+ \dfrac4{29}-\dfrac{15}{377}(u-5/2),&5/2\le u\le5.
+ \end{cases}
+\]
+例如 \(0\) 两侧斜率分别为 \(10/29,-10/29\)，故有尖点。
+\end{example}
+
+\subsection{课堂补讲的分段二次插值}\label{ch02-sec05-quadratic}
+10 月 20 日老师口头说明，分段低次不限于线性：先用
+\(x_0,x_1,x_2\) 构造二次插值，作用于 \([x_0,x_2]\)，再用
+\(x_2,x_3,x_4\) 构造下一段，依次拼接。相邻两段共享一个端点，
+故函数连续，一阶导数一般不连续。末尾若只剩一个小区间，可改用线性插值。
+在一段 \([x_{2k},x_{2k+2}]\) 上，二次式为
+\[
+ Q_k(x)=\sum_{i=2k}^{2k+2}f_i
+ \prod_{\substack{2k\le j\le2k+2\\j\ne i}}
+ \frac{x-x_j}{x_i-x_j}.
+\]
+若 \(f\in C^3[a,b]\)，设该段长度为 \(H_k=x_{2k+2}-x_{2k}\)，
+由三节点余项得到一个便于使用的粗界
+\[
+ |f(x)-Q_k(x)|\le\frac{\|f'''\|_\infty}{6}
+ |(x-x_{2k})(x-x_{2k+1})(x-x_{2k+2})|
+ \le\frac{\|f'''\|_\infty}{6}H_k^3.
+\]
+全用二次段时，这给出最大段长趋零时的三阶误差界；若末段采用线性，
+全局误差还要计入该段的二阶误差，不能直接宣称全局仍为三阶。
+\sourcehint{10 月 20 日《分段低次插值与三次样条插值讲解》原文中，
+老师以负五、负四、负三及负三、负二、负一两组节点说明拼接。
+上述通式及带假设的误差界为便于复习而补写。}
+
+\subsection{分段三次埃尔米特插值}\label{ch02-sec05-hermite}
+\begin{definition}[分段三次埃尔米特插值]\label{ch02-sec05-def-cubic}
+除 \(f_j\) 外，再给 \(d_j=f'(x_j)\)。
+每段用\cref{ch02-sec04-eq-cubic}插值两个端点的函数值和导数值，
+拼成的函数称为分段三次埃尔米特插值。
+\end{definition}
+每段令 \(t=(x-x_j)/h_j\)，则
+\[
+ I_h(x)=f_j(1-3t^2+2t^3)+f_{j+1}(3t^2-2t^3)
+ +h_jd_j(t-2t^2+t^3)+h_jd_{j+1}(-t^2+t^3).
+\]
+相邻两段在节点共享 \(f_j,d_j\)，所以 \(I_h\in C^1[a,b]\)，二阶导一般不连续。
+若 \(f\in C^4[a,b]\)，则每段
+\[
+ |f(x)-I_h(x)|
+ \le\frac{\max|f^{(4)}|}{4!}|(x-x_j)^2(x-x_{j+1})^2|
+ \le\frac{h_j^4}{384}\max|f^{(4)}|.
+\]
+最后一步用 \(|(x-x_j)(x-x_{j+1})|\le h_j^2/4\)。
+方法光滑性较好，但需要节点导数，实际测量中导数往往不易获得，
+于是转向用整体拼接条件确定未知导数的样条法。
+
+\section{三次样条插值}\label{ch02-sec06-spline}
+\subsection{定义、条件计数与边界条件}\label{ch02-sec06-boundary}
+\begin{definition}[三次样条及三次样条插值]\label{ch02-sec06-def-spline}
+在网格 \(a=x_0<\cdots<x_n=b\) 上，若 \(S\in C^2[a,b]\)，
+且每段 \(S|_{[x_j,x_{j+1}]}\in\mathcal P_3\)，则称 \(S\) 为三次样条函数。
+再满足 \(S(x_i)=f_i\) 时，称为三次样条插值函数。
+\end{definition}
+每段有四个系数，\(n\) 段共 \(4n\) 个未知参数。
+按两端插值计 \(2n\) 个条件，内部节点一、二阶导连续各 \(n-1\) 个，
+合计 \(4n-2\)，还需两个边界条件。
+课件用 \(n+1\) 个插值条件及 \(3(n-1)\) 个拼接条件计数，也得到同一结果。
+
+\begin{definition}[三类边界条件]\label{ch02-sec06-def-boundary}
+\begin{enumerate}
+ \item 第一类给出 \(S'(a)=d_0,\ S'(b)=d_n\)。
+ \item 第二类给出 \(S''(a)=M_0,\ S''(b)=M_n\)。
+ 当两者均为零时称为自然边界条件。
+ \item 周期条件要求数据 \(f_0=f_n\)，并令
+ \(S'(a)=S'(b),\ S''(a)=S''(b)\)。
+ 按周期延拓后，函数及前两阶导数在接缝连续。
+\end{enumerate}
+\end{definition}
+老师介绍周期条件后，具体求解重点放在前两类。
+样条的「三次」也是次数上限，判断时要检查所有内部接点的
+函数值、一阶导数和二阶导数。二阶导数与曲率有关，但一般不相等；
+对平面图像，曲率大小为 \(|S''|/(1+(S')^2)^{3/2}\)。
+
+\subsection{三转角方程，未知量为一阶导数}\label{ch02-sec06-slopes}
+令 \(m_j=S'(x_j)\)，\(h_j=x_{j+1}-x_j>0\)，
+\(\Delta_j=(f_{j+1}-f_j)/h_j\)。
+先将 \(m_j\) 看成未知，使用分段三次埃尔米特公式写各段。
+暂时任意给定 \(m_j\) 可以保证 \(C^1\)，下一步用二阶导连续确定合适的 \(m_j\)。
+
+对每段公式求两次导数，在左右端分别得到
+\begin{align}
+ S_j''(x_j)&=\frac{6\Delta_j-4m_j-2m_{j+1}}{h_j},
+ \label{ch02-sec06-eq-left-second}\\
+ S_j''(x_{j+1})&=\frac{-6\Delta_j+2m_j+4m_{j+1}}{h_j}.
+ \label{ch02-sec06-eq-right-second}
+\end{align}
+内部节点 \(x_j\) 处令 \(S_{j-1}''(x_j)=S_j''(x_j)\)，得
+\begin{equation}\label{ch02-sec06-eq-three-angle}
+ h_jm_{j-1}+2(h_{j-1}+h_j)m_j+h_{j-1}m_{j+1}
+ =3(h_j\Delta_{j-1}+h_{j-1}\Delta_j),\quad 1\le j<n.
+\end{equation}
+这就是三转角方程。令
+\(\lambda_j=h_j/(h_{j-1}+h_j)\)，
+\(\mu_j=h_{j-1}/(h_{j-1}+h_j)\)，
+\(g_j=3(\lambda_j\Delta_{j-1}+\mu_j\Delta_j)\)，则
+\[
+ \lambda_jm_{j-1}+2m_j+\mu_jm_{j+1}=g_j.
+\]
+第一类边界条件给定 \(m_0,m_n\)。内部未知量满足
+\[
+\begin{pmatrix}
+2&\mu_1&&\\
+\lambda_2&2&\ddots&\\
+&\ddots&\ddots&\mu_{n-2}\\
+&&\lambda_{n-1}&2
+\end{pmatrix}
+\begin{pmatrix}m_1\\m_2\\\vdots\\m_{n-1}\end{pmatrix}
+=
+\begin{pmatrix}
+g_1-\lambda_1m_0\\g_2\\\vdots\\g_{n-1}-\mu_{n-1}m_n
+\end{pmatrix}.
+\]
+上式按至少三个内部未知量示意；若只有一个内部点，
+唯一右端应同时减去两个端点贡献。
+课堂指出这是三对角方程组，之后解线性方程组时可用追赶法。
+这里求出 \(m_j\) 后代回每段埃尔米特式，即得到样条。
+\sourcehint{10 月 20 日三次样条课堂、课件 2-6 第 6–13 张。本文明确约定
+\(\lambda,\mu\) 对应的区间长度，以避免不同教材符号方向相反。}
+
+\subsection{三弯矩方程，未知量为二阶导数}\label{ch02-sec06-moments}
+令 \(M_j=S''(x_j)\)。
+每段上二阶导是一次多项式，因此先写
+\[
+ S_j''(x)=M_j\frac{x_{j+1}-x}{h_j}
+          +M_{j+1}\frac{x-x_j}{h_j}.
+\]
+积分两次，用两端函数值确定两个积分常数，得
+\begin{equation}\label{ch02-sec06-eq-moment-form}
+ \begin{aligned}
+ S_j(x)={}&\frac{M_j(x_{j+1}-x)^3+M_{j+1}(x-x_j)^3}{6h_j}\\
+ &+\left(f_j-\frac{M_jh_j^2}{6}\right)\frac{x_{j+1}-x}{h_j}
+ +\left(f_{j+1}-\frac{M_{j+1}h_j^2}{6}\right)\frac{x-x_j}{h_j}.
+ \end{aligned}
+\end{equation}
+此式自动满足两端函数值和二阶导数值。
+求一阶导并代入两个端点，
+\[
+ S_j'(x_j)=\Delta_j-\frac{h_j}{6}(2M_j+M_{j+1}),\qquad
+ S_j'(x_{j+1})=\Delta_j+\frac{h_j}{6}(M_j+2M_{j+1}).
+\]
+在内部节点用 \(S_{j-1}'(x_j)=S_j'(x_j)\)，得到
+\begin{equation}\label{ch02-sec06-eq-three-moment}
+ h_{j-1}M_{j-1}+2(h_{j-1}+h_j)M_j+h_jM_{j+1}
+ =6(\Delta_j-\Delta_{j-1}),\quad1\le j<n.
+\end{equation}
+第二类边界给出 \(M_0,M_n\)，将端点项移到右边，
+即可解内部 \(M_1,\ldots,M_{n-1}\) 的三对角方程组，再代回分段表达式。
+两种求法使用的连续性条件互补，求解同一个边界插值问题时结果相同。
+\begin{noteattention}
+\textbf{方法与边界条件的关系。}
+三转角法便于直接使用第一类边界，三弯矩法便于直接使用第二类边界，
+这并不意味着两种方法各自只能处理一种边界。比如第一类边界也可转为
+\[
+ \begin{aligned}
+ 2h_0M_0+h_0M_1&=6(\Delta_0-d_0),\\
+ h_{n-1}M_{n-1}+2h_{n-1}M_n&=6(d_n-\Delta_{n-1}),
+ \end{aligned}
+\]
+与内部三弯矩方程联立即可。此处为端点导数公式的直接推论，
+用来辨明方法适用性，不增加课堂背诵要求。
+\end{noteattention}
+\sourcehint{课件 2-6 第 14–21 张及第 6 版教材的三弯矩内容。
+10 月 20 日课堂主要说明三弯矩的构造思路，以上积分和求导步骤按课件补齐。}
+
+\begin{example}[老师布置的连续性反例]\label{ch02-sec06-ex-counterexample}
+在 \([-1,1]\) 上令
+\[
+ S(x)=\begin{cases}0,&-1\le x\le0,\\x,&0<x\le1.\end{cases}
+\]
+两段在零点的函数值均趋于零，各段二阶导数也均为零，
+但左右一阶导分别为 \(0,1\)，所以函数在零点不可导。
+这说明匹配分段的函数值和二阶导数值仍不足以保证一阶导连续。
+这里「二阶导匹配」指两段端点二阶导的单侧值匹配，不能说整个函数已有连续二阶导。
+\end{example}
+
+\clearpage
+\section{本章复习与考试要求}\label{ch02-sec07-review}
+\subsection*{考点与考试要求}
+\begin{examnote}
+\teacherexam
+\begin{itemize}
+ \item 10 月 13 日老师称埃尔米特插值为本章最重要、最难的考查部分之一。
+ 基函数法和承袭性法都要掌握，题目可能要求分别使用两种方法。
+ \item 基函数应写清次数和全部开关条件，并利用重零点减少待求参数。
+ 老师说明没有充分利用重零点、导致计算过繁会扣分。
+ \item 老师明确禁止把整体多项式设为 \(a_0+a_1x+\cdots\) 后解一大组系数方程，
+ 并说这种构造答法「全是0分」。修正项中的少数系数仍由新条件确定。
+ \item 埃尔米特余项要求先写形式再证明，10 月 13、20、22 日反复说明会考。
+ 证明要构造辅助函数，正确计算重零点、导数阶数和阶乘。
+ \item 10 月 22 日小结强调导数型插值余项的推导需要掌握，
+ 后续分段插值的余项也由同一思路得到。
+ \item 9 月 24 日讲评再现性质相关习题时，老师提醒类似的多项式恒等式题常考；
+ 作答应观察能否利用唯一性直接化简。
+ \item 10 月 20 日老师说明可给一个分段式，要求判断是否为三次样条；
+ 应检查每段次数及接点处直到二阶导数的连续性。
+ \item 样条两种构造方法的思路是明确布置的作业。
+ 课堂另要求构造一个函数值、分段二阶导端点值匹配而一阶导不匹配的例子。
+\end{itemize}
+\sourcehint{9 月 24 日《拉格朗日插值公式课堂讲解》，
+10 月 13 日两段逐字稿，10 月 20 日两段逐字稿，
+10 月 22 日《插值章节小结》开场。考试条目据教师实际发言整理。}
+\todo{待核对：本章各题型具体分值、样条计算式是否要求背诵，现有记录未明确。}
+\end{examnote}
+
+\subsection*{本章小结}
+先指定条件和次数空间，再用唯一性联系不同的构造。
+基函数法控制每个数据的贡献，承袭性法通过修正保留旧条件。
+余项中节点因子的重数由连续的导数条件决定。
+分段方法用加密网格控制局部误差，样条则以拼接条件替代难以直接测得的内部导数。
+
+\subsection*{必记结论与公式表}
+\begin{table}[H]
+\centering
+\caption{插值法主要公式与条件}\label{ch02-sec07-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}Y@{}}
+\toprule 方法&公式或使用条件\\\midrule
+拉格朗日&\(L_n=\sum_i y_i l_i,\quad l_i=\prod_{j\ne i}(x-x_j)/(x_i-x_j)\)。\\
+牛顿&\(N_n=f[x_0]+\sum_{k=1}^n f[x_0,\ldots,x_k]\prod_{j<k}(x-x_j)\)。\\
+两类余项&\(f[x_0,\ldots,x_n,x]\omega_{n+1}(x)\)；
+光滑时等于 \(f^{(n+1)}(\xi)\omega_{n+1}(x)/(n+1)!\)。\\
+埃尔米特&连续导数条件总数为 \(m\)，余项为
+\(f^{(m)}(\xi)\prod_i(x-x_i)^{r_i}/m!\)。\\
+分段误差&线性在 \(C^2\) 条件下有 \(h^2\|f''\|_\infty/8\) 界，
+三次埃尔米特在 \(C^4\) 条件下有 \(h^4\|f^{(4)}\|_\infty/384\) 界。\\
+三次样条&每段次数不超过三，整体 \(C^2\)，插值外再补两个边界条件。
+一阶导未知时用三转角，二阶导未知时用三弯矩。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+此表汇总复习结论，具体考试记忆要求以老师明确说明为准。
+
+\subsection*{易错点与常见误区}
+\begin{noteattention}
+\begin{itemize}
+ \item \(n+1\) 个节点对应次数不超过 \(n\)，\(k\) 阶差商涉及 \(k+1\) 个节点。
+ \item 余项证明先固定待求点 \(x\)，再对辅助变量 \(t\) 求导。
+ \item 高次插值和新增节点并不自动提高任意位置的精度。
+ \item 埃尔米特中导数条件不是新增一个不同横坐标，要通过重零点处理。
+ \item 导数值的一个孤立零条件不能替代函数值及低阶导数零条件。
+ \item 三次样条需要 \(C^2\)。分段三次埃尔米特通常只保证 \(C^1\)。
+ \item 表中近似数据带来的传播误差，应与插值截断误差分别估计后合并。
+ \item 三转角和三弯矩方程中，邻项对应的区间长度不同，不能混抄系数。
+\end{itemize}
+\end{noteattention}
+
+\subsection*{术语表}
+\begin{table}[H]
+\centering
+\caption{第二章术语}\label{ch02-sec07-tab-terms}
+\begin{tabularx}{\linewidth}{@{}lY@{\quad}lY@{}}
+\toprule 中文&英文&中文&英文\\\midrule
+插值&interpolation&插值节点&interpolation node\\
+插值多项式&interpolating polynomial&基函数&basis function\\
+插值余项&interpolation remainder&差商&divided difference\\
+内插&interpolation&外插&extrapolation\\
+承袭性&incremental construction&埃尔米特插值&Hermite interpolation\\
+龙格现象&Runge phenomenon&三次样条&cubic spline\\
+三转角方程&slope equations&三弯矩方程&moment equations\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{课堂习题安排}
+课件本章汇总为 1、2、3、4、5（拉格朗日），7、8（牛顿），
+13、14、15、16（埃尔米特），17、19（分段），
+以及写出三次样条两种构造方法的思路。
+这是课程习题安排，题号对应须按课件采用版本核对。
+
+\section{教材与课堂材料对应}\label{ch02-sec08-sources}
+\begingroup\small
+\begin{table}[H]
+\centering
+\caption{第二章材料对照}\label{ch02-sec08-tab-sources}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.17\linewidth}p{.2\linewidth}Y@{}}
+\toprule 笔记内容&教材节／页&课件（张数）／日期／手写页\\\midrule
+插值问题&§2.1／18–19&2-1（15）；9/22、24；9–10 页。\\
+拉格朗日&§2.2／19–25&2-2（44）；9/24、29；11–14 页。\\
+牛顿与差商&§2.3.1–3／25–28&2-3（18）；10/8；15–17 页。\\
+埃尔米特&§2.4／30–34&2-4（21）；10/13；18–19 页。\\
+分段低次&§2.5／34–36&2-5（14）；10/20（含补讲）；20 页。\\
+三次样条&§2.6.1–2／36–40&2-6（23）；10/20、22；20–21 页。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+第 6 版章节与第 5 版课件题号须区分。等距差分形式、重节点差商及教材 §2.6.3
+一般样条误差界未见课堂展开，暂不补写。
+本章无已认定的缺课段落；课件表值疑点见正文 TODO，核查细目另见工程编校记录。
+\endgroup

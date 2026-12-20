@@ -1,0 +1,736 @@
+\chapter{常微分方程初值问题数值解法}\label{ch09-ode}
+
+\subsection*{本章导读与知识地图}
+本章从初值 $y(x_0)=y_0$ 出发，逐点计算微分方程解的近似值。
+重点有两条线：\textbf{公式如何构造}，以及\textbf{如何在前面各点精确的假设下求局部截断误差}。
+\begin{keyidea}{知识地图}
+初值问题与离散节点 $\longrightarrow$ 差商／积分／泰勒三种构造途径
+$\longrightarrow$ 欧拉系列与显隐式、单多步分类
+$\longrightarrow$ 同点展开与局部截断误差
+$\longrightarrow$ 多斜率组合、二阶龙格—库塔法
+$\longrightarrow$ 多步格式习题与积分转化
+$\longrightarrow$ 向量化与高阶方程降阶。
+\end{keyidea}
+
+\subsection*{材料、编号与课堂顺序说明}
+本章按教材与课堂编号保留为\textbf{第九章}。\textbf{第八章矩阵特征值计算按用户确认不讲，不生成正文}；目录从第七章接第九章是有意保留的课程编号。
+教材为李庆扬编《数值分析》第6版，主要对应第9章第9.1--9.3节、线性多步法习题所需的第9.5节内容，以及第9.7.1--9.7.2节。
+教材印刷页256--264、272--273、284--285及习题290--291页为主要对照；该扫描件PDF物理页比印刷页大13。
+课件9-1共22页、9-2共12页、9-3共8页、9-4共21页、9-5共21页、9-7共10页，共94页。
+下文课件页码均指各份PDF物理页。
+
+课堂依据为12月10日两段原始转写及课后答疑、12月14日两段原始转写；手写《课堂\_202612102052\_28984》PDF共11页，其中第3--8页对照12月10日，第9--10页有梯形作业推导和12月14日中点欧拉、改进欧拉及二元展开板书，第11页为空白。
+12月10日先讲三种构造思路，再讲欧拉系列及误差；12月14日先复习误差，随后讲改进欧拉、二阶龙格—库塔、作业第4、6、7、11、12题，最后讲方程组与降阶并进行全书复习。
+\textbf{课堂顺序说明：}为便于复习，本章把所有基本格式集中在第9.2节，误差推导集中在第9.3节；第6、7题归入龙格—库塔，第11、12题归入多步格式，第4题另列积分转化。
+\textbf{本章无新确认的缺课窗口。}现有分段内容首尾基本接续，但本次新增日期未见独立音频文件，不能把转写接续检查等同于原始音频逐秒完整性认证。
+
+\textbf{范围边界：}12月14日第二段04:31明确说“虽然我没讲线性多步法啊，但是题是会做的”。故保留课堂涉及的多步思想和指定题，不展开亚当斯、米尔尼、汉明等整套格式。
+四阶经典龙格—库塔只作了解；变步长的系统设计、刚性问题、单／多步法的系统收敛稳定性理论均不据教材自行扩写。
+\todo{待核对：9-4收敛性与稳定性课件已提供，但12月10日与14日转写未见其系统讲解；本章不展开该课件定理、证明及绝对稳定域，若另有课堂记录需再核范围。}
+第四章既有缺课补记、第七章12月7日记录缺失继续保留，不移作第九章缺课。
+
+\Needspace{12\baselineskip}
+\section{初值问题、数值解与三种构造途径}\label{ch09-sec01-introduction}
+\begin{definition}[初值问题与数值解]\label{ch09-sec01-def-ivp}
+考虑一阶常微分方程初值问题
+\begin{equation}\label{ch09-sec01-eq-ivp}
+ y'=f(x,y),\qquad y(x_0)=y_0,\qquad x\in[x_0,b].
+\end{equation}
+本章假设在所讨论区间上存在唯一解 $y=y(x)$。取节点
+\begin{equation}\label{ch09-sec01-eq-mesh}
+ x_n=x_0+nh,\qquad h>0,\qquad n=0,1,\ldots,N,
+\end{equation}
+以 $y_n$ 表示 $y(x_n)$ 的近似值；由各节点及近似值组成的离散数据称为数值解。
+\end{definition}
+\begin{noteattention}
+$y(x_n)$ 是\textbf{精确解在节点的值}，$y_n$ 是\textbf{计算得到的近似值}。
+初值 $y_0=y(x_0)$ 可以精确给定，不意味着后面所有 $y_n$ 都精确。
+“通解”通常带任意常数，“初值问题的精确解”是由初值选定的解，不能把二者在数学上混为同一概念。
+\end{noteattention}
+课件9-1第2页及教材第9.1节给出存在唯一性的背景：$f$ 连续并对 $y$ 满足适当的利普希茨条件时，可保证相应初值问题的唯一可解性。
+例如在教材使用的条带区域上，有统一常数 $L$ 使
+\begin{equation}\label{ch09-sec01-eq-lipschitz}
+ |f(x,u)-f(x,v)|\le L|u-v|.
+\end{equation}
+本章把可解性作为数值计算的前提，不补写课堂未展开的存在唯一性证明。
+
+\begin{example}[解析解与离散计算的任务]\label{ch09-sec01-ex-task}
+对 $y'=2x$，积分得 $y=x^2+C$，再由 $y(0)=0$ 得 $y=x^2$。
+若不能方便地得到精确表达式，也可给定步长后求 $y_1,y_2,\ldots$。
+课堂以
+\[
+ y'=\sin(xy),\qquad y(1)=2,\qquad h=0.01
+\]
+说明这种任务：节点为 $1,1.01,1.02,\ldots$，需要计算其对应近似值。
+这里“不能方便地求出”不作为该方程不存在任何解析表示的定理。
+\end{example}
+
+\subsection{差商代替导数}\label{ch09-sec01-sub-difference}
+从导数定义出发，当 $h$ 较小时取
+\[
+ y'(x_n)\approx\frac{y(x_{n+1})-y(x_n)}{h}.
+\]
+由微分方程 $y'(x_n)=f(x_n,y(x_n))$，移项可得
+\[
+ y(x_{n+1})\approx y(x_n)+hf(x_n,y(x_n)).
+\]
+用近似值记号表示，得到
+\begin{equation}\label{ch09-sec01-eq-euler}
+ y_{n+1}=y_n+hf(x_n,y_n).
+\end{equation}
+构造过程中先有近似号，最后一个等号表示\textbf{按此递推式定义近似值}，不能因此认为精确解也满足该递推等式。
+
+\subsection{积分后使用求积公式}\label{ch09-sec01-sub-integral}
+将方程两边在 $[x_n,x_{n+1}]$ 上积分，得到严格恒等式
+\begin{equation}\label{ch09-sec01-eq-integral}
+ y(x_{n+1})-y(x_n)
+ =\int_{x_n}^{x_{n+1}} f(t,y(t))\,\diff t.
+\end{equation}
+用左矩形公式近似右端：
+\[
+ \int_{x_n}^{x_{n+1}} f(t,y(t))\,\diff t
+ \approx h f(x_n,y(x_n)),
+\]
+仍得到\cref{ch09-sec01-eq-euler}。换用右矩形、梯形或其他已学求积公式，可构造不同的数值格式。
+\begin{noteattention}
+课件9-1第21页左矩形近似的中间式误带分母2，而同页最终欧拉式没有该因子。
+左矩形系数应为区间长度 $h$；本章按课堂原始转写23:27--24:21及教材印刷页259的积分式写为 $hf$。
+这是材料中的排印冲突，不沿用错误的 $hf/2$。
+\end{noteattention}
+
+\subsection{泰勒展开与系数匹配}\label{ch09-sec01-sub-taylor}
+对足够光滑的精确解，在 $x_n$ 处作有限阶泰勒展开：
+\begin{equation}\label{ch09-sec01-eq-taylor}
+ y(x_n+h)=y(x_n)+hy'(x_n)+\frac{h^2}{2}y''(x_n)
+ +\frac{h^3}{6}y'''(x_n)+O(h^4).
+\end{equation}
+保留前两项并用 $y'=f$ 代换，第三次得到\cref{ch09-sec01-eq-euler}。
+沿精确解曲线求导时
+\begin{equation}\label{ch09-sec01-eq-total-derivative}
+ y''(x)=\frac{\diff}{\diff x}f(x,y(x))
+ =f_x(x,y(x))+f_y(x,y(x))f(x,y(x)).
+\end{equation}
+高阶导数会增加计算量。因此课堂提出：构造较简洁的公式，使它与精确解的展开式\textbf{尽可能多的低次项相同}。
+此处只使用带余项的有限展开，不假设任意光滑函数都等于其无穷泰勒级数。
+
+\section{欧拉系列、显隐式与单多步}\label{ch09-sec02-euler-family}
+\begin{definition}[显式、隐式、单步与多步]\label{ch09-sec02-def-classification}
+计算新值时，若右端只含已经知道的数据，可直接递推，称为显式格式；若新值本身也出现在需解的方程中，称为隐式格式。
+若由前一节点的信息推进一步，称为单步法；若还需要更早节点的信息，称为多步法。
+同一步内计算多个斜率不等于使用多个历史步。
+\end{definition}
+
+\subsection{三个差商与三个欧拉公式}\label{ch09-sec02-sub-three}
+向前差商、向后差商和中心差商分别给出：
+\begin{align}
+ \frac{y(x_{n+1})-y(x_n)}h&\approx y'(x_n),
+ & y_{n+1}&=y_n+hf(x_n,y_n),\label{ch09-sec02-eq-forward}\\
+ \frac{y(x_{n+1})-y(x_n)}h&\approx y'(x_{n+1}),
+ & y_{n+1}&=y_n+hf(x_{n+1},y_{n+1}),\label{ch09-sec02-eq-backward}\\
+ \frac{y(x_{n+2})-y(x_n)}{2h}&\approx y'(x_{n+1}),
+ & y_{n+2}&=y_n+2hf(x_{n+1},y_{n+1}).\label{ch09-sec02-eq-midpoint}
+\end{align}
+它们依次称为欧拉公式（显式／向前欧拉）、隐式欧拉公式（后退／向后欧拉）和\textbf{中点欧拉公式}。
+第三式是显式两步法，需先有 $y_0,y_1$ 才能启动。
+转写中的“终点”“重点欧拉”结合课件与公式统一为“中点欧拉”。
+
+显式欧拉每次沿当前计算点的方向场斜率前进；隐式欧拉要求所作线段斜率与新计算点的 $f$ 值一致，需反求新点。
+中点欧拉跨过长度 $2h$，使用中间节点处的斜率。
+课堂示意图中的偏大、偏小与积分曲线弯曲方向有关，不能不加条件地断言显式总偏小、隐式总偏大。
+
+\begin{example}[课堂初值例的递推写法]\label{ch09-sec02-ex-sine}
+对\cref{ch09-sec01-ex-task}，显式欧拉给出
+\[
+ y_1=2+0.01\sin2,\qquad
+ y_2=y_1+0.01\sin(1.01y_1).
+\]
+隐式欧拉第一步则为
+\[
+ y_1=2+0.01\sin(1.01y_1).
+\]
+它仍是关于 $y_1$ 的非线性方程。可写为不动点迭代
+\[
+ z^{(k+1)}=2+0.01\sin(1.01z^{(k)}),
+\]
+或对 $F(z)=z-2-0.01\sin(1.01z)$ 使用前章的牛顿思想。
+课堂在这里说明隐式格式需解方程，不将内部迭代次数误作本章的时间步数。
+\end{example}
+
+\subsection{梯形公式与改进欧拉公式}\label{ch09-sec02-sub-trapezoid}
+课堂把向前、向后两种斜率作平均，得到
+\begin{equation}\label{ch09-sec02-eq-trapezoid}
+ y_{n+1}=y_n+\frac h2\bigl[f(x_n,y_n)+f(x_{n+1},y_{n+1})\bigr].
+\end{equation}
+这就是\textbf{梯形公式}，为单步、隐式格式。教材也可由\cref{ch09-sec01-eq-integral}使用梯形求积得到同一公式。
+\teacherdiff{}课堂的“相加除以2”是对两个斜率近似的组合，不是宣称两个独立数值解的算术平均自动等于梯形法的解。
+
+为避免右端未知的新值，先用显式欧拉预测
+\[
+ \bar y_{n+1}=y_n+hf(x_n,y_n),
+\]
+再代入梯形右端校正一次：
+\begin{equation}\label{ch09-sec02-eq-improved}
+ y_{n+1}=y_n+\frac h2\left[f(x_n,y_n)
+ +f\bigl(x_n+h,y_n+hf(x_n,y_n)\bigr)\right].
+\end{equation}
+这是\textbf{改进欧拉公式}，为单步、显式格式。这里仅校正一次；若继续迭代直到解出隐式方程，所得过程和一次预测校正不是同一格式。
+
+\section{局部截断误差、主项与精度}\label{ch09-sec03-local-error}
+\begin{definition}[局部截断误差]\label{ch09-sec03-def-lte}
+设该步公式用到的所有已有节点值均精确，由这些精确旧值按数值格式得到新值 $\widehat y_{n+1}$，定义
+\begin{equation}\label{ch09-sec03-eq-lte}
+ R_{n+1}=y(x_{n+1})-\widehat y_{n+1}.
+\end{equation}
+对计算 $n+2$ 点的两步法，应先设 $y_n=y(x_n)$、$y_{n+1}=y(x_{n+1})$，再求 $R_{n+2}$。
+\end{definition}
+课堂通常仍把局部计算的新值记为 $y_{n+1}$；本节加帽仅为区分一般计算历史与“旧值精确”的局部计算，不改变课堂符号含义。
+普通节点误差 $y(x_n)-y_n$ 还包含前面步骤传播来的影响。局部误差只考察本次新产生的误差；推导开头必须写清精确旧值假设。
+
+\begin{definition}[精度与主项]\label{ch09-sec03-def-order}
+若在所需光滑性和小步长条件下，局部截断误差满足 $R_{n+1}=O(h^{p+1})$，则格式至少有 $p$ 阶精度。
+如展开为 $R_{n+1}=C_nh^{p+1}+O(h^{p+2})$，则 $C_nh^{p+1}$ 为相应主项；当该项不恒为零且不能对一般问题提高阶数时，称方法恰为 $p$ 阶。
+\end{definition}
+\begin{noteattention}
+课堂把“大 $O$”口头称为“同阶”，严格说 $O(h^q)$ 是量级上界，允许该项系数为零；若说严格同阶，还需非零主系数等条件。
+例如某个特殊方程恰好被欧拉公式精确求解，不会使欧拉法对一般问题变成无限阶。
+本章采用课堂的\textbf{未除以 $h$ 的局部误差}；不要把其他资料中归一化误差的幂次直接照搬。
+\end{noteattention}
+
+\subsection{显式欧拉的局部误差}\label{ch09-sec03-sub-forward-error}
+\begin{proposition}[显式欧拉的一阶精度]\label{ch09-sec03-prop-forward-error}
+若 $y$ 足够光滑，则显式欧拉的局部截断误差为
+\begin{equation}\label{ch09-sec03-eq-forward-error}
+ R_{n+1}=\frac{h^2}{2}y''(x_n)+O(h^3).
+\end{equation}
+\end{proposition}
+\begin{proof}
+先设 $y_n=y(x_n)$。精确值与由精确旧值算出的近似值分别为
+\begin{align*}
+ y(x_{n+1})&=y(x_n)+hy'(x_n)+\frac{h^2}{2}y''(x_n)+O(h^3),\\
+ \widehat y_{n+1}&=y(x_n)+hf(x_n,y(x_n))
+ =y(x_n)+hy'(x_n).
+\end{align*}
+按精确减近似相减，常数项和一次项抵消，即得结论。
+\end{proof}
+
+\subsection{隐式格式：精确解代入余量与实际局部误差}\label{ch09-sec03-sub-implicit-error}
+\teacherdiff{}12月10日第二段34:54--37:09特别指出
+$f(x_{n+1},\widehat y_{n+1})$ 与 $y'(x_{n+1})$\textbf{不严格相等}，替换用于求主项。
+以下先求精确解代入格式后的余量 $T$，再交代它与 $R$ 的关系，保留课堂主项而不把近似写成恒等式。
+
+\begin{proposition}[隐式欧拉与梯形的局部误差]\label{ch09-sec03-prop-implicit-error}
+在精确解和 $f$ 足够光滑、$f_y$ 局部有界，且取靠近精确解的隐式分支时，
+\begin{align}
+ R_{n+1}^{\text{隐欧拉}}&=-\frac{h^2}{2}y''(x_n)+O(h^3),\label{ch09-sec03-eq-backward-error}\\
+ R_{n+1}^{\text{梯形}}&=-\frac{h^3}{12}y'''(x_n)+O(h^4).\label{ch09-sec03-eq-trapezoid-error}
+\end{align}
+\end{proposition}
+\begin{proof}
+设 $y_n=y(x_n)$，各导数统一在 $x_n$ 展开。首先
+\[
+ y'(x_{n+1})=y'(x_n)+hy''(x_n)
+ +\frac{h^2}{2}y'''(x_n)+O(h^3).
+\]
+隐式欧拉的精确解代入余量为
+\begin{align*}
+ T_{n+1}&=y(x_{n+1})-y(x_n)-hy'(x_{n+1})\\
+ &=\left[y+hy'+\frac{h^2}{2}y''+O(h^3)\right]
+ -\left[y+hy'+h^2y''+O(h^3)\right]\\
+ &=-\frac{h^2}{2}y''(x_n)+O(h^3).
+\end{align*}
+为使这个过程严格，比较隐式数值方程与上述余量定义。由中值定理，有介于精确新值和局部近似新值之间的 $\eta$，使
+\[
+ (1-hf_y(x_{n+1},\eta))R_{n+1}=T_{n+1}.
+\]
+因 $f_y$ 有界且 $h$ 小，除去的因子为 $1+O(h)$，不改变上述主项。
+
+梯形格式则有
+\begin{align*}
+ T_{n+1}&=y(x_{n+1})-y(x_n)-\frac h2[y'(x_n)+y'(x_{n+1})]\\
+ &=\left[hy'+\frac{h^2}{2}y''+\frac{h^3}{6}y'''+O(h^4)\right]
+ -\left[hy'+\frac{h^2}{2}y''+\frac{h^3}{4}y'''+O(h^4)\right]\\
+ &=-\frac{h^3}{12}y'''(x_n)+O(h^4).
+\end{align*}
+同理有 $(1-\tfrac h2f_y(x_{n+1},\eta))R_{n+1}=T_{n+1}$，因此主项仍相同。
+\end{proof}
+上述因子说明是对课堂“近似但不影响主项”的简短数学编辑说明，不记作老师额外讲授的证明。
+梯形误差推导是12月10日第二段43:08布置、下次要检查的任务，故本章保留全部抵消步骤。
+
+\subsection{中点欧拉：统一到同一节点}\label{ch09-sec03-sub-midpoint-error}
+\begin{proposition}[中点欧拉的二阶精度]\label{ch09-sec03-prop-midpoint-error}
+中点欧拉\cref{ch09-sec02-eq-midpoint}的局部截断误差为
+\begin{equation}\label{ch09-sec03-eq-midpoint-error}
+ R_{n+2}=\frac{h^3}{3}y'''(x_n)+O(h^4).
+\end{equation}
+\end{proposition}
+\begin{proof}
+先设 $y_n=y(x_n)$、$y_{n+1}=y(x_{n+1})$。把两边都化到 $x_n$：
+\begin{align*}
+ y(x_{n+2})&=y+2hy'+2h^2y''+\frac43h^3y'''+O(h^4),\\
+ \widehat y_{n+2}&=y(x_n)+2hy'(x_{n+1})\\
+ &=y+2h\left[y'+hy''+\frac{h^2}{2}y'''+O(h^3)\right]\\
+ &=y+2hy'+2h^2y''+h^3y'''+O(h^4).
+\end{align*}
+相减得 $(\tfrac43-1)h^3y'''(x_n)+O(h^4)$。
+也可在 $x_{n+1}$ 展开：由对称性
+\[
+ y(x_{n+1}+h)-y(x_{n+1}-h)-2hy'(x_{n+1})
+ =\frac{h^3}{3}y'''(x_{n+1})+O(h^5).
+\]
+两个写法的展开中心不同，主阶与结论一致。
+\end{proof}
+
+\section{多斜率组合与龙格—库塔方法}\label{ch09-sec04-runge-kutta}
+\subsection{二元泰勒展开与二阶条件}\label{ch09-sec04-sub-order-conditions}
+改进欧拉使用两个斜率的平均。课堂把权重和第二个取样位置改为参数，得到
+\begin{equation}\label{ch09-sec04-eq-rk2-family}
+ \left\{\begin{aligned}
+ K_1&=f(x_n,y_n),\\
+ K_2&=f(x_n+ph,y_n+phK_1),\\
+ y_{n+1}&=y_n+h(\lambda_1K_1+\lambda_2K_2).
+ \end{aligned}\right.
+\end{equation}
+这里 $p$ 是\textbf{取样位置参数}，本节说精度时另用 $q$ 表示阶数，以免和参数 $p$ 混淆。
+
+\begin{theorem}[课堂二级格式的二阶条件]\label{ch09-sec04-thm-rk2}
+对一般足够光滑的初值问题，\cref{ch09-sec04-eq-rk2-family}至少有二阶精度的系数条件为
+\begin{equation}\label{ch09-sec04-eq-rk2-conditions}
+ \lambda_1+\lambda_2=1,\qquad \lambda_2p=\frac12.
+\end{equation}
+\end{theorem}
+\begin{proof}
+先设 $y_n=y(x_n)$。复习二元泰勒公式，偏导数均在基点取值：
+\begin{align*}
+ f(x+\Delta x,y+\Delta y)
+ &=f+f_x\Delta x+f_y\Delta y\\
+ &\quad+\frac12\left[f_{xx}\Delta x^2+2f_{xy}\Delta x\Delta y+f_{yy}\Delta y^2\right]
+ +O((|\Delta x|+|\Delta y|)^3).
+\end{align*}
+在 $K_2$ 中，$\Delta x=ph$、$\Delta y=phK_1$，于是
+\begin{align*}
+ K_2&=f(x_n,y_n)+phf_x(x_n,y_n)+phK_1f_y(x_n,y_n)+O(h^2)\\
+ &=y'(x_n)+ph\bigl[f_x+f_yf\bigr](x_n,y(x_n))+O(h^2)\\
+ &=y'(x_n)+ph y''(x_n)+O(h^2).
+\end{align*}
+代回新值公式：
+\[
+ \widehat y_{n+1}=y(x_n)+h(\lambda_1+\lambda_2)y'(x_n)
+ +\lambda_2ph^2y''(x_n)+O(h^3).
+\]
+与 $y(x_{n+1})=y(x_n)+hy'(x_n)+\tfrac12h^2y''(x_n)+O(h^3)$ 比较，
+一次、二次系数分别给出\cref{ch09-sec04-eq-rk2-conditions}；常数项自动相同，不提供第三个独立方程。
+这些条件使 $R_{n+1}=O(h^3)$；对一般问题要求上述项匹配也必须满足它们。
+\end{proof}
+\begin{noteattention}
+只有在精确解曲线上，$f(x_n,y(x_n))=y'(x_n)$、$f_x+f_yf=y''(x_n)$ 才可据微分方程代换。
+预测点 $y_n+phK_1$ 一般不等于 $y(x_n+ph)$，因此不能直接把 $K_2$ 写成 $y'(x_n+ph)$。
+这是课堂所说“$f$ 套 $f$ 用二元泰勒展开”的关键。
+\end{noteattention}
+因 $p\ne0$，参数可写成
+\[
+ \lambda_2=\frac1{2p},\qquad\lambda_1=1-\frac1{2p}.
+\]
+取 $p=1$ 得改进欧拉；取 $p=\tfrac12$ 得下面的显式中点公式。
+\teacherdiff{}教材二级格式先用四个参数，而课堂直接把第二级的横、纵增量参数取为同一 $p$，因此课堂为三个未知数、两个二阶条件。
+不能把“三级”“三阶”“三个参数”当作同一个概念。
+\todo{待核对：12月14日首段38:50--39:29口语提到“有没有再提高一次……肯定还是有”，未明确区分增加级数与固定二级；本章不据此声称固定二级显式格式对一般方程可达三阶。}
+对于 $y'=y$，满足上述二阶条件的二级格式一步因子为 $1+h+h^2/2$，缺少精确解因子 $e^h$ 的 $h^3/6$ 项，已经能说明不能一般地把此固定二级族提升为三阶。
+
+\begin{corollary}[改进欧拉至少二阶]\label{ch09-sec04-cor-improved}
+\cref{ch09-sec02-eq-improved}满足 $R_{n+1}=O(h^3)$，为二阶精度格式。
+\end{corollary}
+\begin{proof}
+它对应 $p=1$、$\lambda_1=\lambda_2=1/2$，满足\cref{ch09-sec04-eq-rk2-conditions}。
+也可直接将第二个 $f$ 展开为 $y'(x_n)+hy''(x_n)+O(h^2)$，代回即得
+$\widehat y_{n+1}=y(x_n)+hy'(x_n)+\tfrac12h^2y''(x_n)+O(h^3)$。
+\end{proof}
+\todo{待核对：教材印刷页263给出的改进欧拉局部误差主项表达式疑有漏项；本章只采用课堂要求且直接验证的\(O(h^3)\)结论，不照录该处主项。例\(y'=x^2\)、\(y(0)=0\)一步可得\(R_1=-h^3/6\)，而该页含\(f_y\)因子的式子给零，需核对勘误。}
+
+\subsection{课堂指定的第6、7题}\label{ch09-sec04-sub-exercises}
+\begin{exercise}[任意参数的三斜率格式：教材第6题]\label{ch09-sec04-exercise-six}
+对任意固定实参数 $t$，考虑
+\begin{equation}\label{ch09-sec04-eq-exercise-six}
+ \left\{\begin{aligned}
+ K_1&=f(x_n,y_n),\\
+ K_2&=f(x_n+th,y_n+thK_1),\\
+ K_3&=f(x_n+(1-t)h,y_n+(1-t)hK_1),\\
+ y_{n+1}&=y_n+\frac h2(K_2+K_3).
+ \end{aligned}\right.
+\end{equation}
+按老师12月14日第二段00:44--02:20的修订，要求证明\textbf{至少二阶}。
+\end{exercise}
+\begin{proof}
+设 $y_n=y(x_n)$。令 $G=f_x+f_yf=y''(x_n)$，所有右端函数在 $(x_n,y(x_n))$ 取值。
+分别对 $K_2,K_3$ 作二元展开：
+\[
+ K_2=f+thG+O(h^2),\qquad
+ K_3=f+(1-t)hG+O(h^2).
+\]
+故
+\[
+ \widehat y_{n+1}=y(x_n)+\frac h2[2f+hG+O(h^2)]
+ =y(x_n)+hy'(x_n)+\frac{h^2}{2}y''(x_n)+O(h^3).
+\]
+与精确解比较即有 $R_{n+1}=O(h^3)$。两项中 $t+(1-t)=1$，所以对任意固定 $t$ 均成立；不需为本题继续比较三次项。
+\end{proof}
+
+\begin{exercise}[显式中点公式：教材第7题]\label{ch09-sec04-exercise-seven}
+证明
+\begin{equation}\label{ch09-sec04-eq-explicit-midpoint}
+ y_{n+1}=y_n+h f\left(x_n+\frac h2,y_n+\frac h2f(x_n,y_n)\right)
+\end{equation}
+至少有二阶精度。
+\end{exercise}
+\begin{proof}
+设 $y_n=y(x_n)$。二元展开给出
+\[
+ f\left(x_n+\frac h2,y_n+\frac h2f\right)
+ =f+\frac h2(f_x+f_yf)+O(h^2)
+ =y'(x_n)+\frac h2y''(x_n)+O(h^2).
+\]
+乘以 $h$ 并加 $y(x_n)$ 后，与精确解到二次项一致，故 $R_{n+1}=O(h^3)$。
+\end{proof}
+\begin{noteattention}
+\cref{ch09-sec04-eq-explicit-midpoint}是\textbf{单步、二级的显式中点公式}，在半步位置预测斜率；
+\cref{ch09-sec02-eq-midpoint}是\textbf{两步的中点欧拉公式}，使用已有中间节点值。
+名字相近，所需历史值与计算点完全不同。老师在12月14日第二段02:20专门区分。
+\end{noteattention}
+
+\subsection{一般多斜率思想与四阶经典格式：了解}\label{ch09-sec04-sub-rk4}
+课件9-3第6页把多个斜率按权重组合：
+\begin{equation}\label{ch09-sec04-eq-rk-general}
+ \begin{aligned}
+ K_1&=f(x_n,y_n),\\
+ K_i&=f\left(x_n+\alpha_i h,y_n+h\sum_{j=1}^{i-1}\beta_{ij}K_j\right),\quad i=2,\ldots,m,\\
+ y_{n+1}&=y_n+h\sum_{i=1}^m\lambda_iK_i.
+ \end{aligned}
+\end{equation}
+参数可由同样的展开匹配确定；本章不扩写一般高阶条件。
+课堂展示的四级四阶经典格式为
+\begin{equation}\label{ch09-sec04-eq-rk4}
+ \left\{\begin{aligned}
+ K_1&=f(x_n,y_n),\\
+ K_2&=f(x_n+h/2,y_n+hK_1/2),\\
+ K_3&=f(x_n+h/2,y_n+hK_2/2),\\
+ K_4&=f(x_n+h,y_n+hK_3),\\
+ y_{n+1}&=y_n+\frac h6(K_1+2K_2+2K_3+K_4).
+ \end{aligned}\right.
+\end{equation}
+在适当光滑性下其局部误差为 $O(h^5)$。课堂只作了解，未展开四阶条件及其证明；按老师明确取舍，本章不补写长篇推导。
+
+\section{课堂多步格式：读题与误差展开}\label{ch09-sec05-multistep}
+课堂只使用以下思想：充分利用已有多个节点，先看公式求哪个新值、旧值涉及几个节点，再看右端是否含未知新值。
+为便于读题，统一记
+\begin{equation}\label{ch09-sec05-eq-derivative-shorthand}
+ f_j=f(x_j,y_j),\qquad y'_j\ \text{在习题中也表示}\ f(x_j,y_j).
+\end{equation}
+只有当 $y_j=y(x_j)$ 时，才可进一步等同于精确导数 $y'(x_j)$。
+下面第11、12题按课堂已明确的解题提示补齐展开计算，不伪称老师逐项写过以下全部系数。
+
+\begin{exercise}[隐式两步格式：教材第11题]\label{ch09-sec05-exercise-eleven}
+证明格式
+\begin{equation}\label{ch09-sec05-eq-exercise-eleven}
+ y_{n+1}=\frac12(y_n+y_{n-1})
+ +\frac h4(4y'_{n+1}-y'_n+3y'_{n-1})
+\end{equation}
+为二阶，并求局部截断误差主项。
+\end{exercise}
+\begin{proof}
+用到 $y_n,y_{n-1}$，且 $y'_{n+1}=f(x_{n+1},y_{n+1})$ 含新值，故这是\textbf{隐式两步格式}。
+先设 $y_n=y(x_n)$、$y_{n-1}=y(x_{n-1})$。
+在 $x_n$ 展开精确解及精确解代入格式所得余量，简记 $y^{(k)}=y^{(k)}(x_n)$：
+\begin{align*}
+ y(x_{n+1})&=y+hy'+\frac{h^2}{2}y''+\frac{h^3}{6}y'''+O(h^4),\\
+ y(x_{n-1})&=y-hy'+\frac{h^2}{2}y''-\frac{h^3}{6}y'''+O(h^4),\\
+ y'(x_{n+1})&=y'+hy''+\frac{h^2}{2}y'''+O(h^3),\\
+ y'(x_{n-1})&=y'-hy''+\frac{h^2}{2}y'''+O(h^3).
+\end{align*}
+右端代入精确解后分别为
+\begin{align*}
+ \frac12[y+y(x_{n-1})]&=y-\frac h2y'+\frac{h^2}{4}y''-\frac{h^3}{12}y'''+O(h^4),\\
+ \frac h4[4y'(x_{n+1})-y'+3y'(x_{n-1})]
+ &=\frac{3h}{2}y'+\frac{h^2}{4}y''+\frac{7h^3}{8}y'''+O(h^4).
+\end{align*}
+相加得到 $y+hy'+\tfrac12h^2y''+\tfrac{19}{24}h^3y'''+O(h^4)$。
+用精确左端减去它：
+\begin{equation}\label{ch09-sec05-eq-eleven-defect}
+ T_{n+1}=\left(\frac16-\frac{19}{24}\right)h^3y'''(x_n)+O(h^4)
+ =-\frac58h^3y'''(x_n)+O(h^4).
+\end{equation}
+与\cref{ch09-sec03-sub-implicit-error}同理，$(1-hf_y(x_{n+1},\eta))R_{n+1}=T_{n+1}$，
+故 $R_{n+1}=-\tfrac58h^3y'''(x_n)+O(h^4)$，格式一般为二阶。
+\end{proof}
+
+\Needspace{6\baselineskip}
+\begin{exercise}[含参数的两步格式：教材第12题]\label{ch09-sec05-exercise-twelve}
+考虑
+\begin{equation}\label{ch09-sec05-eq-exercise-twelve}
+ y_{n+2}+(b-1)y_{n+1}-by_n
+ =\frac h4\bigl[(b+3)f_{n+2}+(3b+1)f_n\bigr].
+\end{equation}
+验证：$b\ne-1$ 时为二阶；$b=-1$ 时为三阶。
+\end{exercise}
+\begin{proof}
+先设 $y_n=y(x_n)$、$y_{n+1}=y(x_{n+1})$。移项得
+\[
+ y_{n+2}=(1-b)y_{n+1}+by_n
+ +\frac h4\bigl[(b+3)f_{n+2}+(3b+1)f_n\bigr].
+\]
+当 $b+3\ne0$ 时右端含未知新值，是隐式格式；$b=-3$ 为显式特例。
+将精确解代入原式，统一在 $x_n$ 展开：
+\begin{align*}
+ y(x_{n+2})&=y+2hy'+2h^2y''+\frac43h^3y'''+\frac23h^4y^{(4)}+O(h^5),\\
+ y(x_{n+1})&=y+hy'+\frac12h^2y''+\frac16h^3y'''+\frac1{24}h^4y^{(4)}+O(h^5),\\
+ y'(x_{n+2})&=y'+2hy''+2h^2y'''+\frac43h^3y^{(4)}+O(h^4).
+\end{align*}
+精确左端为
+\[
+ (b+1)hy'+\frac{b+3}{2}h^2y''
+ +\frac{b+7}{6}h^3y'''+\frac{b+15}{24}h^4y^{(4)}+O(h^5),
+\]
+精确右端为
+\[
+ (b+1)hy'+\frac{b+3}{2}h^2y''
+ +\frac{b+3}{2}h^3y'''+\frac{b+3}{3}h^4y^{(4)}+O(h^5).
+\]
+相减得到
+\begin{equation}\label{ch09-sec05-eq-twelve-defect}
+ T_{n+2}=-\frac{b+1}{3}h^3y'''(x_n)
+ -\frac{7b+9}{24}h^4y^{(4)}(x_n)+O(h^5).
+\end{equation}
+若 $b\ne-1$，三次项一般不为零，阶数为2。
+若 $b=-1$，三次项消去，$T_{n+2}=-\tfrac1{12}h^4y^{(4)}(x_n)+O(h^5)$，阶数为3。
+隐式情况下，实际局部误差与余量满足
+\[
+ \left[1-\frac h4(b+3)f_y(x_{n+2},\eta)\right]R_{n+2}=T_{n+2},
+\]
+因子为 $1+O(h)$，所求主项与阶数不变；显式特例该因子为1。
+\end{proof}
+\begin{noteattention}
+“用了几步就大概有几阶”只是课堂的直觉性说法，不能代替系数计算；此题本身就有两步三阶的特例。
+形式精度不自动给出整体收敛性或稳定性。本章未据该题补讲未授的多步法收敛理论。
+\end{noteattention}
+
+\section{变限积分转化为初值问题}\label{ch09-sec06-integrals}
+\begin{example}[课堂指定第4题：欧拉法计算积分]\label{ch09-sec06-ex-integral}
+教材题为求
+\[
+ y(x)=\int_0^x e^{t^2}\,\diff t
+\]
+在 $x=0.5,1,1.5,2$ 的近似值。先转化为
+\begin{equation}\label{ch09-sec06-eq-integral-ivp}
+ y'=e^{x^2},\qquad y(0)=0.
+\end{equation}
+取 $h=0.5$，显式欧拉递推为
+\[
+ y_{n+1}=y_n+0.5e^{x_n^2},\qquad x_n=0.5n.
+\]
+课堂讲解转化与步长；以下是依照该要求补算的手算过程：
+\begin{align*}
+ y_1&=0+0.5e^0=0.5,\\
+ y_2&=0.5+0.5e^{0.25}\approx1.142012708,\\
+ y_3&=0.5+0.5e^{0.25}+0.5e^1\approx2.501153623,\\
+ y_4&=0.5+0.5e^{0.25}+0.5e^1+0.5e^{2.25}\approx7.245021541.
+\end{align*}
+这些是给定步长、给定格式的近似值，不是积分精确值。计算新点时使用左端 $x_n$，不能把最后一步改为 $e^4$。
+\end{example}
+
+\subsection{课堂讨论的变式与初值}\label{ch09-sec06-sub-variants}
+若
+\[
+ Y(x)=\int_0^{x^2}e^{t^2}\,\diff t,
+\]
+则由复合函数求导得 $Y'(x)=2xe^{x^4}$、$Y(0)=0$，再用相应格式递推。
+更一般地，在被积函数 $g$ 连续、上下限可微时，
+\begin{equation}\label{ch09-sec06-eq-variable-limits}
+ Y(x)=\int_{a(x)}^{b(x)}g(t)\,\diff t
+ \quad\Longrightarrow\quad
+ Y'(x)=g(b(x))b'(x)-g(a(x))a'(x).
+\end{equation}
+这正是课堂的“上限代入乘上限导数，减去下限代入乘下限导数”。
+被积函数还显含 $x$ 时，需另加对参数求偏导后的积分项；课堂末尾只作讨论，不将不清楚的题面重造为例题。
+\todo{待核对：12月14日首段50:25--51:49讨论同时变上下限并可得两个初值，但转写未完整读出修改后的积分限；不根据自动摘要把它改写为积分下限为1便有两个初值。}
+给两步格式启动值时，必须明确\textbf{两个不同节点的精确值或合适近似值}。
+仅知道 $Y(a)=0$ 一个条件不能凭空得到第二个初值；若相邻点没有已知值，可先用已学单步格式启动，但其精度也应匹配需要。
+课堂还说明节点不等距时应逐步使用 $h_n=x_{n+1}-x_n$；本章不把非等距步长直接套入等距中点欧拉的 $2h$ 公式。
+
+\section{方程组与高阶方程}\label{ch09-sec07-systems}
+\subsection{一阶方程组的向量形式}\label{ch09-sec07-sub-vector}
+\begin{definition}[一阶方程组初值问题]\label{ch09-sec07-def-system}
+设 $\symbf{y}=(y_1,\ldots,y_m)^{\mathsf T}$，$\symbf{f}=(f_1,\ldots,f_m)^{\mathsf T}$。
+一阶方程组写成
+\begin{equation}\label{ch09-sec07-eq-system}
+ \symbf{y}'=\symbf{f}(x,\symbf{y}),\qquad
+ \symbf{y}(x_0)=\symbf{y}^0.
+\end{equation}
+原有公式中的标量值相应换成向量值，即可对各分量一起推进。
+\end{definition}
+例如两个分量时
+\[
+ \begin{cases}
+ y_1'=f_1(x,y_1,y_2),&y_1(x_0)=y_1^0,\\
+ y_2'=f_2(x,y_1,y_2),&y_2(x_0)=y_2^0.
+ \end{cases}
+\]
+显式欧拉写为
+\begin{equation}\label{ch09-sec07-eq-vector-euler}
+ \begin{cases}
+ y_{1,n+1}=y_{1,n}+hf_1(x_n,y_{1,n},y_{2,n}),\\
+ y_{2,n+1}=y_{2,n}+hf_2(x_n,y_{1,n},y_{2,n}).
+ \end{cases}
+\end{equation}
+\begin{noteattention}
+两个分量可以相互耦合；“分别套公式”不代表它们的右端互不依赖。
+本步两个右端都使用\textbf{旧向量}，不能算出 $y_{1,n+1}$ 后立刻把它塞进第二行，误写成类似高斯—赛德尔的更新。
+方程组的分量数、时间步下标和龙格—库塔的级数要分别辨认。
+\end{noteattention}
+
+\subsection{高阶方程降为一阶方程组}\label{ch09-sec07-sub-reduction}
+\begin{proposition}[降阶代换]\label{ch09-sec07-prop-reduction}
+对已解出最高阶导数的方程
+\[
+ y^{(m)}=f(x,y,y',\ldots,y^{(m-1)}),
+\]
+令 $u_1=y,u_2=y',\ldots,u_m=y^{(m-1)}$，得到等价一阶方程组
+\begin{equation}\label{ch09-sec07-eq-reduction}
+ \begin{cases}
+ u_1'=u_2,\\
+ u_2'=u_3,\\
+ \quad\vdots\\
+ u_{m-1}'=u_m,\\
+ u_m'=f(x,u_1,u_2,\ldots,u_m).
+ \end{cases}
+\end{equation}
+初值对应为 $u_j(x_0)=y^{(j-1)}(x_0)$，$j=1,\ldots,m$。
+\end{proposition}
+\begin{proof}
+由定义逐项求导，前 $m-1$ 行直接成立，最后一行就是原方程。
+反之，一阶系统的前 $m-1$ 行保证 $u_j=u_1^{(j-1)}$，代入最后一行还原原方程，初值逐项对应。
+\end{proof}
+这是课堂二阶代换及三阶提问的统一书面表达。
+
+\begin{example}[课堂二阶一般式]\label{ch09-sec07-ex-second-order}
+若 $y''=f(x,y,y')$，$y(x_0)=a$、$y'(x_0)=b$，取 $u=y,v=y'$：
+\[
+ \begin{cases}u'=v,&u(x_0)=a,\\v'=f(x,u,v),&v(x_0)=b.\end{cases}
+\]
+显式欧拉为
+\[
+ u_{n+1}=u_n+hv_n,\qquad v_{n+1}=v_n+hf(x_n,u_n,v_n).
+\]
+其中第二式仍使用旧的 $u_n,v_n$。
+\end{example}
+
+\begin{exercise}[教材第14题的降阶部分]\label{ch09-sec07-exercise-fourteen}
+课堂指定掌握“写出等价一阶方程组”的部分。按教材印刷页291的两式：
+\[
+ y''=y'(1-y^2)-y,\qquad
+ y'''=y''-2y'+y-x+1.
+\]
+第一式令 $u_1=y,u_2=y'$，得
+\[
+ u_1'=u_2,\qquad u_2'=u_2(1-u_1^2)-u_1.
+\]
+第二式令 $u_1=y,u_2=y',u_3=y''$，得
+\[
+ u_1'=u_2,\qquad u_2'=u_3,\qquad
+ u_3'=u_3-2u_2+u_1-x+1.
+\]
+原题还要求写二阶显式龙格—库塔形式，课堂29:14--29:43明确讨论的是降阶填空。
+不把原题的全部附加要求自动升级为老师明确指定的考点。
+\end{exercise}
+
+\section{本章小结、公式、考试要求与材料对应}\label{ch09-sec08-summary}
+\subsection{本章小结与必记结论}\label{ch09-sec08-sub-conclusions}
+从差商、积分、泰勒三个方向都能构造欧拉公式。构造更高精度格式的共同思路，是让精确解与计算新值的展开尽量多地匹配。
+求局部截断误差时，第一步写精确旧值假设，第二步统一展开中心，第三步相减并确认主项和精度。
+隐式格式需区别精确解代入余量与实际局部误差；$f$ 套 $f$ 需二元展开；多步格式必须把所有涉及节点化到同一点。
+\Needspace{10\baselineskip}
+\begin{table}[H]
+\centering\caption{基本格式的分类与局部误差}\label{ch09-sec08-tab-formulas}
+\small\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+格式 & 类型 & 局部误差或二阶条件\\\midrule
+欧拉 & 显式、单步 & $R_{n+1}=\tfrac12h^2y''(x_n)+O(h^3)$\\
+隐式欧拉 & 隐式、单步 & $R_{n+1}=-\tfrac12h^2y''(x_n)+O(h^3)$\\
+梯形 & 隐式、单步 & $R_{n+1}=-\tfrac1{12}h^3y'''(x_n)+O(h^4)$\\
+中点欧拉 & 显式、两步 & $R_{n+2}=\tfrac13h^3y'''(x_n)+O(h^4)$\\
+改进欧拉 & 显式、单步 & $R_{n+1}=O(h^3)$；两斜率等权\\
+二级龙格—库塔 & 显式、单步 & $\lambda_1+\lambda_2=1$，$\lambda_2p=1/2$\\
+显式中点 & 显式、单步 & $p=1/2$、$\lambda_1=0$、$\lambda_2=1$，$R=O(h^3)$\\
+四级经典格式 & 显式、单步 & $R=O(h^5)$；课堂仅了解\\\bottomrule
+\end{tabularx}
+\end{table}
+表中各主项默认相应光滑性、小步长和局部计算条件；精度不是单凭某一特殊解的主项是否偶然为零判定。
+
+\subsection{易错点与常见误区}\label{ch09-sec08-sub-mistakes}
+\begin{enumerate}
+\item 不写旧节点值精确的假设，就不能把普通总误差冒称局部截断误差。
+\item $O(h^{q+1})$ 对应至少 $q$ 阶精度，不是 $q+1$ 阶；不要混用除以步长后的定义。
+\item 隐式新值不是精确值，不可直接把 $f(x_{n+1},\widehat y_{n+1})$ 与 $y'(x_{n+1})$ 画严格等号。
+\item 中点欧拉是两步，显式中点龙格—库塔是单步；“两个斜率”不等于“两步”。
+\item 只比较到二次项可证明至少二阶，不能据此声称已证明恰好二阶或求出了三次误差系数。
+\item 第12题 $b=-3$ 为显式特例；“有新点导数符号就一定隐式”还需看该项系数是否为零。
+\item 变限积分要同时写导数和已知初值；上下限带复合函数时乘上对应导数。
+\item 分量方程可以耦合，显式欧拉对整个向量同时使用旧值。
+\item 高阶降阶时保留所有初值，最后一行才代入原右端；不多设或少设一个变量。
+\item 不把未讲的稳定性课件、未布置习题或“可能”的题型提示冒充必考要求。
+\end{enumerate}
+
+\subsection{考点与考试要求}\label{ch09-sec08-sub-exam}
+以下依据原始转写及教材题面，只记录老师明确说过的要求；课件末页静态作业清单服从后来的课堂取舍。
+\begin{examnote}
+\begin{enumerate}
+\item \teacherexam{}\textbf{局部截断误差必考。}12月10日首段00:58--01:33及第二段45:21--46:11，12月14日首段01:04反复强调“公式推导不一定考，但是局部截断误差一定要考”。公式构造与误差分析是本章两条考试主线。
+\item \textbf{两套公式推导。}12月10日首段37:02--37:38及第二段03:19--03:50、45:21：一套用差商、积分、泰勒三种方法推欧拉；另一套用向前、向后、中心差商推三个欧拉公式。不得擅自把梯形也列为老师该处所称的“三个欧拉”。
+\item \textbf{先写精确旧值假设。}12月10日第二段21:23、12月14日首段05:40--07:08及第二段07:39--08:56明确要求写出；不写视为概念不清，要扣分。多步用到几个旧点，就假设这些旧值均精确。
+\item \textbf{梯形误差要会推。}12月10日第二段43:08--43:32布置推导，下次检查；主阶 $O(h^3)$、二阶精度。中点欧拉误差在12月14日首段04:58--14:13详细讲解，需会统一展开中心。
+\item \textbf{改进欧拉及第6、7题：证明至少二阶即可。}12月14日首段40:04--40:48及第二段00:44--03:15说明比较到 $h^2$ 项，按二元泰勒展开处理嵌套的 $f$，不要求为这项任务写出全部 $h^3$ 项。
+\item \textbf{四阶经典格式只了解。}12月14日首段42:38说“了解一下就行，我们也不会出这个题”；第二段00:06--00:44把第5题四阶经典计算划去。不扩大为“所有龙格—库塔题都不考”。
+\item \textbf{作业取舍。}12月14日首段46:25--47:01：第1、2、3题不做，第4题做；第二段00:06--03:57：第5题不做，第6、7题做；03:15--16:17：第11、12题做。第11题需误差主项，第12题要分参数判断阶数。
+\item \textbf{积分转化可变式。}12月14日首段47:01--52:44及第二段00:06、16:23：第4题可能作填空；可换步长、变上／下限，也可给两个启动值后用两步法。只是题型提示，不等于确定的期末原题。
+\item \textbf{高阶降为一阶方程组。}12月14日第二段28:22--29:43指出类似第14题的等价方程组形式可能作为填空，随后明确“就考这个”。
+\item \textbf{少量计算仍要练。}12月14日第二段50:50--52:07说会考一点计算，举迭代两次、代入 $y_1,y_2$ 的错误为例；不能因强调推导就完全不练递推。
+\end{enumerate}
+\end{examnote}
+\todo{待核对：12月14日第二段22:17对一阶方程组处有“这个不考”的问答，28:39--29:43又明确降阶填空，50:50后提到少量计算；本章分别保留原语境，不推定所有向量格式计算一律不考或必考。}
+12月10日首段00:23说本章“会考十几分”，仅按当时课堂概述记录，不编造固定分值分配。
+本次更新中的全书考试范围及考场、答疑、课程论文安排，另见合稿末尾的“\nameref{exam-update-final}”。
+
+\subsection{术语表}\label{ch09-sec08-sub-terms}
+\Needspace{9\baselineskip}
+\begin{table}[H]
+\centering\caption{本章中英文术语对照}\label{ch09-sec08-tab-terms}
+\small\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule 中文 & 必要英文对照\\\midrule
+初值问题 & initial-value problem\\
+步长／节点 & step size / mesh point\\
+局部截断误差／主项 & local truncation error / leading term\\
+显式／隐式 & explicit / implicit\\
+单步／多步 & single-step / multistep\\
+中点欧拉公式 & midpoint Euler formula（本章指两步式）\\
+改进欧拉／预测校正 & modified Euler / predictor-corrector\\
+龙格—库塔方法／级数 & Runge--Kutta method / number of stages\\
+精度阶数 & order of accuracy\\
+降阶／一阶方程组 & order reduction / first-order system\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{教材、课件对应与待核对清单}\label{ch09-sec08-sub-sources}
+\Needspace{10\baselineskip}
+\begin{table}[H]
+\centering\caption{本章材料对应与范围边界}\label{ch09-sec08-tab-sources}
+\small\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule 本章部分 & 教材／课件 & 课堂范围与取舍\\\midrule
+初值与三构造 & 教材9.1，256--257页；9-1第2--22页 & 12月10日首段；保留三次欧拉推导\\
+欧拉与误差 & 教材9.2，257--262页；9-2第2--11页 & 12月10日及14日复习；中点欧拉按课堂补入\\
+二阶龙格—库塔 & 教材9.3.1--9.3.2，262--264页；9-3第2--5页 & 12月14日首段；参数写法服从课堂\\
+多斜率与四阶 & 9-3第6--7页；教材9.3.3 & 只保留展示公式，不展开高阶证明\\
+多步指定题 & 教材9.5.1及习题11、12，272--273、291页；9-5仅作对照 & 老师明确未系统讲该节；保留题面、读题和误差展开\\
+积分与RK作业 & 教材习题4、6、7，290--291页 & 12月14日首段末与第二段开头\\
+方程组与降阶 & 教材9.7.1--9.7.2，284--285页；9-7第3--9页 & 课件封面误沿旧版§6，按教材与老师纠正记9.7\\
+未系统展开 & 9-4全份；教材9.3.4、9.4、9.6、9.7.3 & 不自行补写稳定域、变步长设计、刚性理论\\\bottomrule
+\end{tabularx}
+\end{table}
+材料冲突集中为：左矩形中间系数、隐式误差的严格等号、二级／高阶口语边界、教材改进欧拉主项疑点、变限积分修改题面未读全、方程组考核语境。
+已能数学核实的排印问题明确说明；未能核实的均保留本章TODO，不推测老师原话或考试取舍。

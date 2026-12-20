@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=2.1cm,y=1.1cm,>=Stealth,font=\small]
+\draw[->] (-.1,0)--(2.55,0) node[right]{$x$};
+\draw[->] (0,-1.3)--(0,3.6) node[above]{$y$};
+\draw[thick,NoteResult,domain=0:2.12,samples=70] plot(\x,{\x*\x-1});
+\node[NoteResult,right] at (2.05,3.2){$y=f(x)$};
+\draw[thick,NoteExample,domain=.98:2.12] plot(\x,{4*\x-5});
+\draw[dashed,NoteMuted] (2,0)--(2,3);
+\fill (2,3) circle(1.4pt) node[left]{$(x_0,f(x_0))$};
+\fill (1,0) circle(1.4pt) node[below left]{$x^*$};
+\fill (1.25,0) circle(1.4pt) node[below right]{$x_1$};
+\node[below] at (2,0){$x_0$};
+\node[NoteExample,align=left] at (.7,2.45){切线与横轴交点\\给出下一近似值};
+\end{tikzpicture}

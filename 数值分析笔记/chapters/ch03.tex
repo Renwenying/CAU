@@ -1,0 +1,569 @@
+\chapter{函数逼近与曲线拟合}\label{ch03-fitting}
+
+\subsection*{本章导读与知识地图}
+观测值带有误差时，严格过点未必能反映整体关系。
+本章先选函数类，再最小化残差；从多项式例子推导法方程，
+推广到参数线性组合、加权拟合与超定方程组。
+\begin{keyidea}{知识地图}
+离散观测与残差
+\(\longrightarrow\) 选定函数形式和度量标准
+\(\longrightarrow\) 平方和关于参数的极小化
+\(\longrightarrow\) 法方程
+\(\longrightarrow\) 参数线性／非线性的辨别
+\(\longrightarrow\) 加权、变量代换和超定方程组。
+贯穿本章的是：哪些量已知，哪些参数未知，以及最终最小化的是哪个目标。
+\end{keyidea}
+
+\subsection*{授课范围与编排说明}
+依据 10 月 22 日两段记录、课件 3-4 全 33 张、手写第 22--23 页及补发笔记。
+课堂以最小二乘一节为主，正交多项式待后续使用时再讲，其他未讲节不扩展。
+连续平方逼近只保留课堂引入和报告问题，详见\cref{ch03-sec06-scope}。
+\sourcehint{课件采用旧版章节顺序；所附第 6 版教材中，曲线拟合仍为 §3.4，
+连续最佳平方逼近在 §3.3。补发文字笔记将后者写作 §3.5，与所附教材不符，章末已订正。}
+
+\section{曲线拟合、残差与三种标准}\label{ch03-sec01-problem}
+\subsection{从严格过点到整体靠近}\label{ch03-sec01-residual}
+\begin{definition}[曲线拟合与残差]\label{ch03-sec01-def-fitting}
+给定观测数据 \((x_i,y_i)\)，\(i=0,\ldots,m\)，
+先选定一个含有限个待定参数的函数类 \(\mathcal V\)，
+再求 \(F\in\mathcal V\)，使其在给定点上按某种标准靠近数据。
+称 \(\delta_i=F(x_i)-y_i\) 为第 \(i\) 点的残差。
+\end{definition}
+残差是拟合值减观测值，可以为正、负或零。真实函数一般未知，
+所以残差不是拟合值相对于未知真值的误差。
+课堂强调「求函数」实际先转化为「求所选形式中的参数」。
+\begin{noteattention}
+插值与拟合的关键区别是是否强制过点，不是数据是否绝对无误差。
+带误差的数据也能被插值，但可能把观测误差一并保留下来；
+最小二乘拟合也可能恰好通过全部数据点。
+拟合允许重复横坐标；解是否唯一，应检查采样后的列向量是否线性无关。
+\end{noteattention}
+
+\subsection{三种残差标准}\label{ch03-sec01-criteria}
+\begin{table}[H]
+\centering
+\caption{同一函数类上的三种拟合标准}\label{ch03-sec01-tab-criteria}
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}p{.28\linewidth}Y@{}}
+\toprule 标准&目标&理解\\\midrule
+最大绝对残差&\(\min_{F\in\mathcal V}\max_i|\delta_i|\)&控制最坏的单点偏差。\\
+绝对残差之和&\(\min_{F\in\mathcal V}\sum_i|\delta_i|\)&按偏差绝对值计代价，零点处一般不可导。\\
+残差平方和&\(\min_{F\in\mathcal V}\sum_i\delta_i^2\)&即最小二乘；参数线性时目标为二次函数。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+课堂用大量点靠近同一直线、少量点远离它的图形，说明选择标准会影响结果。
+三种标准有时也会给出相同的最优解，不能说结果必然不同。
+\teacherdiff\ 课堂用「更照顾多数点」解释平方和与最大残差标准的差别。
+这不表示平方损失会自动识别或过滤异常点；较大的残差被平方后仍会受到较强惩罚。
+这是对课堂图形直觉的必要限定，不另增未讲的统计稳健性理论。
+
+\section{多项式最小二乘与法方程}\label{ch03-sec02-polynomial}
+\subsection{由多元函数极值推导法方程}\label{ch03-sec02-normal}
+\begin{definition}[多项式最小二乘拟合]\label{ch03-sec02-def-polynomial}
+在 \(\mathcal P_n\) 中取
+\(F(x)=\sum_{j=0}^n a_jx^j\)，求参数使
+\begin{equation}\label{ch03-sec02-eq-objective}
+ Q(a_0,\ldots,a_n)=\sum_{i=0}^m
+ \left(\sum_{j=0}^n a_jx_i^j-y_i\right)^2
+\end{equation}
+最小。通常 \(n<m\)，即参数个数少于观测点数。
+\end{definition}
+\begin{theorem}[多项式拟合的法方程]\label{ch03-sec02-thm-normal}
+最小二乘解的系数满足
+\begin{equation}\label{ch03-sec02-eq-normal}
+ \sum_{j=0}^n\left(\sum_{i=0}^m x_i^{j+k}\right)a_j
+ =\sum_{i=0}^m y_ix_i^k,\qquad k=0,\ldots,n.
+\end{equation}
+当至少有 \(n+1\) 个互异横坐标时，该方程组有唯一解，且给出全局最小值。
+\end{theorem}
+\begin{proof}
+先按课堂路线，对每一个未知系数求偏导：
+\[
+ \frac{\partial Q}{\partial a_k}
+ =2\sum_{i=0}^m\left(\sum_{j=0}^n a_jx_i^j-y_i\right)x_i^k=0.
+\]
+移项并交换有限求和顺序，即得\cref{ch03-sec02-eq-normal}。
+再说明这里驻点确实是最小点：若 \(a^*\) 满足法方程，令
+\(r_i=\sum_j a_j^*x_i^j-y_i\)，对任意系数增量 \(c_j\)，展开平方得
+\[
+ Q(a^*+c)=Q(a^*)+
+ 2\sum_jc_j\sum_ir_ix_i^j+
+ \sum_i\left(\sum_jc_jx_i^j\right)^2.
+\]
+中间项由法方程为零，末项非负，故为全局最小点。
+若末项为零，多项式 \(\sum_jc_jx^j\) 在至少 \(n+1\) 个互异点为零，
+次数又不超过 \(n\)，只能恒为零。因此非零增量严格增加目标值，解唯一。
+法方程系数矩阵的非奇异性也由同一平方和论证得到，保证解存在。
+\end{proof}
+\sourcehint{10 月 22 日课堂保留「残差平方和—求偏导—线性方程组」的推导。
+最小性和唯一性的短证按所附教材 §3.4.1 补齐，以明确课堂结论的条件。
+本章证明的具体考试范围未见逐项说明，不自行认定免考。}
+
+\begin{keyidea}{一次拟合的二元法方程}
+对 \(F=a_0+a_1x\)，法方程为
+\begin{equation}\label{ch03-sec02-eq-line}
+ \begin{pmatrix}m+1&\sum_i x_i\\\sum_i x_i&\sum_i x_i^2\end{pmatrix}
+ \begin{pmatrix}a_0\\a_1\end{pmatrix}
+ =\begin{pmatrix}\sum_i y_i\\\sum_i x_iy_i\end{pmatrix}.
+\end{equation}
+常数项 \(\sum_i1=m+1\)。左端是已知数据的和乘未知参数，不能混淆内外两层求和。
+\end{keyidea}
+
+\subsection{课堂三点例与次数增加}\label{ch03-sec02-examples}
+\begin{example}[课件例 1：三点的一次拟合]\label{ch03-sec02-ex-line}
+给定 \((0,0),(1,1),(2,1)\)，设 \(F=a_0+a_1x\)。
+\[
+ Q=a_0^2+(a_0+a_1-1)^2+(a_0+2a_1-1)^2.
+\]
+由偏导为零，得到
+\[
+ 3a_0+3a_1=2,\qquad3a_0+5a_1=3.
+\]
+解得 \(a_0=1/6,a_1=1/2\)，所以
+\[
+ F^*(x)=\tfrac16+\tfrac12x,\qquad
+ (\delta_0,\delta_1,\delta_2)=(\tfrac16,-\tfrac13,\tfrac16),\quad Q_{\min}=\tfrac16.
+\]
+残差一般不为零，但 \(\sum_i\delta_i=\sum_i x_i\delta_i=0\)。
+\end{example}
+
+\begin{example}[课件例 1\(^{\prime}\)：同三点的二次拟合]\label{ch03-sec02-ex-quadratic}
+设 \(F=a_0+a_1x+a_2x^2\)，相同三点给出
+\[
+ \begin{pmatrix}3&3&5\\3&5&9\\5&9&17\end{pmatrix}
+ \begin{pmatrix}a_0\\a_1\\a_2\end{pmatrix}
+ =\begin{pmatrix}2\\3\\5\end{pmatrix}.
+\]
+解为 \(a_0=0,a_1=3/2,a_2=-1/2\)，故
+\(F^*(x)=3x/2-x^2/2\)，恰好通过全部三点，平方和为零。
+课件第 6 张末尾有省略号，意在推广到更多点；这里明确只使用列出的三个点。
+\end{example}
+\begin{noteattention}
+点数增加只会增加目标中的求和项；拟合次数增加会增加未知参数和法方程数。
+互异的 \(m+1\) 个横坐标下，\(n=m\) 时与插值重合，最小二乘目标仍有意义。
+若 \(n>m\)，可在插值多项式上加任意倍的节点乘积，得到许多零残差解，
+此时缺少唯一性，而不是单凭次数就能断言「仅仅病态」。
+次数升高时幂基法方程也可能数值敏感；课堂在此强调先观察数据并选定模型。
+\end{noteattention}
+
+\section{参数线性组合与加权拟合}\label{ch03-sec03-linear-weighted}
+\subsection{线性是对参数而言}\label{ch03-sec03-basis}
+\begin{definition}[线性最小二乘问题]\label{ch03-sec03-def-linear}
+给定已知函数 \(\varphi_0,\ldots,\varphi_n\)，在
+\(\mathcal V=\operatorname{span}\{\varphi_0,\ldots,\varphi_n\}\) 中取
+\(S(x)=\sum_{j=0}^n a_j\varphi_j(x)\)，使
+\(\sum_i[S(x_i)-y_i]^2\) 最小，称为线性最小二乘问题。
+\end{definition}
+线性指未知参数 \(a_j\) 的线性组合，不要求 \(S\) 是 \(x\) 的一次函数，
+也不要求已知基函数是多项式。课堂采用此观点统一多项式和部分非多项式拟合。
+
+\begin{example}[课件例 2：\(a\sin x+b\)]\label{ch03-sec03-ex-sine}
+给定四点 \((0,1),(1,2),(2,1.05),(3,0.01)\)，角度使用弧度。
+取 \(S=a\sin x+b\)，记 \(s_i=\sin x_i\)，则
+\[
+ \begin{pmatrix}\sum_i s_i^2&\sum_i s_i\\\sum_i s_i&4\end{pmatrix}
+ \begin{pmatrix}a\\b\end{pmatrix}
+ =\begin{pmatrix}\sum_i y_is_i\\\sum_i y_i\end{pmatrix}.
+\]
+各和约为 \(1.55481009,1.89188842,2.63911547,4.06\)，解得
+\[
+ a\approx1.08916533,\qquad b\approx0.49985518.
+\]
+这是参数线性问题，即使拟合曲线是正弦函数。
+\end{example}
+
+\subsection{加权法方程与唯一性条件}\label{ch03-sec03-weighted}
+\begin{definition}[加权最小二乘]\label{ch03-sec03-def-weighted}
+每个数据点给定权 \(w_i>0\)，求
+\begin{equation}\label{ch03-sec03-eq-weighted}
+ \min_{a_0,\ldots,a_n}Q_w(a),\qquad
+ Q_w(a)=\sum_{i=0}^m w_i\left[\sum_{j=0}^n a_j\varphi_j(x_i)-y_i\right]^2.
+\end{equation}
+\end{definition}
+记 \(V_{ij}=\varphi_j(x_i)\)、\(W=\operatorname{diag}(w_0,\ldots,w_m)\)、
+\(y=(y_0,\ldots,y_m)^{\mathsf T}\)。
+\begin{theorem}[加权法方程与采样独立性]\label{ch03-sec03-thm-weighted}
+加权最小二乘解恰好满足
+\begin{equation}\label{ch03-sec03-eq-normal}
+ V^{\mathsf T}WV a=V^{\mathsf T}Wy,
+\end{equation}
+即逐个分量写为
+\[
+ \sum_{j=0}^n\left[\sum_{i=0}^m w_i\varphi_j(x_i)\varphi_k(x_i)\right]a_j
+ =\sum_{i=0}^m w_iy_i\varphi_k(x_i),\quad k=0,\ldots,n.
+\]
+当 \(V\) 列满秩时，系数矩阵对称正定，参数解存在唯一。
+\end{theorem}
+\begin{proof}
+对\cref{ch03-sec03-eq-weighted}求偏导得分量式，即矩阵式。
+任意 \(c\) 满足
+\[
+ c^{\mathsf T}V^{\mathsf T}WV c=\sum_i w_i[(Vc)_i]^2\ge0.
+\]
+列满秩时，等号仅在 \(c=0\) 成立，故对称正定而可逆。
+对一个解 \(a^*\) 展开 \(Q_w(a^*+c)\)，交叉项由法方程消失，
+所余为 \(Q_w(a^*)+c^{\mathsf T}V^{\mathsf T}WV c\)，给出全局最小性与唯一性。
+反之，最小点必须满足偏导为零，故法方程也是必要条件。
+\end{proof}
+所附教材也用离散内积
+\(\langle u,v\rangle_w=\sum_iw_iu_iv_i\) 将左端写成格拉姆矩阵。
+课堂从求偏导入手，本文保留该顺序。\(w_i=1\) 即不加权问题。
+
+\begin{example}[函数独立不等于采样列独立]\label{ch03-sec03-ex-rank}
+\(1\) 与 \(\sin x\) 是线性无关的函数，但只在 \(0,\pi\) 取样时，
+\(\sin x_i\) 全为零。因此拟合 \(a\sin x+b\) 的目标不含 \(a\)，参数不唯一。
+\end{example}
+\sourcehint{这一限制据第 6 版 §3.4.1 第 70 页的退化采样讨论。
+对一般基函数，不能只凭「函数线性无关」就省略采样后的秩条件。
+正定性证明是条件澄清，不提前展开未讲的正交多项式理论。}
+
+\subsection{权因子的直觉与课堂加权例}\label{ch03-sec03-example}
+课堂以外形设计为例：边界控制点要求贴近，内部点可容许较大偏差，
+因此给边界点较大权重，教师口头举到 \(10^5\)--\(10^7\) 的量级。
+这是应用示意，不能当作统一选权规范。
+有限大权重只是加重对相应残差的惩罚，通常不保证残差严格为零。
+\begin{example}[课件例 4：五点的加权直线]\label{ch03-sec03-ex-weighted}
+\[
+ \begin{array}{c|rrrrr}
+ x_i&1&2&3&4&5\\\hline
+ f_i&4&4.5&6&8&8.5\\
+ w_i&2&1&3&1&1
+ \end{array}
+\]
+散点近似沿直线分布，取 \(S_1=a_0+a_1x\)。计算得到
+\[
+ \sum w_i=8,\quad\sum w_ix_i=22,\quad\sum w_ix_i^2=74,
+ \quad\sum w_if_i=47,\quad\sum w_ix_if_i=145.5.
+\]
+故
+\[
+ \begin{pmatrix}8&22\\22&74\end{pmatrix}
+ \begin{pmatrix}a_0\\a_1\end{pmatrix}=\begin{pmatrix}47\\145.5\end{pmatrix},
+ \qquad a_0=\frac{277}{108},\quad a_1=\frac{65}{54}.
+\]
+即 \(S_1(x)\approx2.56481481+1.20370370x\)，最小加权平方和为 \(22/27\)。
+\teacherdiff\ 课件第 15 张公式图元给出 \(a_0=2.77,a_1=1.13\)，
+它们不满足同页法方程。本文采用独立复算且与所附教材第 71 页一致的系数。
+\end{example}
+\begin{figure}[H]
+\centering
+\input{figures/weighted-fitting.tex}
+\caption{五点与加权拟合直线。虚线为观测值到拟合值的竖直距离；权重依次为 \(2,1,3,1,1\)。}
+\label{ch03-sec03-fig-weighted}
+\end{figure}
+
+\section{非线性形式与变量代换}\label{ch03-sec04-transform}
+\subsection{先辨明参数的位置}\label{ch03-sec04-nonlinear}
+\begin{example}[课件例 3：\(a\sin^b x\)]\label{ch03-sec04-ex-nonlinear}
+对\cref{ch03-sec03-ex-sine}的四点改拟合 \(S(x)=a(\sin x)^b\)。
+\(b\) 在指数位置，原始残差平方和不再是 \(a,b\) 的二次多项式。
+例如取 \(b>0\) 保证 \(x=0\) 的实数表达有意义，则
+\[
+ Q(a,b)=1+\sum_{i=1}^3\left[a(\sin x_i)^b-y_i\right]^2.
+\]
+其偏导涉及 \((\sin x_i)^b\) 及 \(\ln(\sin x_i)\)，产生非线性方程组。
+课堂此处只作难度对比，没有给出参数数值，不补造答案。
+\end{example}
+同理，未知参数位于分母或指数时，也不能直接套参数线性的法方程。
+有些特殊形式可通过取倒数或取对数变成线性关系，但必须说明变量、定义域与目标的变化。
+
+\subsection{浓度—时间数据与两个候选模型}\label{ch03-sec04-data}
+\begin{example}[课件例 5：原始数据与建模条件]\label{ch03-sec04-ex-data}
+表中数值按课件所列尺度记为 \(z_i\)，以避免和后续公式的量纲混淆。
+\[
+ \begin{array}{c|rrrrrrrr}
+ t_i&1&2&3&4&5&6&7&8\\\hline
+ z_i&4.00&6.40&8.00&8.80&9.22&9.50&9.70&9.86\\\hline
+ t_i&9&10&11&12&13&14&15&16\\\hline
+ z_i&10.00&10.20&10.32&10.42&10.50&10.55&10.58&10.60
+ \end{array}
+\]
+课堂先画散点，观察初期增长较快、随后趋缓，并引入两个建模要求：
+\(t\to0+\) 时浓度趋零，\(t\to\infty\) 时趋于正常数。
+课件后面的数值公式采用 \(y_i=10^{-3}z_i\) 的尺度，但表头未清楚写出此倍数；
+下文同时列两种尺度的结果，原课件单位仍记为待核。
+\end{example}
+\todo{待核对：课件例 5 的浓度单位与表头 \(10^{-3}\) 标记。按字面表值与按后续公式尺度的结果相差千倍；不能静默混用。}
+
+\begin{definition}[两个可线性化模型]\label{ch03-sec04-def-models}
+双曲线型取 \(F_1(t)=t/(\alpha t+\beta)\)，\(\alpha,\beta>0\)；
+指数型取 \(F_2(t)=c\exp(d/t)\)，\(c>0,d<0\)。
+二者在 \(t>0\) 上递增，\(t\to0+\) 时均趋零，
+\(t\to\infty\) 时分别趋于 \(1/\alpha\) 和 \(c\)。
+\end{definition}
+这些趋势来自模型假设及观察，不是仅凭有限表值就证明了真实浓度的极限。
+
+\subsection{两种线性化的完整计算}\label{ch03-sec04-calculation}
+\begin{example}[例 5 的双曲线型线性化]\label{ch03-sec04-ex-hyperbolic}
+先使用表中 \(z_i\)，令 \(u_i=1/t_i,v_i=1/z_i\)。
+由 \(1/F_1=\alpha+\beta/t\)，在变换后拟合 \(v=\alpha+\beta u\)。
+法方程为
+\[
+ \begin{pmatrix}16&3.380728993\\3.380728993&1.584346533\end{pmatrix}
+ \begin{pmatrix}\alpha\\\beta\end{pmatrix}
+ \approx\begin{pmatrix}1.832912190\\0.528857022\end{pmatrix}.
+\]
+保留足够中间位数求解，得到
+\[
+ \begin{gathered}
+ \alpha\approx0.08017446031,\qquad\beta\approx0.1627225447,\\
+ F_1^{(z)}(t)=\frac{t}{0.08017446031t+0.1627225447}.
+ \end{gathered}
+\]
+若浓度为 \(y_i=10^{-3}z_i\)，相应模型整体缩小千倍，故
+\[
+ F_1^{(y)}(t)=\frac{t}{80.17446031t+162.7225447}.
+\]
+\teacherdiff\ 课件图元写右端首项 \(1.8372\times10^3\)，继而给出
+\(80.6621,161.6822\)；从所列 16 个表值重算则为
+\(1.832912190\times10^3\) 和上述系数。差别并非最后四舍五入造成。
+\end{example}
+
+\begin{example}[例 5 的指数型线性化]\label{ch03-sec04-ex-exponential}
+仍使用 \(z_i\)，令 \(u_i=1/t_i,v_i=\ln z_i,C=\ln c\)，拟合
+\(v=C+du\)。左端矩阵与上例相同，右端为
+\[
+ \begin{pmatrix}\sum_i\ln z_i\\\sum_i(\ln z_i)/t_i\end{pmatrix}
+ \approx\begin{pmatrix}35.26016866\\6.53098800\end{pmatrix}.
+\]
+解得
+\[
+ C\approx2.42703314,\quad d\approx-1.05668378,\quad
+ F_2^{(z)}(t)\approx11.32523176\exp(-1.05668378/t).
+\]
+对于 \(y_i=10^{-3}z_i\)，对数截距减去 \(\ln1000\)，斜率不变，因此
+\[
+ C_y\approx-4.48072214,\qquad
+ F_2^{(y)}(t)\approx0.01132523176\exp(-1.05668378/t).
+\]
+此时右端约为 \((-75.26391580,-16.82226055)^{\mathsf T}\)，
+与课件 \((-75.26394,-16.82229)^{\mathsf T}\) 数值接近但并非逐位一致；
+本文保留按原始表值复算的结果。
+\end{example}
+
+\begin{noteattention}
+\textbf{变量代换改变了哪个最小化问题？}
+倒数法最小化 \(\sum_i[1/F_1(t_i)-1/z_i]^2\)，
+对数法最小化 \(\sum_i[\ln F_2(t_i)-\ln z_i]^2\)。
+它们分别等价于变换后的线性最小二乘，一般不等价于原始尺度下
+\(\sum_i[F_k(t_i)-z_i]^2\) 的非线性最小二乘。
+此例取倒数要求 \(t_i,z_i\ne0\)，取对数要求 \(z_i>0\)；还原后也要检查参数符号。
+不能只凭「化成直线」就宣称解了原始平方和的最优问题。
+\end{noteattention}
+
+\subsection{在同一尺度上比较模型}\label{ch03-sec04-comparison}
+\begin{definition}[三种残差指标]\label{ch03-sec04-def-metrics}
+给定 \(N\) 个观测和拟合残差 \(r_i=F(t_i)-z_i\)，记
+\[
+ E_\infty=\max_i|r_i|,\qquad
+ E_2=\left(\sum_i r_i^2\right)^{1/2},\qquad
+ \operatorname{RMSE}=\left(\frac1N\sum_i r_i^2\right)^{1/2}.
+\]
+其中 \(E_2\) 是残差二范数，\(\operatorname{RMSE}\) 是均方根误差，二者相差 \(\sqrt N\)。
+\end{definition}
+\begin{table}[H]
+\centering
+\caption{用所列十六点重新拟合后的原表尺度残差}\label{ch03-sec04-tab-errors}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule 模型&平方和&\(E_\infty\)&\(E_2\)&RMSE\\\midrule
+双曲线型&1.56209253&0.56037120&1.24983700&0.31245925\\
+指数型&0.11628508&0.27714996&0.34100598&0.08525150\\
+\bottomrule
+\end{tabular}
+\end{table}
+若全部浓度采用 \(10^{-3}\) 尺度，后三列乘 \(10^{-3}\)，平方和乘 \(10^{-6}\)。
+在这组数据和这些指标下，指数模型较好；这不是对其他数据或外推表现的保证。
+\teacherdiff\ 课件第 24 张给出最大残差约
+\(0.568\times10^{-3},0.277\times10^{-3}\)，并把未除以 \(\sqrt{16}\) 的
+二范数约 \(1.19\times10^{-3},0.34\times10^{-3}\) 称为「均方误差」。
+本文明确区分各指标；双曲线一列采用修正拟合系数后的值，不能混用旧模型的误差。
+
+\section{超定方程组的最小二乘解}\label{ch03-sec05-overdetermined}
+\subsection{由矛盾方程到最小残差}\label{ch03-sec05-normal}
+\begin{definition}[超定与最小二乘解]\label{ch03-sec05-def-overdetermined}
+线性方程组 \(Au=b\) 中，\(A\in\mathbb R^{M\times p}\)，\(M>p\)，
+称为超定方程组。若求 \(u\) 使 \(\|Au-b\|_2^2\) 最小，所得称为最小二乘解。
+超定表示方程多于未知数，是否矛盾还要看是否相容。
+\end{definition}
+\begin{theorem}[超定方程组的法方程]\label{ch03-sec05-thm-normal}
+最小二乘解恰好满足
+\begin{equation}\label{ch03-sec05-eq-normal}
+ A^{\mathsf T}Au=A^{\mathsf T}b.
+\end{equation}
+若 \(A\) 列满秩，则解存在唯一。
+\end{theorem}
+\begin{proof}
+目标 \(Q(u)=(Au-b)^{\mathsf T}(Au-b)\) 的梯度为
+\(2A^{\mathsf T}(Au-b)\)。令其为零即得法方程。
+反之，若 \(u^*\) 满足法方程，展开平方可得
+\(Q(u^*+v)=Q(u^*)+\|Av\|_2^2\ge Q(u^*)\)。
+列满秩时 \(A^{\mathsf T}A\) 对称正定，法方程可解且唯一。
+\end{proof}
+此时残差向量垂直于 \(A\) 的每一列，而非要求每个残差为零。
+若原方程相容，则最小残差恰为零。
+
+\begin{example}[课件例 6：四方程、两未知数]\label{ch03-sec05-ex-system}
+\[
+ \begin{cases}
+ 2x+4y=11,\\3x-5y=3,\\x+2y=6,\\2x+y=7.
+ \end{cases}
+\]
+第一式左端为第三式两倍，右端 \(11\ne12\)，故此例确为矛盾方程组。
+按课堂方法写
+\[
+ Q=(2x+4y-11)^2+(3x-5y-3)^2+(x+2y-6)^2+(2x+y-7)^2.
+\]
+由偏导为零得到
+\[
+ \begin{pmatrix}18&-3\\-3&46\end{pmatrix}
+ \begin{pmatrix}x\\y\end{pmatrix}
+ =\begin{pmatrix}51\\48\end{pmatrix}.
+\]
+消元得
+\[
+ x=\frac{830}{273}\approx3.04029304,\qquad
+ y=\frac{113}{91}\approx1.24175824.
+\]
+\teacherdiff\ 课件第 27 张给 \(y=1.2408\)，与其法方程不符，应按上式订正。
+\end{example}
+
+\subsection{课堂答疑：与伪逆的关系}\label{ch03-sec05-pseudoinverse}
+10 月 22 日课末学生问到高等代数中的伪逆法。列满秩时
+\[
+ A^+=(A^{\mathsf T}A)^{-1}A^{\mathsf T},\qquad u^*=A^+b.
+\]
+这是同一最小残差问题的另一种表达。上述显式式子以列满秩为前提，
+不能直接套到任意秩亏矩阵。课堂没有系统讲广义逆，本文也不展开。
+逆矩阵形式用于说明关系；实际求数值参数时仍按课堂列方程求解。
+
+\section{课件补充与自学范围}\label{ch03-sec06-scope}
+\subsection{噪声模型与损失标准的讨论}\label{ch03-sec06-history}
+课件第 28--31 张以高斯、拉普拉斯等人的研究背景，说明从观测中估计函数关系
+有长期历史，并提出「哪种拟合准则更合适」的问题。
+讨论的实质是：选择准则应结合误差背景，现实噪声未必符合预设分布。
+课件背景还提到 19 世纪至 20 世纪初对最小二乘的偏好、1953 年 L.~Le Cam 的
+ML 一致性讨论，以及 20 世纪 60 年代 Tukey 对实际噪声的提醒。
+这里保留其叙述线索，不将时间线概括成无条件的最优性定理或新增考试要求。
+\begin{noteattention}
+课件把拉普拉斯噪声与「最小模」联系，自动转写中又出现「均匀分布」及
+「最大残差」等不一致措辞。此处不能把三个概念合并。
+仅就独立、同尺度误差的似然而言，高斯密度的指数含 \(-r^2/(2\sigma^2)\)，
+对应平方和；拉普拉斯密度的指数含 \(-|r|/b\)，对应绝对值和。
+二者都不直接等于最大残差准则，也不能脱离假设说某种方法普遍「最好」。
+本段用于澄清课件术语，不增加统计推断理论或未经核查的历史归属结论。
+\end{noteattention}
+
+\subsection{连续最佳平方逼近：只保留课堂引入}\label{ch03-sec06-continuous}
+\begin{definition}[连续最佳平方逼近的课堂问题]\label{ch03-sec06-def-continuous}
+给定 \(f\in C[a,b]\) 和有限维子空间 \(\mathcal V\subset C[a,b]\)，求 \(F\in\mathcal V\) 使
+\begin{equation}\label{ch03-sec06-eq-continuous}
+ \int_a^b[F(x)-f(x)]^2\diff x
+\end{equation}
+最小。这是把离散求和换为连续区间积分的平方逼近问题。
+\end{definition}
+手写第 23 页的板书以 \(F=a_0+a_1x\) 为例写出积分目标和对参数求偏导的思路。
+本章保留这一引入；课件第 32 张要求课后思考「定义？如何做？有什么问题？」，
+可据此完成课题报告。它不等于课堂已完整讲过教材 §3.3 的全部理论。
+\todo{连续平方逼近的完整定理、正交基求系数及其考试范围，待正式补讲或教师说明。
+本章不据报告选题推断其必考，也不将后续正交多项式提前收录。}
+
+\section{本章复习与考试要求}\label{ch03-sec07-review}
+\subsection*{考点与考试要求}
+\begin{examnote}
+\teacherexam
+\begin{itemize}
+ \item 最小二乘计算应能从所选拟合形式写出残差平方和，求偏导并列出法方程。
+ 这是 10 月 22 日课堂连续演示的核心方法，手写第 22 页也突出记录。
+ \item 老师在超定方程组例后明确提醒：书上未必这样讲，但期末仍可能考。
+ 不能因为教材例题不突出此应用而略过它。
+ \item 课件作业为第 16、17、18 题；课末说明数据量较大时可取三至四个点计算，
+ 以体会方法。题号按课件版本，具体删减点位没有统一指定，不擅自代定。
+ \item 连续最佳平方逼近列为自学及课题报告方向，要求围绕定义、求法、问题研究。
+ 不能把报告方向自动当成闭卷必考内容。
+\end{itemize}
+\sourcehint{10 月 22 日《最小二乘法课堂讲解》约 39 分钟的超定方程提醒、
+约 46 分钟的连续逼近、约 50 分钟作业说明，以及原逐字稿对应发言。
+自动摘要的「必考」不替代老师实际措辞。}
+\todo{待核对：第三章各题型分值、通式需背诵到何种程度、各证明是否要求书面复现。
+现有材料不能把这些项目全部确认为已明确。}
+\end{examnote}
+
+\subsection*{本章小结}
+先选模型，再选残差标准，最后求参数。
+参数线性时，平方和的极小化转化为线性法方程；列满秩保证参数唯一。
+加权改变各点对目标的贡献，变量代换改变残差的尺度，二者都须说清目标。
+同一理论也能解释超定方程组的最小残差解。
+
+\subsection*{必记结论与公式表}
+\begin{table}[H]
+\centering
+\caption{本章复习公式与使用条件}\label{ch03-sec07-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}Y@{}}
+\toprule 项目&结论及条件\\\midrule
+残差与目标&\(\delta_i=S(x_i)-y_i\)，\(Q_w=\sum_iw_i\delta_i^2\)，\(w_i>0\)。\\
+参数线性&\(S=\sum_ja_j\varphi_j\)，\(V_{ij}=\varphi_j(x_i)\)。\\
+加权法方程&\(V^{\mathsf T}WV a=V^{\mathsf T}Wy\)；列满秩时参数唯一。\\
+一次拟合&将\cref{ch03-sec02-eq-line}中的每个求和加上权，即为加权一次法方程。\\
+模型线性化&倒数：\(1/y=\alpha+\beta/t\)；对数：\(\ln y=\ln c+d/t\)。\\
+超定方程组&\(\min\|Au-b\|_2^2\) 的法方程为 \(A^{\mathsf T}Au=A^{\mathsf T}b\)。\\
+残差比较&\(E_2=\sqrt{\sum r_i^2}\)，\(\operatorname{RMSE}=E_2/\sqrt N\)。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+本表汇总学习结论，具体背诵要求以教师进一步说明为准。
+
+\subsection*{易错点与常见误区}
+\begin{noteattention}
+\begin{itemize}
+ \item \(i=0,\ldots,m\) 共 \(m+1\) 个数据，不是 \(m\) 个。
+ \item 对未知参数求偏导，已知的节点值与基函数采样值均是常数。
+ \item 只写「偏导为零」不说明目标与唯一性条件，容易把一般非线性问题也判为唯一可解。
+ \item 函数线性无关不保证离散采样矩阵列满秩；幂基的法方程矩阵也不应直接叫希尔伯特矩阵。
+ \item 有限大权重不保证严格过点；平方损失不自动排除异常观测。
+ \item 参数线性与函数对 \(x\) 为线性是两个概念。
+ \item 变换后拟合须还原参数，并在同一原始尺度比较残差。
+ \item 超定不必矛盾；此章四方程实例的矛盾须由具体等式说明。
+ \item 残差的二范数、平方和、均方根误差的数值和单位不能混用。
+\end{itemize}
+\end{noteattention}
+
+\subsection*{术语表}
+\begin{table}[H]
+\centering
+\caption{第三章术语}\label{ch03-sec07-tab-terms}
+\begin{tabularx}{\linewidth}{@{}lY@{\quad}lY@{}}
+\toprule 中文&英文&中文&英文\\\midrule
+曲线拟合&curve fitting&残差&residual\\
+最小二乘&least squares&加权拟合&weighted fitting\\
+法方程&normal equations&设计矩阵&design matrix\\
+格拉姆矩阵&Gram matrix&列满秩&full column rank\\
+超定方程组&overdetermined system&伪逆&pseudoinverse\\
+变量代换&change of variables&均方根误差&root mean square error\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{教材对应、课堂差异与补记说明}\label{ch03-sec08-sources}
+\begingroup\small
+\begin{table}[H]
+\centering\small
+\caption{本章正文与材料对应}\label{ch03-sec08-tab-sources}
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}p{.25\linewidth}Y@{}}
+\toprule 内容&第 6 版教材&课件与课堂\\\midrule
+残差、三种准则&§3.1 作概念对照；§3.4.1&3-4 第 1--4 张；10/22 第一段后半；手写 22 页。\\
+多项式与通式&§3.4.1，69--70 页&第 5--13 张；10/22 两段；板书参数求偏导。\\
+加权直线例&§3.4.1，71 页例 3.10&第 14--15 张；表值和方程复核后订正系数。\\
+浓度模型比较&以 §3.4.1 的变换思想对照&第 16--25 张，保留全 16 点；单位疑点另标 TODO。\\
+超定与伪逆&由 §3.4.1 法方程作对应&第 26--27 张；第二段提醒及课末答疑；手写 22 页。\\
+历史与噪声讨论&非本章新增教材定理&第 28--31 张；不按自动摘要认定统计最优性。\\
+连续平方引入&§3.3.1，62--63 页&第 32 张；第二段课末；手写 23 页标「不讲」及积分板书。\\
+作业说明&题号须区分版本&第 33 张；课末第 16、17、18 题及删减数据要求。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\textbf{切换说明。} 课堂按「平方和—求偏导—法方程」展开，教材先建内积框架；
+本文随课堂组织、按需对照教材。第 6 版整章还含快速傅里叶变换，本文标题不代表全章已讲。
+
+\textbf{缺课补记。} 本章有两段课堂记录，无已确认缺课；未讲与自学内容不列为缺课。
+来源冲突和考试待核项见正文 TODO 及另附三轮核查、逐项要求清单。
+\endgroup

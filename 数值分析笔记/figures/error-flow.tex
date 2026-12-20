@@ -1,0 +1,16 @@
+\begin{tikzpicture}[
+  node distance=5mm,
+  processnode/.style={draw=NoteAccent,text=NoteAccent,fill=NoteDefinitionBack,
+    font=\small,minimum width=21mm,minimum height=7mm,inner sep=2pt},
+  link/.style={-{Latex[length=1.8mm]},draw=NoteAccent}
+]
+\node[processnode] (task) {实际问题};
+\node[processnode,right=of task] (model) {数学模型};
+\node[processnode,right=of model] (method) {数值方法};
+\node[processnode,right=of method] (program) {程序实现};
+\node[processnode,right=of program] (result) {计算与检验};
+\draw[link] (task) -- (model);
+\draw[link] (model) -- (method);
+\draw[link] (method) -- (program);
+\draw[link] (program) -- (result);
+\end{tikzpicture}

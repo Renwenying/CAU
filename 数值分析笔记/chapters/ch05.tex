@@ -1,0 +1,868 @@
+\chapter{解线性方程组的直接法}\label{ch05-direct}
+
+\subsection*{本章导读与知识地图}
+本章研究实方阵方程组 $Ax=b$。首先利用消元将它化成容易求解的三角形方程组，
+再从矩阵分解的角度组织计算；最后研究数据稍变时解会怎样变化。
+“有唯一解”“某种分解能进行”“浮点计算可靠”是三个不同问题。
+\begin{keyidea}{知识地图}
+方程组与唯一解 $\longrightarrow$ 高斯消元、回代及主元条件
+$\longrightarrow$ 列主元改善计算 $\longrightarrow$ 三角分解与两次三角求解。
+分解按结构细分为杜立特、克劳特、对称矩阵的 $LDL^{\mathsf T}$、
+正定矩阵的乔列斯基及三对角追赶法。
+范数将向量误差变成一个数；扰动估计引出条件数，区分问题性态与计算方法稳定性。
+\end{keyidea}
+
+\subsection*{材料、课堂顺序与缺课核对}
+本章依据课件5-1至5-6，共4、19、13、17、11、15张，合计79张；
+11月19日两段、11月24日两段、11月26日两段课堂记录；
+5-4至5-6带批注课件、手写笔记第35--40页及《考核标准》第3--4页。
+教材为已核封面的李庆扬编《数值分析》第6版，主要对应§5.1--5.5.1。
+课堂在讲完消去法的基本过程后先引入主元选择，再回到消元矩阵和 $LU$；
+11月26日先以病态引例提问，再补范数，最后回来推误差界。
+本章把范数集中放在误差分析之前，以避免未定义的量先用于估计。
+
+\textbf{缺课核对：}目前可明确定位的缺课窗口在第四章。
+第五章上述三次课各有两段记录，未发现能可靠定位到本章某节的额外缺课证据，
+因此不把第四章的“【缺课补记】”套用于本章，也不按日期空档推定缺课。
+若后续确认本章有缺失窗口，须按对应课件／教材补记并增加考试信息TODO。
+转写不清的名词以图页、板书和标准定义校正，具体差异在对应处注明。
+教材§5.5.2迭代改善、一般稀疏消去及第六章迭代收敛理论不在本轮展开。
+
+\section{问题、解法与基本约定}\label{ch05-sec01-introduction}
+\begin{definition}[本章的线性方程组]\label{ch05-sec01-def-system}
+给定 $A=(a_{ij})\in\R^{n\times n}$、$b\in\R^n$，求列向量 $x\in\R^n$ 满足
+\begin{equation}\label{ch05-sec01-eq-system}
+ \sum_{j=1}^n a_{ij}x_j=b_i\quad(i=1,\ldots,n),\qquad Ax=b.
+\end{equation}
+求唯一解时约定 $\det A\ne0$。讨论矩阵分解本身时，可另行放宽这一条件。
+\end{definition}
+对方阵，非奇异、可逆、秩为$n$及每个右端项有唯一解彼此等价。
+非齐次方程组一般的秩判定仍适用，但本章不展开欠定或不相容方程组的分类求解。
+
+\begin{definition}[直接法与迭代法]\label{ch05-sec01-def-methods}
+直接法在精确算术下经过有限步运算得到解；迭代法构造近似序列，若收敛则以极限求解。
+“直接”不表示浮点实现完全无误差，“迭代”也不表示任意构造的序列必收敛。
+\end{definition}
+课件以低阶稠密、大型稀疏区分常见场景：稠密是非零项多，稀疏是零项多。
+课件所列“大约不超过150阶”是教学中的规模描述，不是定义或统一阈值；
+不将录音中的举例数字替换成普遍适用的阶数界。
+课堂手算题还须严格按题目指定的方法，不能只交一个用别的方法算对的解。
+
+\section{高斯消去法及主元条件}\label{ch05-sec02-gauss}
+\subsection{消元与回代的两个过程}\label{ch05-sec02-elimination}
+\begin{definition}[消元倍数与约化方程组]\label{ch05-sec02-def-pivot}
+记 $A^{(1)}=A,b^{(1)}=b$。第$k$步主元素为 $a_{kk}^{(k)}$。
+若它非零，对 $i=k+1,\ldots,n$，令
+\begin{equation}\label{ch05-sec02-eq-elimination}
+ m_{ik}=\frac{a_{ik}^{(k)}}{a_{kk}^{(k)}},\quad
+ a_{ij}^{(k+1)}=a_{ij}^{(k)}-m_{ik}a_{kj}^{(k)}\ (j=k+1,\ldots,n),\quad
+ b_i^{(k+1)}=b_i^{(k)}-m_{ik}b_k^{(k)}.
+\end{equation}
+同时令 $a_{ik}^{(k+1)}=0$，上方已完成的行保持不动。
+这是用第$k$行的倍数消去下方第$k$列，保持方程组同解。
+\end{definition}
+经 $n-1$ 轮后，$U=A^{(n)}$ 为上三角。令消元后的右端为$c$，回代为
+\begin{equation}\label{ch05-sec02-eq-backsub}
+ x_n=\frac{c_n}{u_{nn}},\qquad
+ x_i=\frac{c_i-\sum_{j=i+1}^n u_{ij}x_j}{u_{ii}},\quad i=n-1,\ldots,1.
+\end{equation}
+消元先由上到下化零，回代再由下到上求未知量；二者不同步。
+不把这里的步骤另设为“算法”环境或算法计数器。
+
+\begin{example}[贯穿本章的课件方程组]\label{ch05-sec02-ex-system}
+课件5-2、5-4使用
+\[
+ \begin{cases}x_1+x_2+x_3=6,\\4x_2-x_3=5,\\2x_1-2x_2+x_3=1.\end{cases}
+ \qquad
+ [A\mid b]=\left[\begin{array}{rrr|r}1&1&1&6\\0&4&-1&5\\2&-2&1&1\end{array}\right].
+\]
+第一轮 $m_{21}=0,m_{31}=2$，$R_3\leftarrow R_3-2R_1$，得
+\[
+ \left[\begin{array}{rrr|r}1&1&1&6\\0&4&-1&5\\0&-4&-1&-11\end{array}\right].
+\]
+第二轮 $m_{32}=-1$，$R_3\leftarrow R_3+R_2$，得
+\[
+ \left[\begin{array}{rrr|r}1&1&1&6\\0&4&-1&5\\0&0&-2&-6\end{array}\right].
+\]
+回代：$x_3=3$，$x_2=(5+x_3)/4=2$，$x_1=6-x_2-x_3=1$。
+末主元也须非零；$\det A=1\cdot4\cdot(-2)=-8$。
+\end{example}
+
+\subsection{零主元、换行与顺序主子式}\label{ch05-sec02-minors}
+\begin{definition}[顺序主子式]\label{ch05-sec02-def-minors}
+记 $D_k=\det A_{1:k,1:k}$，$k=1,\ldots,n$，并置 $D_0=1$。
+这里取左上角前$k$行、前$k$列，不是任意主子式。
+\end{definition}
+\begin{theorem}[不换行消元的主元判定]\label{ch05-sec02-thm-pivots}
+不交换行列的顺序消元中，所有主元素非零，当且仅当所有 $D_k\ne0$。
+在已能进行的相应步骤上，
+\begin{equation}\label{ch05-sec02-eq-pivots}
+ D_k=\prod_{i=1}^k a_{ii}^{(i)},\qquad a_{kk}^{(k)}=D_k/D_{k-1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+第一步 $D_1=a_{11}$。向一行加另一行的倍数不改变行列式；
+对原矩阵左上角$k$阶块依次完成前$k-1$轮消元，得到对角元素为
+$a_{11}^{(1)},\ldots,a_{kk}^{(k)}$ 的上三角块，故行列式为其乘积。
+若主元均非零，则所有乘积非零；反过来，由 $D_1\ne0$ 开始归纳，
+每一步 $D_k/D_{k-1}\ne0$，从而消元可继续。
+公式只在前面的消元合法、分母非零时使用；若更早已中断，不能继续机械套比值。
+\end{proof}
+\sourcehint{11月19日首段及手写35页的课堂证明；课件5-2第6--7张。}
+\begin{corollary}[非奇异与是否换行]\label{ch05-sec02-cor-row-exchange}
+若所有顺序主子式非零，顺序消元无需换行即可求唯一解。
+若只知 $D_n\ne0$，可能需要换行，但不一定需要；总可用适当行交换继续消元。
+\end{corollary}
+\begin{proof}
+前一结论由定理。对后一结论，已完成前$k-1$轮时，右下剩余块仍非奇异；
+若当前列在第$k$行及下方全部为零，则该块奇异，矛盾。
+因此零主元出现时，总能从下方找当前列系数非零的行换上。
+\end{proof}
+\begin{noteattention}
+\textbf{【老师强调】顺序高斯法的课堂答题规则：}主元非零时不为图方便而换行；
+主元为零时，换入下方最近的\emph{当前列系数非零}的行。
+“最近一行”不能省掉非零条件。此规则是指定的顺序法答法，
+不应推广为线性代数不允许其他合法行交换，更不能与随后列主元法混用。
+若发生换行，原矩阵 $D_k$ 的上述简单乘积关系不能不加修改地继续照抄。
+\end{noteattention}
+
+\subsection{消元矩阵与计算量}\label{ch05-sec02-matrix-cost}
+令 $e_k$ 为第$k$个标准基向量，$v_k$ 的前$k$项为0、后面依次为 $m_{ik}$。
+一轮消元等价于左乘
+\[
+ E_k=I-v_ke_k^{\mathsf T},\qquad E_k^{-1}=I+v_ke_k^{\mathsf T},
+\]
+因为 $e_k^{\mathsf T}v_k=0$，两个因子相乘的二次项为零。
+于是 $U=E_{n-1}\cdots E_1A$。行初等变换是左乘；列初等变换是右乘，不能写反。
+本章用 $E_k$ 表示消元矩阵，以免与之后分解因子 $L$ 混淆。
+
+\begin{proposition}[顺序消元与回代的算术计数]\label{ch05-sec02-prop-cost}
+按课件口径，计入右端项更新和回代、不计比较及数据搬移，乘除法与加减法次数分别为
+\begin{equation}\label{ch05-sec02-eq-cost}
+ N_{\times,\div}=\frac{n^3}3+n^2-\frac n3,\qquad
+ N_{+,-}=\frac{n(n-1)(2n+5)}6.
+\end{equation}
+主导量级为 $O(n^3)$。
+\end{proposition}
+\begin{proof}
+第$k$轮设 $r=n-k$：求倍数$r$次除法，更新剩余系数$r^2$次乘法、
+更新右端$r$次乘法；加减为$r^2+r$次。
+回代再用 $n(n-1)/2$次乘法、同样多次减法及$n$次除法。
+利用 $\sum_{r=1}^{n-1}r=n(n-1)/2$ 和 $\sum r^2=n(n-1)(2n-1)/6$，即得两式。
+\end{proof}
+\sourcehint{课件5-2第18张给出计数；求和展开用于核对口径，课堂是否要求逐式推导待核。}
+\todo{待核对：计算量精确计数证明是否要求掌握？}
+当 $n=10$，课件给出430次乘除法，对比按排列展开行列式使用克莱默法则约39916800次乘法。
+后者依行列式展开的计数口径，重点是阶乘增长与立方增长的差别。
+
+\section{主元素法与高斯—约当消去}\label{ch05-sec03-pivoting}
+\subsection{小主元引起的舍入问题}\label{ch05-sec03-small-pivot}
+\begin{example}[课件的四位浮点数比较]\label{ch05-sec03-ex-rounding}
+课件5-3给出
+\[
+ \left[\begin{array}{rrr|r}
+ .001&2.000&3.000&1.000\\-1.000&3.712&4.623&2.000\\-2.000&1.072&5.643&3.000
+ \end{array}\right],
+ \quad x^*\approx(-.4904,-.05104,.3647)^{\mathsf T}.
+\]
+顺序法的倍数为 $-1000,-2000$，首轮按课件舍入为
+\[
+ \left[\begin{array}{rrr|r}.001&2&3&1\\0&2004&3005&1002\\0&4001&6006&2003\end{array}\right]
+ \longrightarrow
+ \left[\begin{array}{rrr|r}.001&2&3&1\\0&2004&3005&1002\\0&0&5.000&2.000\end{array}\right].
+\]
+例如第二轮倍数约为1.997，$6006-\operatorname{fl}(1.997\times3005)=5$，
+$2003-\operatorname{fl}(1.997\times1002)=2$。
+课件回代得 $\bar x\approx(-.4000,-.09980,.4000)^{\mathsf T}$。
+其中 $x_3=.4$、$x_2=(1002-3005\times.4)/2004\approx-.09980$；
+首行再相减时有很强相消。
+
+换入当前列绝对值最大的第三行后，首轮变为
+\[
+ \left[\begin{array}{rrr|r}-2&1.072&5.643&3\\0&3.176&1.801&.5000\\0&2.001&3.003&1.002\end{array}\right].
+\]
+第二轮仍需重新选主元；比较3.176与2.001，本轮不必换行。
+倍数约为 $.6300$，得末行 $[0,0,1.868\mid.6870]$。
+回代 $x_3\approx.3678$、$x_2\approx-.05113$、$x_1\approx-.4900$，比顺序法改善。
+\teacherdiff\ 本段保留课件中间表，第一种回代的首分量涉及保护位与运算次序；
+不能声称该向量由“每一次运算都严格四位舍入”的唯一模型必然得到。
+若逐次都舍入四位，首分量可能不同。原精确方程组的解、课件舍入表和具体浮点模型须区分。
+\todo{待核对：课件本例的逐运算舍入、保护位及首分量计算口径。}
+\end{example}
+小主元非零也可能形成巨大倍数，造成元素增长、舍入和后续相消。
+选较大主元旨在改善计算稳定性；它不会自动消除原问题本身的病态。
+
+\subsection{列主元素与完全主元素}\label{ch05-sec03-rules}
+\begin{definition}[列主元素消去法]\label{ch05-sec03-def-partial}
+第$k$轮在当前第$k$列的 $i=k,\ldots,n$ 中选绝对值最大者：
+\[
+ |a_{pk}^{(k)}|=\max_{k\le i\le n}|a_{ik}^{(k)}|.
+\]
+将第$p,k$行连同右端项交换，然后消元，最后回代。
+每轮都要重选，即使最终不发生交换，也要进行比较。
+\end{definition}
+“列主元”是\emph{沿当前列选择而交换行}，不是交换列。
+每个被选列主元使本轮 $|m_{ik}|\le1$；这有助于控制本轮更新，
+但不构成对所有矩阵任意规模都绝对稳定的保证。
+
+\begin{definition}[完全主元素消去法]\label{ch05-sec03-def-complete}
+第$k$轮在当前右下子块的所有 $i,j\ge k$ 上选 $|a_{ij}^{(k)}|$ 最大者，
+用行、列交换把它移到 $(k,k)$ 再消元。列交换改变未知量的排列，
+须记录置换，回代后恢复原 $x_1,\ldots,x_n$ 的顺序。
+\end{definition}
+右端列不属于待选主元的系数子块，不能把 $b_i$ 选作主元。
+完全主元搜索、交换及记序更费工作；列主元只搜索一列，通常更简便。
+课件“计算量大大减少”是相对完全主元的搜索开销，不表示把消元的立方主阶降低了。
+\sourcehint{11月19日后段对完全主元作了解性说明；列主元被明确列为考试重点。}
+
+若仅作行置换，常把分解写成 $PA=LU$；于是应先解 $Ly=Pb$，再解 $Ux=y$。
+这里同时置换右端是必要的。换行$s$次而不缩放行时，
+$\det A=(-1)^s\prod_i u_{ii}$。
+
+\subsection{高斯—约当方法的课堂补充}\label{ch05-sec03-jordan}
+高斯—约当将每一主元归一，并消去所在列主元上、下的其余元素，
+最终 $[A\mid b]\to[I\mid x]$。按课堂列处理方式共$n$轮，
+消元与求未知量同步，不另作最后一轮由下到上的回代。
+它通常比只化上三角的高斯消去多做运算。
+同一系数矩阵、多个右端项可并排处理；特别地，$[A\mid I]\to[I\mid A^{-1}]$。
+多个右端也可共用一次 $LU$ 分解，不能据此说只有约当法能够复用计算。
+\sourcehint{11月19日后段约40--44分的补充；未替代题目指定的顺序法或列主元法。}
+
+\section{一般三角分解：杜立特与克劳特}\label{ch05-sec04-lu}
+\subsection{分解的存在、唯一性与求解意义}\label{ch05-sec04-theorem}
+\begin{theorem}[不换行的单位下三角分解]\label{ch05-sec04-thm-lu}
+若 $D_1,\ldots,D_{n-1}$ 均非零，则存在唯一分解 $A=LU$，
+其中 $L$ 为单位下三角、$U$ 为上三角。此结论未要求 $D_n\ne0$；
+若还要用它求唯一解，则必须另有 $D_n\ne0$。
+\end{theorem}
+\begin{proof}
+前$n-1$个主元非零，可进行$n-1$轮消元。
+由 $U=E_{n-1}\cdots E_1A$ 得
+\[
+ A=E_1^{-1}\cdots E_{n-1}^{-1}U=LU.
+\]
+这些特殊单位下三角矩阵的乘积仍为单位下三角，
+$L$ 的第$k$列下方依次是当轮的 $m_{ik}$，不能填成负的消元矩阵元素。
+唯一性可按矩阵相等逐行逐列确定：先由第一行确定 $U$ 第一行，
+除以非零 $u_{11}$ 确定 $L$ 第一列；再依次确定 $U$ 第二行、$L$ 第二列，
+如此到最后一行。所需除数只有前$n-1$个 $u_{kk}$，均非零，因此各元素唯一。
+这里没有使用 $U^{-1}$，故即使 $u_{nn}=0$，该分解结论仍成立。
+\end{proof}
+\sourcehint{消元矩阵推导据11月19日，直接比较元素的路线据11月24日。
+唯一性展开用于衔接定理前提，不把分解存在等同于方程组唯一可解。}
+直接三角分解法从 $A=LU$ 对应元素相等出发求因子，不必写完整中间约化矩阵。
+若 $A$ 非奇异，$Ax=b$ 等价于
+\begin{equation}\label{ch05-sec04-eq-solve}
+ Ly=b,\qquad Ux=y.
+\end{equation}
+先由上向下前代，再由下向上回代；课堂常统称“两次回代”。
+分解后每个新右端只需 $O(n^2)$ 运算；分解本身一般仍需 $O(n^3)$，
+不能把整个方法的费用说成只有两次回代。
+
+\newpage
+\subsection{杜立特形式、递推与完整例题}\label{ch05-sec04-doolittle}
+\begin{definition}[杜立特分解]\label{ch05-sec04-def-doolittle}
+$A=LU$ 中规定 $l_{ii}=1$，称杜立特分解。
+按“$U$一行、$L$一列”交替，由矩阵乘积得
+\begin{align}
+ u_{kj}&=a_{kj}-\sum_{r=1}^{k-1}l_{kr}u_{rj},\quad j=k,\ldots,n,
+ \label{ch05-sec04-eq-doolittle-u}\\
+ l_{ik}&=\frac{a_{ik}-\sum_{r=1}^{k-1}l_{ir}u_{rk}}{u_{kk}},
+ \quad i=k+1,\ldots,n.\label{ch05-sec04-eq-doolittle-l}
+\end{align}
+第二式仅在 $k<n$ 且 $u_{kk}\ne0$ 时需要使用，空和为0。
+\end{definition}
+\begin{example}[不用中间消元矩阵直接分解]\label{ch05-sec04-ex-doolittle}
+对\cref{ch05-sec02-ex-system}的 $A$，第一行比较得
+$u_{11}=u_{12}=u_{13}=1$；第一列比较得 $l_{21}=0,l_{31}=2$。
+第二行再得 $u_{22}=4,u_{23}=-1$；
+$a_{32}=l_{31}u_{12}+l_{32}u_{22}=-2$，所以 $l_{32}=(-2-2)/4=-1$。
+最后 $u_{33}=1-l_{31}u_{13}-l_{32}u_{23}=-2$。故
+\[
+ A=\begin{pmatrix}1&0&0\\0&1&0\\2&-1&1\end{pmatrix}
+   \begin{pmatrix}1&1&1\\0&4&-1\\0&0&-2\end{pmatrix}=LU.
+\]
+先解 $Ly=b$：$y_1=6,y_2=5,y_3=1-2y_1+y_2=-6$。
+再解 $Ux=y$：$x_3=3,x_2=2,x_1=1$。
+矩阵乘积与两次三角求解均须保留，不能只给最后三个数。
+\end{example}
+
+\subsection{克劳特形式与归一化位置}\label{ch05-sec04-crout}
+\begin{definition}[克劳特分解]\label{ch05-sec04-def-crout}
+规定 $A=L_cU_c$ 中 $U_c$ 为单位上三角，$L_c$ 为下三角，称克劳特分解。
+比较第$k$列和第$k$行可得
+\begin{align}
+ (L_c)_{ik}&=a_{ik}-\sum_{r<k}(L_c)_{ir}(U_c)_{rk},\quad i\ge k,
+ \label{ch05-sec04-eq-crout-l}\\
+ (U_c)_{kj}&=\frac{a_{kj}-\sum_{r<k}(L_c)_{kr}(U_c)_{rj}}{(L_c)_{kk}},\quad j>k.
+ \label{ch05-sec04-eq-crout-u}
+\end{align}
+\end{definition}
+若杜立特分解中 $D=\operatorname{diag}(u_{11},\ldots,u_{nn})$ 可逆，
+则 $L_c=LD,U_c=D^{-1}U$，即把对角归一化从下三角移到上三角。
+对同一课件矩阵，这给出
+\[
+ L_c=\begin{pmatrix}1&0&0\\0&4&0\\2&-4&-2\end{pmatrix},\qquad
+ U_c=\begin{pmatrix}1&1&1\\0&1&-1/4\\0&0&1\end{pmatrix}.
+\]
+$L_cy=b$ 得 $y=(6,5/4,3)^{\mathsf T}$；
+$U_cx=y$ 得 $x_3=3,x_2=5/4+3/4=2,x_1=6-2-3=1$。
+\sourcehint{克劳特按11月24日补讲的形式，用原课件同一矩阵展示元素比较；不虚构额外课堂题目。}
+\teacherdiff\ 转写多次把“单位上三角”的克劳特误作“Cholesky”。
+手写第37页明确为Crout；乔列斯基是后面的 $GG^{\mathsf T}$，两者不能混称。
+
+\newpage
+\subsection{条件不满足时须另判断}\label{ch05-sec04-counterexamples}
+\begin{example}[课堂讨论的教材第11题]\label{ch05-sec04-ex-abc}
+教材印刷页161给出
+\[
+ A_0=\begin{pmatrix}1&2&3\\2&4&1\\4&6&7\end{pmatrix},\quad
+ B_0=\begin{pmatrix}1&1&1\\2&2&1\\3&3&1\end{pmatrix},\quad
+ C_0=\begin{pmatrix}1&2&6\\2&5&15\\6&15&46\end{pmatrix}.
+\]
+对 $A_0$，若作单位下三角分解，必有
+$u_{1j}=(1,2,3)$、$l_{21}=2,l_{31}=4,u_{22}=0$。
+再比较 $(3,2)$ 元素，应有 $6=4\times2+l_{32}\times0=8$，矛盾，故不能按此形式分解。
+
+对 $B_0$，则有无穷多分解，任意实数$t$均可：
+\[
+ B_0=\begin{pmatrix}1&0&0\\2&1&0\\3&t&1\end{pmatrix}
+     \begin{pmatrix}1&1&1\\0&0&-1\\0&0&t-2\end{pmatrix}.
+\]
+对 $C_0$，$D_1=D_2=D_3=1$，定理保证唯一，且
+\[
+ C_0=\begin{pmatrix}1&0&0\\2&1&0\\6&3&1\end{pmatrix}
+     \begin{pmatrix}1&2&6\\0&1&3\\0&0&1\end{pmatrix}.
+\]
+因此不能从“不满足充分条件”直接得出“不能分解”。
+要区分：不能分解、能分解但不唯一、可由给定条件保证唯一。
+\end{example}
+\sourcehint{11月19日后段提出此题，11月24日首段08:53--13:59继续比较三个矩阵；
+具体矩阵按第6版题面核实。}
+
+\section{对称结构、改进平方根法与平方根法}\label{ch05-sec05-symmetric}
+\subsection{正定的约定与对称分解}\label{ch05-sec05-ldlt}
+\begin{definition}[本课程的对称正定矩阵]\label{ch05-sec05-def-spd}
+实矩阵 $A$ 对称，且任意非零 $z$ 有 $z^{\mathsf T}Az>0$，称对称正定。
+在实对称前提下，它等价于全部顺序主子式正，也等价于全部特征值正。
+\end{definition}
+课堂用“三个大于0”对照记忆，但每种判别的对象不同：行列式、特征值、非零向量的二次型。
+\teacherdiff\ 本课程把对称性纳入“正定矩阵”的约定；
+若仅保留二次型正而不要求对称，不能反推出矩阵本身对称。
+例如 $\left(\begin{smallmatrix}1&1\\-1&1\end{smallmatrix}\right)$ 的二次型为 $z_1^2+z_2^2$，矩阵却不对称。
+此例用于澄清定义前提，不改动课堂在实对称范围内使用的判别。
+
+\begin{theorem}[对称矩阵的对角分解]\label{ch05-sec05-thm-ldlt}
+设 $A=A^{\mathsf T}$，且全部 $D_k\ne0$。则唯一存在
+\begin{equation}\label{ch05-sec05-eq-ldlt}
+ A=LDL^{\mathsf T},\qquad L\text{为单位下三角},\quad
+ D=\operatorname{diag}(d_1,\ldots,d_n)\text{可逆}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+由\cref{ch05-sec04-thm-lu}，$A$ 有唯一杜立特分解 $LU$。
+又 $0\ne\det A=\det U=\prod u_{ii}$，故所有 $u_{ii}\ne0$。
+令 $D=\operatorname{diag}(u_{ii})$，$U=D\bar L^{\mathsf T}$，其中 $\bar L$ 为单位下三角。
+利用对称性，
+\[
+ A=LD\bar L^{\mathsf T}=A^{\mathsf T}=\bar LDL^{\mathsf T}.
+\]
+把右边各自看成“单位下三角”乘“上三角”的两种分解，
+由唯一性得 $L=\bar L$，即得存在性。
+任何满足要求的 $LDL^{\mathsf T}$ 都给出同一杜立特分解 $L(DL^{\mathsf T})$，
+且 $D$ 是上因子的对角部分，所以两因子亦唯一。
+\end{proof}
+\sourcehint{11月24日首段27--39分给出提取对角、证明除数非零、再用对称与唯一性的路线。}
+该定理的“全部非零”是课件保留的充分前提，保证后续 $D^{-1}$ 可用。
+仅谈分解形式时可有奇异的对角因子，如 $\operatorname{diag}(1,0)$；
+不能据此省掉唯一解求解所需的非奇异条件。
+
+比较 $A=LDL^{\mathsf T}$ 的元素，得
+\begin{align}
+ d_j&=a_{jj}-\sum_{k<j}l_{jk}^2d_k,
+ \label{ch05-sec05-eq-diagonal}\\
+ l_{ij}&=\frac{a_{ij}-\sum_{k<j}l_{ik}d_kl_{jk}}{d_j},\quad i>j.
+ \label{ch05-sec05-eq-ldlt-entries}
+\end{align}
+这里只需下三角和对角共$n(n+1)/2$个参数，较一般$LU$的$n^2$个少。
+
+\subsection{改进的平方根法：先单独处理对角因子}\label{ch05-sec05-improved}
+将分解代入 $Ax=b$，按课堂要求依次解
+\begin{equation}\label{ch05-sec05-eq-improved}
+ Ly=b,\qquad z=D^{-1}y\ (z_i=y_i/d_i),\qquad L^{\mathsf T}x=z.
+\end{equation}
+不必形成一般矩阵逆，$D^{-1}y$就是逐分量除法。
+前代与回代分别为
+\[
+ y_i=b_i-\sum_{j<i}l_{ij}y_j,\qquad
+ x_i=\frac{y_i}{d_i}-\sum_{j>i}l_{ji}x_j.
+\]
+\begin{keyidea}{【老师强调】改进平方根法的答题步骤}
+先解$Ly=b$，再将每个$y_i$除以$d_i$，最后用$L^{\mathsf T}$回代。
+把$D$重新乘回$L^{\mathsf T}$合成一般$U$虽可保持数学等价，
+却隐藏了这道题指定要展示的对角处理，老师明确认为没有体现方法。
+正确数值不能代替指定方法的过程。
+\end{keyidea}
+
+\subsection{乔列斯基分解及其证明}\label{ch05-sec05-cholesky}
+\begin{theorem}[对称正定矩阵的平方根分解]\label{ch05-sec05-thm-cholesky}
+若 $A$ 为实对称正定矩阵，则存在下三角 $G$，对角元均正，使
+\begin{equation}\label{ch05-sec05-eq-cholesky}
+ A=GG^{\mathsf T}.
+\end{equation}
+正对角约定下分解唯一，称乔列斯基分解。
+\end{theorem}
+\begin{proof}
+先有 $A=LDL^{\mathsf T}$。要把 $D$ 分成两个实平方根，须证所有$d_i>0$。
+因 $D=L^{-1}A(L^{\mathsf T})^{-1}$，任取 $z\ne0$，令 $w=(L^{\mathsf T})^{-1}z$。
+若$w=0$，左乘$L^{\mathsf T}$得$z=0$，矛盾，故$w\ne0$。于是
+\[
+ z^{\mathsf T}Dz=z^{\mathsf T}L^{-1}A(L^{\mathsf T})^{-1}z
+ =w^{\mathsf T}Aw>0.
+\]
+所以$D$正定；取标准基向量即有$d_i>0$。
+令 $D^{1/2}=\operatorname{diag}(\sqrt{d_i})$，$G=LD^{1/2}$，则
+\[
+ GG^{\mathsf T}=LD^{1/2}D^{1/2}L^{\mathsf T}=A.
+\]
+$G$下三角且对角为$\sqrt{d_i}>0$。
+若另一正对角下三角$\widetilde G$也满足此式，
+$Q=G^{-1}\widetilde G$是下三角且$QQ^{\mathsf T}=I$，故$Q^{-1}=Q^{\mathsf T}$既下三角又上三角，
+只能是对角；其对角为$\pm1$，正对角条件迫使全部为1。因此$\widetilde G=G$。
+\end{proof}
+\sourcehint{11月24日后段重点展开了$D$正定、非零向量及平方根的证明；
+末段唯一性为标准短核验。未要求正对角时，可改变列符号，分解不唯一。}
+\todo{待核对：乔列斯基唯一性证明是否要求书面掌握；存在性课堂证明已完整保留。}
+比较对应元素，平方根法的计算式为
+\begin{equation}\label{ch05-sec05-eq-square-root}
+ g_{jj}=\sqrt{a_{jj}-\sum_{k<j}g_{jk}^2},\qquad
+ g_{ij}=\frac{a_{ij}-\sum_{k<j}g_{ik}g_{jk}}{g_{jj}},\quad i>j.
+\end{equation}
+分解后解 $Gy=b,G^{\mathsf T}x=y$，即平方根法。
+这里的$G$不是单位下三角；不能与$LDL^{\mathsf T}$中的$L$混同。
+课件没有给出完整数值平方根例，不另编成“老师课上算过”的例子。
+
+\section{三对角矩阵与追赶法}\label{ch05-sec06-tridiagonal}
+\begin{definition}[课堂的三对角分解记号]\label{ch05-sec06-def-tridiagonal}
+设主对角为$b_i$，次对角为$a_i$（$i=2,\ldots,n$），超对角为$c_i$（$i=1,\ldots,n-1$），
+右端另记$f$，避免与主对角$b_i$混淆。追赶法采用克劳特型分解
+\begin{equation}\label{ch05-sec06-eq-factorization}
+ \begin{pmatrix}b_1&c_1&&\\a_2&b_2&\ddots&\\&\ddots&\ddots&c_{n-1}\\&&a_n&b_n\end{pmatrix}
+ =\begin{pmatrix}\alpha_1&&&\\\gamma_2&\alpha_2&&\\&\ddots&\ddots&\\&&\gamma_n&\alpha_n\end{pmatrix}
+  \begin{pmatrix}1&\beta_1&&\\&1&\ddots&\\&&\ddots&\beta_{n-1}\\&&&1\end{pmatrix}.
+\end{equation}
+\end{definition}
+比较次对角，$\gamma_i=a_i$，这部分无需作为额外未知量求解。
+比较主对角和超对角，依次有
+\begin{equation}\label{ch05-sec06-eq-recurrence}
+ \alpha_1=b_1,\quad \beta_1=c_1/\alpha_1,\qquad
+ \alpha_i=b_i-a_i\beta_{i-1},\quad
+ \beta_i=c_i/\alpha_i\ (i<n).
+\end{equation}
+因此先求$\alpha_1$再求$\beta_1$，接着$\alpha_2,\beta_2$，直到$\alpha_n$，
+是课堂“你追我赶”的直觉；只剩$n+(n-1)=2n-1$个待定量。
+
+将原方程记为$Ax=f$，先求中间向量$y$，再求$x$：
+\begin{equation}\label{ch05-sec06-eq-solve}
+ y_1=f_1/\alpha_1,\qquad
+ y_i=(f_i-a_iy_{i-1})/\alpha_i,\qquad
+ x_n=y_n,\quad x_i=y_i-\beta_ix_{i+1}\ (i=n-1,\ldots,1).
+\end{equation}
+这是先解下双对角、再解单位上双对角系统，不写出无关零项的乘积，运算量为$O(n)$。
+使用这些除法时所有所需$\alpha_i$须非零；三对角形状本身不能保证这一点。
+\begin{noteattention}
+二阶三对角矩阵 $\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$ 非奇异，
+但$\alpha_1=0$，上面的无主元追赶格式就会中断。
+它说明不能把“适用于三对角”误读成“对所有非奇异三对角都无需条件”。
+第二章三次样条中的三对角结构可在本节理解，具体边界条件仍沿原章。
+\end{noteattention}
+\sourcehint{课件5-4第14--16张、11月24日后段及手写39页。
+教材§5.3.3还给出对角占优条件等保证；课堂本段未系统展开，故不补长篇判定证明。}
+
+\section{向量与矩阵的范数}\label{ch05-sec07-norms}
+\subsection{向量范数及其等价性}\label{ch05-sec07-vector}
+\begin{definition}[向量范数]\label{ch05-sec07-def-vector-norm}
+在$\R^n$上，实值函数$\|x\|$若满足正定性、绝对齐次性、三角不等式，即
+\[
+ \|x\|\ge0,\ \|x\|=0\Leftrightarrow x=0;\qquad
+ \|\lambda x\|=|\lambda|\|x\|;\qquad
+ \|x+y\|\le\|x\|+\|y\|,
+\]
+则称为范数。
+\end{definition}
+常用公式为
+\begin{equation}\label{ch05-sec07-eq-vector-norms}
+ \begin{aligned}
+ \|x\|_\infty=\max_i|x_i|,\qquad
+ \|x\|_1=\sum_i|x_i|,\qquad \|x\|_2=\sqrt{\sum_i x_i^2},\\
+ \|x\|_p=\left(\sum_i|x_i|^p\right)^{1/p}\quad(1\le p<\infty).
+ \end{aligned}
+\end{equation}
+\begin{example}[课件向量的三个范数]\label{ch05-sec07-ex-vector}
+对$x=(1,-2,3)^{\mathsf T}$，
+$\|x\|_\infty=3$，$\|x\|_1=1+2+3=6$，$\|x\|_2=\sqrt{1+4+9}=\sqrt{14}$。
+\end{example}
+\teacherdiff\ 11月26日06:29的口述涉及$0<p<1$也“可以用”。
+这类表达式可用于其他模型，但不满足本节范数三角不等式。
+取$x=(1,0),y=(0,1)$，则$p<1$时
+$\|x+y\|_p=2^{1/p}>2=\|x\|_p+\|y\|_p$。
+因此此处按教材把真正的$p$范数范围写成$p\ge1$，不否认课堂提到的其他应用。
+
+\begin{definition}[范数等价]\label{ch05-sec07-def-equivalent}
+若存在与$x$无关的$m,M>0$，使全部$x$满足
+$m\|x\|_s\le\|x\|_t\le M\|x\|_s$，称两范数等价。
+\end{definition}
+\begin{theorem}[有限维空间范数等价]\label{ch05-sec07-thm-equivalent}
+$\R^n$上任意两个范数等价；在一种范数下收敛到$x^*$，在另一种下也收敛到$x^*$。
+向量序列的范数收敛与各分量收敛一致。
+\end{theorem}
+\begin{proof}
+对任意范数$N$，由$x=\sum x_ie_i$和三角不等式，
+$N(x)\le\sum|x_i|N(e_i)\le C\|x\|_2$。
+又$|N(x)-N(y)|\le N(x-y)\le C\|x-y\|_2$，所以$N$连续。
+它在欧氏单位球面取得正的最小值$m$，因为球面紧且不含0。
+用齐次性得$m\|x\|_2\le N(x)\le C\|x\|_2$，故任意两个范数通过欧氏范数互相控制。
+将不等式用于$x^{(k)}-x^*$即可转移收敛性；对最大范数而言又等价于有限个分量都趋零。
+\end{proof}
+\sourcehint{课件5-5第5--6张与11月26日给出结论；上面的标准短证据有限维教材知识补全，
+不冒称课堂展开过紧性证明。}
+\todo{待核对：范数等价证明是否要求掌握？}
+
+\subsection{矩阵范数与向量范数的相容}\label{ch05-sec07-matrix}
+\begin{definition}[矩阵范数与相容性]\label{ch05-sec07-def-matrix-norm}
+矩阵上的范数满足正定、绝对齐次、三角不等式；本课程还要求
+$\|AB\|\le\|A\|\|B\|$，课堂称为相容性。
+作向量误差估计时，还须采用配套的矩阵、向量范数，保证
+$\|Ax\|\le\|A\|\|x\|$。
+\end{definition}
+这两个不等式分别涉及矩阵乘矩阵和矩阵乘向量，不能混为同一条无需检验的断言。
+与给定向量范数相配的诱导范数为
+$\|A\|=\max_{x\ne0}\|Ax\|/\|x\|$。
+本章后续条件数采用配套的1、2、无穷范数：
+\begin{align}
+ \|A\|_\infty&=\max_i\sum_j|a_{ij}|\quad\text{（行范数）},
+ \label{ch05-sec07-eq-row}\\
+ \|A\|_1&=\max_j\sum_i|a_{ij}|\quad\text{（列范数）},
+ \label{ch05-sec07-eq-column}\\
+ \|A\|_2&=\sqrt{\lambda_{\max}(A^{\mathsf T}A)},\qquad
+ \|A\|_F=\sqrt{\sum_{i,j}a_{ij}^2}.
+ \label{ch05-sec07-eq-two-f}
+\end{align}
+$F$范数为弗罗贝尼乌斯范数，不与矩阵2范数混淆。
+它也满足$\|Ax\|_2\le\|A\|_F\|x\|_2$，但并非一般矩阵的诱导2范数。
+课堂以“无穷符号横着、1竖着”帮助记行列，不以此代替定义。
+
+\begin{example}[课件的四种矩阵范数]\label{ch05-sec07-ex-matrix}
+设 $A=\left(\begin{smallmatrix}1&-2\\-3&4\end{smallmatrix}\right)$。
+行和分别3、7，列和分别4、6，故$\|A\|_\infty=7,\|A\|_1=6$；
+$\|A\|_F=\sqrt{1+4+9+16}=\sqrt{30}\approx5.4772$。
+再算
+\[
+ A^{\mathsf T}A=\begin{pmatrix}10&-14\\-14&20\end{pmatrix},\qquad
+ \det(\lambda I-A^{\mathsf T}A)=\lambda^2-30\lambda+4.
+\]
+所以$\lambda_{1,2}=15\pm\sqrt{221}$，
+$\|A\|_2=\sqrt{15+\sqrt{221}}$。
+\teacherdiff\ 课件有把矩阵2范数记成$\|x\|_2$、平方和写成$x_{ij}$、
+根号中将$(-2)^2$印成2的笔误；本例按矩阵定义统一为$A,a_{ij},4$。
+\end{example}
+若$A$实对称，则$\|A\|_2=\max_i|\lambda_i(A)|$；
+一般非对称矩阵应算$A^{\mathsf T}A$的最大特征值，不能直接取$A$最大特征值。
+\sourcehint{11月26日首段约24--30分强调行列与矩阵范数计算；
+范数性质的细部证明未逐项展开，不另补长篇谱理论。}
+
+\section{方程组性态与误差分析}\label{ch05-sec08-conditioning}
+\subsection{病态引例与研究对象}\label{ch05-sec08-ill-conditioned}
+\begin{definition}[良态与病态]\label{ch05-sec08-def-conditioning}
+若输入$A$或$b$的微小相对变化可能引起解的巨大相对变化，称问题病态；
+相应变化受较温和控制时称良态。这里说的是问题对输入的敏感性，
+与某个求解方法是否稳定不同。
+\end{definition}
+\begin{example}[只改右端最后五位]\label{ch05-sec08-ex-sensitive}
+课件取
+$A=\left(\begin{smallmatrix}1&1\\1&1+10^{-5}\end{smallmatrix}\right)$。
+右端$(2,2)^{\mathsf T}$时两式相减得$10^{-5}x_2=0$，解为$(2,0)^{\mathsf T}$；
+右端改成$(2,2.00001)^{\mathsf T}$后相减得$10^{-5}x_2=10^{-5}$，解为$(1,1)^{\mathsf T}$。
+两者都唯一可解，解却明显不同，说明不能仅用$\det A\ne0$评价数值可靠性。
+\teacherdiff\ 第6版页152的同型例用$10^{-4}$；本章按课堂课件取$10^{-5}$，不混用数值。
+\end{example}
+
+\subsection{右端扰动的误差界}\label{ch05-sec08-rhs}
+$\delta b$表示一个整体的向量变化量，$\delta A$表示矩阵变化量，
+不是一个统一标量$\delta$分别乘$b$和$A$；比例扰动$\delta A=\alpha A$是后面额外给定的特殊情形。
+\begin{theorem}[右端项扰动]\label{ch05-sec08-thm-rhs}
+设$A$非奇异、$b\ne0$，$Ax=b$，$A(x+\delta x)=b+\delta b$。
+采用相容的向量与诱导矩阵范数，则
+\begin{equation}\label{ch05-sec08-eq-rhs}
+ \|\delta x\|\le\|A^{-1}\|\|\delta b\|,\qquad
+ \frac{\|\delta x\|}{\|x\|}
+ \le\|A^{-1}\|\|A\|\frac{\|\delta b\|}{\|b\|}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+两式相减得$A\delta x=\delta b$，所以$\delta x=A^{-1}\delta b$，取范数得第一式。
+又$\|b\|=\|Ax\|\le\|A\|\|x\|$，故
+$1/\|x\|\le\|A\|/\|b\|$，代入即得第二式。
+$b\ne0$保证$x\ne0$，两个相对误差的分母才有定义。
+\end{proof}
+课堂推导中特别寻找$1/\|x\|$的上界，应从$\|b\|\le\|A\|\|x\|$出发；
+若从$\|x\|\le\|A^{-1}\|\|b\|$取倒数，只得到下界，不能代替此处所需的上界。
+
+\subsection{系数扰动的误差界及其小量条件}\label{ch05-sec08-coefficient}
+\begin{theorem}[系数矩阵扰动]\label{ch05-sec08-thm-coefficient}
+设$A$非奇异，$Ax=b\ne0$，$(A+\delta A)(x+\delta x)=b$。
+若$q=\|A^{-1}\|\|\delta A\|<1$，则扰动矩阵也非奇异，且
+\begin{equation}\label{ch05-sec08-eq-coefficient}
+ \frac{\|\delta x\|}{\|x\|}
+ \le\frac{\|A^{-1}\|\|\delta A\|}{1-\|A^{-1}\|\|\delta A\|}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+若$(A+\delta A)v=0$，则$v=-A^{-1}\delta Av$，
+于是$\|v\|\le q\|v\|$；$q<1$迫使$v=0$，故该方阵非奇异。
+展开扰动方程并减去$Ax=b$，得
+\[
+ \delta x=-A^{-1}\delta A(x+\delta x),\qquad
+ \|\delta x\|\le q(\|x\|+\|\delta x\|).
+\]
+移项$(1-q)\|\delta x\|\le q\|x\|$，因$1-q>0$可除，得结论。
+这里第二项$\delta A\delta x$没有被直接忽略，故所得为带分母的界，而不只是首阶近似。
+\end{proof}
+\sourcehint{课件5-6第4--8张、11月26日两段推导；非奇异性的短核验说明小量条件的作用。}
+
+\begin{definition}[矩阵条件数]\label{ch05-sec08-def-condition-number}
+对非奇异$A$及配套范数，定义
+\begin{equation}\label{ch05-sec08-eq-condition-number}
+ \operatorname{cond}_v(A)=\|A^{-1}\|_v\|A\|_v,\qquad v=1,2,\infty.
+\end{equation}
+设$\varepsilon_A=\|\delta A\|/\|A\|$、$\varepsilon_b=\|\delta b\|/\|b\|$，
+分别单独扰动时，上述两界为
+\[
+ \frac{\|\delta x\|}{\|x\|}\le\operatorname{cond}(A)\varepsilon_b,\qquad
+ \frac{\|\delta x\|}{\|x\|}\le
+ \frac{\operatorname{cond}(A)\varepsilon_A}{1-\operatorname{cond}(A)\varepsilon_A}.
+\]
+后一式要求$\operatorname{cond}(A)\varepsilon_A<1$。
+\end{definition}
+条件数依赖范数，不能只写一个数而不说明口径。诱导范数下
+$\operatorname{cond}(A)\ge\|I\|=1$。
+\textbf{大条件数表示可能有强放大，并不表示每个扰动方向都达到该倍数。}
+若分母条件不满足，是这条界不能使用，不等于方程组必定无解。
+课堂提出$A,b$同时扰动的估计作为课后思考，未给一般结论，故不把未讲的完整公式补为课堂定理。
+
+\subsection{条件数与希尔伯特例的完整计算}\label{ch05-sec08-examples}
+\begin{example}[二阶敏感矩阵的条件数]\label{ch05-sec08-ex-condition}
+对\cref{ch05-sec08-ex-sensitive}的矩阵，
+\[
+ A^{-1}=\begin{pmatrix}1+10^5&-10^5\\-10^5&10^5\end{pmatrix},\quad
+ \|A\|_\infty=2+10^{-5},\quad \|A^{-1}\|_\infty=2\times10^5+1.
+\]
+因此$\operatorname{cond}_\infty(A)=(2+10^{-5})(2\times10^5+1)>4\times10^5$，
+解释了前面小右端变化可能引起大解变化。
+\end{example}
+
+\begin{definition}[希尔伯特矩阵]\label{ch05-sec08-def-hilbert}
+令$H_n=(1/(i+j-1))_{i,j=1}^n$，称$n$阶希尔伯特矩阵。
+它具有对称结构；本例关注其条件数与数据扰动，不以“对称”推定“条件好”。
+\end{definition}
+\begin{example}[三阶与六阶的条件数]\label{ch05-sec08-ex-hilbert-condition}
+\[
+ H_3=\begin{pmatrix}1&1/2&1/3\\1/2&1/3&1/4\\1/3&1/4&1/5\end{pmatrix},\qquad
+ H_3^{-1}=\begin{pmatrix}9&-36&30\\-36&192&-180\\30&-180&180\end{pmatrix}.
+\]
+其绝对行和分别为$11/6,13/12,47/60$，故$\|H_3\|_\infty=11/6$；
+逆矩阵绝对行和为75、408、390，故$\|H_3^{-1}\|_\infty=408$。
+乘得$\operatorname{cond}_\infty(H_3)=748$。
+对$H_6$，同一范数的条件数为$29070279\approx2.9\times10^7$。
+\teacherdiff\ 课件5-6第12张及课堂口述写成$2.9\times10^6$；
+第6版页155为$2.9\times10^7$，独立精确有理数复算同样得$29070279$，据此修正数量级。
+不以固定“超过1000”作为病态的统一门槛，须结合数据精度和目标精度理解。
+\end{example}
+
+\begin{example}[课堂已展示的三位数据扰动]\label{ch05-sec08-ex-hilbert-perturbation}
+取$x=(1,1,1)^{\mathsf T}$，原右端为
+$b=H_3x=(11/6,13/12,47/60)^{\mathsf T}$，不是$(1,1,1)^{\mathsf T}$。
+将矩阵与右端分别保留三位有效数字，课件实际求的是
+\[
+ \begin{pmatrix}1&.500&.333\\.500&.333&.250\\.333&.250&.200\end{pmatrix}
+ \widetilde x=\begin{pmatrix}1.83\\1.08\\.783\end{pmatrix}.
+\]
+其精确输入数据对应的解约为
+$\widetilde x=(1.0895125282,.4879671103,1.4910027526)^{\mathsf T}$。
+因$1/3-.333=1/3000$，$\|\delta H_3\|_\infty=1/3000$；
+右端误差的最大分量为$11/6-1.83=1/300$。
+故
+\[
+ \frac{\|\delta H_3\|_\infty}{\|H_3\|_\infty}=\frac1{5500}\approx.01818\%,\quad
+ \frac{\|\delta b\|_\infty}{\|b\|_\infty}=\frac1{550}\approx.18182\%,\quad
+ \frac{\|\widetilde x-x\|_\infty}{\|x\|_\infty}\approx51.2033\%.
+\]
+\teacherdiff\ 课件及教材展示的解末位略有差异，本处按所印十进制系统复算；
+录音把$b$的变化也说成小于$.02\%$，但图页为约$.182\%$。
+两者不能混写。老师确实展示了这个数值例，故保留数据和误差表述，但不加入实验代码。
+若把舍入后的每行元素重新相加作右端，便仍有解$(1,1,1)$，那已不是本例给定的右端扰动。
+\end{example}
+
+\subsection{改良思路、定向扰动与课堂问题}\label{ch05-sec08-supplements}
+课堂提出左乘可逆$P$，将$Ax=b$变成$PAx=Pb$，希望所选表示的条件数更小。
+$P$必须可逆，才保持同解；寻找有用的$P$、计算代价及原数据误差的传播仍需考虑。
+不能仅凭新矩阵条件数较小，就说原始数据的信息损失已经消除。
+老师没有展开教材的其他经验改良和迭代改善，故不补其长推导。
+课堂还回到第三章：单项式基下的拟合方程可能病态，正交基可改善计算组织；
+这不是“所有正交化必使所有拟合问题都良态”的保证。
+
+\begin{example}[往年题：系数按同一比例扰动]\label{ch05-sec08-ex-scaled}
+设$A$非奇异、$Ax=b\ne0$，$\delta A=\alpha A$，$\alpha\ne-1$，右端不变。
+从$(A+\alpha A)(x+\delta x)=b$减去$Ax=b$，得到
+\[
+ (1+\alpha)A\delta x=-\alpha Ax,
+ \qquad (1+\alpha)\delta x=-\alpha x.
+\]
+因此取范数时是等号：
+\begin{equation}\label{ch05-sec08-eq-scaled}
+ \frac{\|\delta x\|}{\|x\|}=\frac{|\alpha|}{|1+\alpha|}.
+\end{equation}
+不必强套一般扰动上界；本题利用了特殊方向，且只须$\alpha\ne-1$，不必附加一般界的小量条件。
+\teacherdiff\ 转写把“A非奇异”漏成“奇异”；带批注课件5-6第17页原题明确为“非奇异”，已以图核实。
+题面相对误差还隐含$x\ne0$，此处补为$b\ne0$。
+\end{example}
+\begin{problem}[课堂留作思考的同时扰动]\label{ch05-sec08-problem-both}
+当$(A+\delta A)(x+\delta x)=b+\delta b$时，解的相对误差怎样同时依赖两个输入误差？
+老师将它作为课后推导／报告思考，未在本段给出一般公式，正文只保留问题与范围。
+\end{problem}
+
+\section{本章复习与考试要求}\label{ch05-sec09-review}
+\subsection{本章小结与七种方法对照}\label{ch05-sec09-summary}
+直接法把计算归结到三角形系统；分解可复用，但应按题目要求确定归一化位置及结构。
+主元选取控制计算过程，条件数刻画输入敏感性，二者不能互相代替。
+\begin{table}[H]\centering
+\caption{课堂总结的七种直接求解方法}\label{ch05-sec09-tab-methods}
+\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}Y@{}}\toprule
+方法&须展示的过程\\\midrule
+高斯消去法&按课堂顺序规则消元，再回代；零主元才按规定换行。\\
+高斯列主元素法&每轮当前列重选主元、换行并同步右端，再消元、回代。\\
+杜立特直接三角分解&$A=LU$，$L$单位下三角；$Ly=b,Ux=y$。\\
+克劳特直接三角分解&$A=L_cU_c$，$U_c$单位上三角；先下后上求解。\\
+改进平方根法&$A=LDL^{\mathsf T}$；$Ly=b$，逐项除以$d_i$，$L^{\mathsf T}x=D^{-1}y$。\\
+平方根法&正定前提，$A=GG^{\mathsf T}$，$G$正对角；$Gy=b,G^{\mathsf T}x=y$。\\
+追赶法&三对角的克劳特型；先求$\alpha_i,\beta_i$，再前代、回代。\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{必记结论与公式索引}\label{ch05-sec09-formulas}
+\begin{table}[H]\centering
+\caption{公式及使用前提}\label{ch05-sec09-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}Y@{}}\toprule
+结论&公式与条件\\\midrule
+无换行的主元&$a_{kk}^{(k)}=D_k/D_{k-1}$；前面消元须合法。\\
+一般$LU$充分条件&前$n-1$个顺序主子式非零保证单位下三角分解唯一；求唯一解另要$D_n\ne0$。\\
+对称分解&全体$D_k\ne0$时$A=LDL^{\mathsf T}$；正定时可作正对角$GG^{\mathsf T}$。\\
+追赶递推&$\alpha_1=b_1,\ \beta_i=c_i/\alpha_i,\ \alpha_i=b_i-a_i\beta_{i-1}$；所需除数非零。\\
+矩阵三种诱导范数&行绝对和最大、列绝对和最大、$\sqrt{\lambda_{\max}(A^{\mathsf T}A)}$。\\
+条件数&$\operatorname{cond}_v(A)=\|A^{-1}\|_v\|A\|_v$，须说明范数。\\
+单独$b$扰动&相对误差$\le\operatorname{cond}(A)\varepsilon_b$。\\
+单独$A$扰动&相对误差$\le\operatorname{cond}(A)\varepsilon_A/(1-\operatorname{cond}(A)\varepsilon_A)$，分母必须正。\\\bottomrule
+\end{tabularx}\end{table}
+此表是复习索引，不据此额外宣布所有通式均须背诵。
+
+\subsection{考点与考试要求}\label{ch05-sec09-exam}
+\begin{examnote}
+\teacherexam\ 以下据教师本人明确发言与手写考核记录整理，保留提示的原有强度。
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{指定方法必须用对。}11月19日首段00:00--00:34提醒，即使解算对，方法不符也可能零分；
+11月24日首段45:06--45:37再次强调过程，数值错误与方法错误的扣分性质不同。
+不把口头举例“扣1--2分”当成所有题固定评分细则。
+\item \textbf{列主元是重点，每轮都选。}11月19日后段05:36明确称高斯列主元素法为考试重点；
+首段约49分的讲评及《考核标准》第3页强调“每次都要选主元”。
+不能只选第一轮，或把当前列上方已完成的行纳入搜索。
+\item \textbf{七种方法中选一种考。}11月24日后段37:42--39:20逐项总结七种方法，并说“选一种方法考试”。
+39:53--40:05明确偏爱列主元、改进平方根法；考核标准第3页记“七选一”。
+这是课堂说明，不据此推定本章其他概念、判断、范数及误差题一概不考。
+\item \textbf{能否$LU$分解的判断题型。}11月24日首段13:59说明可能给矩阵判断是否能分解。
+充分条件不满足时，应以待定系数验证，不能把三个教材矩阵都直接判为不能分解。
+\item \textbf{杜立特与克劳特要区分。}11月24日首段18:31及后段34:57--35:38要求按指定形式，
+对应$L$或$U$的单位对角位置；名称以板书、手写及标准数学形式校正转写误识。
+\item \textbf{改进平方根法须单独除$D$。}11月24日首段40--45分、后段36:16--37:01，
+强调解$Ly=b$后用$D^{-1}y$，不能重新合成普通上三角而隐藏指定步骤。
+\item \textbf{向量范数要求的原强度。}11月26日首段08:25--08:53说此处“只可能出一个填空题”，
+举求无穷范数并说“基本上不考”。保留这两句的语境，不改写成绝对不会考，也不升级为必考大题。
+\item \textbf{矩阵范数计算。}11月26日首段24:36明确可能考某个矩阵范数；
+无穷与1范数的行列要分清，2范数与$F$范数不能混用。《考核标准》第4页还记“可能求多范数”，
+其中“$\lambda$与$F$”字样的具体措辞不够清楚，\todo{待核对：老师此处考试要求是否听清。}
+\item \textbf{比例扰动证明的往年题。}11月26日后段13:43--18:19明确以往年考题讲
+$\delta A=\alpha A$；证明要利用非奇异与绝对齐次性，最后是等号。
+原题图片在带批注5-6第17页，已保留完整计算。
+\item \textbf{未明确的细则。}逐个分解定理、唯一性、范数等价及误差推导的
+书面证明要求、完整背诵清单、分值并未全部明确。
+\todo{待核对：此证明是否要求掌握？各项需以老师后续明确说明为准。}
+\end{enumerate}
+\end{examnote}
+《考核标准》第3页“研究：$LDL^{\mathsf T}$分解末对角可为0吗”是研究问题，
+不直接列为必考。第4页松弛因子收敛的提示属于第六章，不混入本章。
+课堂讨论考试周次的时间安排未形成可确认的正式日期，不据转写推算日程。
+
+\subsection{课堂作业、讲评与易错点}\label{ch05-sec09-homework-pitfalls}
+\begin{exercise}[课堂布置与版本核对]\label{ch05-sec09-exercise-assigned}
+11月24日后段41:03--43:21，口头要求从第7题开始：第7题用顺序高斯和列主元两法，
+第8题用杜立特和克劳特两种形式，第9题追赶，第10题改进平方根并另体会平方根法，第11题判断分解。
+第10题原矩阵未必正定，老师允许自行改为正定后体会两法，但没有统一指定修改后的矩阵，
+不能把原不正定矩阵硬作实平方根。
+11月26日后段19:46--20:10最终补充明确为第11、12、17题，
+与课件5-6末页11、13、18、19不同；正文保留最终口头记录，不静默合并。
+\todo{待核对：第10题正定改题的统一题面；作业题号跨版本时以实际题面为准。}
+\end{exercise}
+教师要求提交前自批订正并按顺序整理；作业取消或改题不等于宣布对应知识不考。
+11月24日41:28的转写有“这是不考的高斯列主元素法？”一句，
+与多处明确重点相矛盾且本句口语识别不可靠，
+\todo{待核对：老师此处考试要求是否听清；不据这一句取消明确的列主元重点。}
+
+\begin{noteattention}
+\begin{enumerate}[leftmargin=2em]
+\item 非奇异不保证不换行消元；顺序主子式条件不能在已经换行后原样套用。
+\item 顺序法与列主元法的换行规则不同，不能混成“总不换行”或“随意挑好算的”。
+\item 乘消元矩阵时从右向左作用，恢复$A$时逆矩阵的乘积次序不能颠倒。
+\item $LU$分解条件与求唯一解条件区分，最后一个主元为0时可能仍有唯一归一化分解。
+\item 指定$L$或$U$为单位三角，是归一化约定；不规定它们时可插入可逆对角缩放，通常不唯一。
+\item 乔列斯基因子不是单位下三角，$LDL^{\mathsf T}$中才规定$L$对角全为1。
+\item 追赶格式仍需非零除数，三对角形状不是充分保证。
+\item 向量$p$表达式在$p<1$时不满足本节三角不等式；矩阵2范数不要忘记平方根。
+\item 条件数刻画问题性态；主元选择改善方法。大条件数给的是可能放大，不能认定每个方向都达上界。
+\item 相对误差的分母、扰动小量条件不能漏；结构化扰动可能有更精确的等式。
+\end{enumerate}
+\end{noteattention}
+
+\subsection{术语表}\label{ch05-sec09-terms}
+\begin{table}[H]\centering
+\caption{本章中文术语与必要英文对照}\label{ch05-sec09-tab-terms}
+\begin{tabularx}{\linewidth}{@{}p{.43\linewidth}Y@{}}\toprule
+中文&英文\\\midrule
+直接法／迭代法&direct method / iterative method\\
+稠密／稀疏矩阵&dense / sparse matrix\\
+主元素、主元&pivot\\
+顺序主子式&leading principal minor\\
+高斯消去／高斯—约当消去&Gaussian / Gauss--Jordan elimination\\
+列主元素／完全主元素&partial / complete pivoting\\
+前代／回代&forward / backward substitution\\
+杜立特／克劳特分解&Doolittle / Crout factorization\\
+乔列斯基分解&Cholesky factorization\\
+改进平方根法&$LDL^{\mathsf T}$ method\\
+追赶法&tridiagonal elimination / Thomas method\\
+范数／诱导范数&norm / induced norm\\
+弗罗贝尼乌斯范数&Frobenius norm\\
+条件数／病态&condition number / ill-conditioning\\
+希尔伯特矩阵&Hilbert matrix\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{教材对应与材料差异}\label{ch05-sec10-sources}
+\begin{table}[H]\centering
+\caption{本章与实际材料的对应}\label{ch05-sec10-tab-sources}
+\begin{tabularx}{\linewidth}{@{}p{.17\linewidth}p{.35\linewidth}Y@{}}\toprule
+本章位置&课件／课堂材料&第6版教材对应\\\midrule
+§5.1&5-1全部4张，11月19日&§5.1，页128--130；只保留本章所需预备知识。\\
+§5.2&5-2全部19张，11月19日两段，手写35--36页&§5.2.1--5.2.2，页131--136；课堂主元判定与消元矩阵。\\
+§5.3&5-3全部13张，11月19日；约当为口头补充&§5.2.3，页136--139；按课件四位数表对照。\\
+§5.4&5-4第2--7张，11月24日首段，手写37页&§5.3.1，页139--143；第11题在页161，含克劳特补讲。\\
+§5.5&5-4第8--13张及批注页，11月24日两段，手写37--39页&§5.3.2，页143--146；两种平方根法。\\
+§5.6&5-4第14--16张，11月24日后段，手写39页&§5.3.3，页146--149；未展开部分占优判定。\\
+§5.7&5-5全部11张，11月26日首段&§5.4，页149--152；向量范数另参已给定义。\\
+§5.8&5-6全部15张及批注第17页，11月26日两段&§5.5.1，页152--157；比例扰动为课堂往年题。\\\bottomrule
+\end{tabularx}\end{table}

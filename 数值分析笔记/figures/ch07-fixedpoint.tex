@@ -1,0 +1,58 @@
+\begin{tikzpicture}[>=Stealth,font=\small]
+\begin{scope}[shift={(0cm,0cm)},x=1.6cm,y=1.6cm]
+\node at (1.15,2.7){单调趋近：斜率$0.5$};
+\draw[->] (0,0)--(2.45,0) node[right]{$x$};
+\draw[->] (0,0)--(0,2.45) node[above]{$y$};
+\begin{scope}
+\clip (0,0) rectangle(2.35,2.35);
+\draw[dashed,NoteMuted] (0,0)--(2.35,2.35);
+\draw[thick,NoteResult,domain=0:2.35,samples=2] plot(\x,{0.5*\x+0.5});
+\draw[NoteExample,thick] (2.100000,0.000000)--(2.100000,1.550000)--(1.550000,1.550000)--(1.550000,1.275000)--(1.275000,1.275000)--(1.275000,1.137500)--(1.137500,1.137500)--(1.137500,1.068750)--(1.068750,1.068750)--(1.068750,1.034375)--(1.034375,1.034375);
+\end{scope}
+\fill (1,1) circle(1.1pt);
+\draw[densely dotted] (1,0)--(1,1);
+\node[below] at (1,0){$x^*$};
+\end{scope}
+\begin{scope}[shift={(6cm,0cm)},x=1.6cm,y=1.6cm]
+\node at (1.15,2.7){振荡趋近：斜率$-0.5$};
+\draw[->] (0,0)--(2.45,0) node[right]{$x$};
+\draw[->] (0,0)--(0,2.45) node[above]{$y$};
+\begin{scope}
+\clip (0,0) rectangle(2.35,2.35);
+\draw[dashed,NoteMuted] (0,0)--(2.35,2.35);
+\draw[thick,NoteResult,domain=0:2.35,samples=2] plot(\x,{-0.5*\x+1.5});
+\draw[NoteExample,thick] (2.100000,0.000000)--(2.100000,0.450000)--(0.450000,0.450000)--(0.450000,1.275000)--(1.275000,1.275000)--(1.275000,0.862500)--(0.862500,0.862500)--(0.862500,1.068750)--(1.068750,1.068750)--(1.068750,0.965625)--(0.965625,0.965625);
+\end{scope}
+\fill (1,1) circle(1.1pt);
+\draw[densely dotted] (1,0)--(1,1);
+\node[below] at (1,0){$x^*$};
+\end{scope}
+\begin{scope}[shift={(0cm,-5cm)},x=1.6cm,y=1.6cm]
+\node at (1.15,2.7){单调远离：斜率$1.5$};
+\draw[->] (0,0)--(2.45,0) node[right]{$x$};
+\draw[->] (0,0)--(0,2.45) node[above]{$y$};
+\begin{scope}
+\clip (0,0) rectangle(2.35,2.35);
+\draw[dashed,NoteMuted] (0,0)--(2.35,2.35);
+\draw[thick,NoteResult,domain=0:2.35,samples=2] plot(\x,{1.5*\x+-0.5});
+\draw[NoteExample,thick] (1.160000,0.000000)--(1.160000,1.240000)--(1.240000,1.240000)--(1.240000,1.360000)--(1.360000,1.360000)--(1.360000,1.540000)--(1.540000,1.540000)--(1.540000,1.810000)--(1.810000,1.810000)--(1.810000,2.215000)--(2.215000,2.215000);
+\end{scope}
+\fill (1,1) circle(1.1pt);
+\draw[densely dotted] (1,0)--(1,1);
+\node[below] at (1,0){$x^*$};
+\end{scope}
+\begin{scope}[shift={(6cm,-5cm)},x=1.6cm,y=1.6cm]
+\node at (1.15,2.7){振荡远离：斜率$-1.5$};
+\draw[->] (0,0)--(2.45,0) node[right]{$x$};
+\draw[->] (0,0)--(0,2.45) node[above]{$y$};
+\begin{scope}
+\clip (0,0) rectangle(2.35,2.35);
+\draw[dashed,NoteMuted] (0,0)--(2.35,2.35);
+\draw[thick,NoteResult,domain=0:2.35,samples=2] plot(\x,{-1.5*\x+2.5});
+\draw[NoteExample,thick] (1.130000,0.000000)--(1.130000,0.805000)--(0.805000,0.805000)--(0.805000,1.292500)--(1.292500,1.292500)--(1.292500,0.561250)--(0.561250,0.561250)--(0.561250,1.658125)--(1.658125,1.658125)--(1.658125,0.012813)--(0.012813,0.012813);
+\end{scope}
+\fill (1,1) circle(1.1pt);
+\draw[densely dotted] (1,0)--(1,1);
+\node[below] at (1,0){$x^*$};
+\end{scope}
+\end{tikzpicture}

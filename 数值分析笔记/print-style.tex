@@ -1,0 +1,60 @@
+% A: frameless print layout. Fonts and upright/italic shapes match the color edition.
+% No mathematical content or counters are changed.
+\ctexset{
+  chapter={format=\raggedright\sffamily\bfseries\huge,
+    beforeskip=16pt,afterskip=23pt},
+  section={format=\raggedright\sffamily\bfseries\Large,
+    beforeskip=3ex plus .5ex minus .2ex,afterskip=1.2ex},
+  subsection={format=\raggedright\sffamily\bfseries\large,
+    beforeskip=2ex plus .4ex minus .2ex,afterskip=.9ex}
+}
+\setlength{\parskip}{1.5pt plus .5pt minus .5pt}
+\linespread{1.16}
+\setlist{leftmargin=*,topsep=5pt,itemsep=1.5pt,parsep=0pt}
+\setlength{\floatsep}{14pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{18pt plus 3pt minus 3pt}
+\setlength{\intextsep}{15pt plus 3pt minus 3pt}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
+
+% All heading fonts and theorem body shapes inherit the shared color-edition styles.
+% Reserve space before unboxed headings so the hyperlink anchor stays with
+% the visible heading when a new page is needed.
+\BeforeBeginEnvironment{remark}{\Needspace{4\baselineskip}}
+\BeforeBeginEnvironment{problem}{\Needspace{4\baselineskip}}
+\BeforeBeginEnvironment{exercise}{\Needspace{4\baselineskip}}
+\AddToHook{cmd/section/before}{\Needspace{11\baselineskip}}
+\AddToHook{cmd/subsection/before}{\Needspace{8\baselineskip}}
+% Keep 6.5.2 and its opening matrix example together in this course.
+% This print-only page break is applied before the heading/link anchor.
+\AddToHook{cmd/subsection/before}{%
+  \ifnum\value{chapter}=6\relax
+    \ifnum\value{section}=5\relax
+      \ifnum\value{subsection}=1\relax\clearpage\fi
+    \fi
+  \fi
+}
+\tcbset{
+  notebox/.style={enhanced,breakable,sharp corners,boxrule=0pt,lines before break=4,
+    frame hidden,colback=#1,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=0pt,
+    before skip=10pt,after skip=10pt},
+  mathstatement/.style={},
+  attentionmarker/.style={borderline west={0.4pt}{0pt}{NoteAttention},left=8pt},
+  exammarker/.style={borderline west={0.4pt}{0pt}{NoteExam},left=8pt}
+}
+% Examples share the text alignment and use their label and italic body.
+\tcolorboxenvironment{example}{notebox=NoteExampleBack,
+  left=0pt,right=0pt,top=0pt,bottom=0pt,before skip=8pt,after skip=8pt}
+
+% A single running title per page avoids the previous competing header fields.
+\fancyhf{}
+\fancyhead[LE,RO]{\sffamily\small\thepage}
+\fancyhead[RE]{\sffamily\small \NotesCourseName}
+\fancyhead[LO]{\sffamily\small\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0.25pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\sffamily\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+\raggedbottom

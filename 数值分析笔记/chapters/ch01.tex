@@ -1,0 +1,695 @@
+\chapter{数值分析与科学计算引论}\label{ch01-introduction}
+
+\subsection*{本章导读}
+同一个数学问题可以用不同的算式或递推式求解。计算机只保留有限位数字，
+所以数学上等价的两种写法可能给出精度相差很大的结果。本章先建立衡量结果精度的办法，
+再用几个课堂算例研究怎样设计计算过程。
+
+\begin{keyidea}{知识地图}
+{\centering\input{figures/error-flow.tex}\par}
+\smallskip
+在这条流程中，模型和测量决定输入的可信程度，截断和舍入影响计算结果。
+先用误差限和有效数字描述结果，再分析误差怎样被计算式或递推式传播。
+\end{keyidea}
+
+\subsection*{课堂顺序说明}
+9 月 15 日讲课程对象、误差来源及其度量，9 月 17 日完成有效数字与误差估计，
+并介绍有限位运算。9 月 22 日讲完五条计算设计原则，以积分的顺逆递推和误差分析收束第一章，
+随后进入插值问题。9 月 24 日开场回看了误差估计作业和短区间积分的两种改写。
+误差估计题集中整理在\cref{ch01-sec03-accuracy}，短区间积分见\cref{ch01-sec04-ex-arctan}。
+
+\section{数值分析研究什么}\label{ch01-sec01-subject}
+
+\subsection{从数学问题到可执行的计算方法}\label{ch01-sec01-sub-computing}
+建模把实际问题转成数学问题。数值分析研究怎样用计算机求解这些问题，
+并说明所得结果何时可信、计算需要多少工作。即使已经知道解存在且唯一，
+仍需选择可以在有限精度和有限时间内计算的方法。
+数值分析属于计算数学，涉及数值方法、理论和软件实现。
+课件给出的科学计算流程为「实际问题—数学模型—数值计算方法—程序设计—上机计算结果」。
+检验结果后，还可以回到前面的环节修正模型或计算过程。
+
+\begin{example}[课程导论中的求解问题]\label{ch01-sec01-ex-motivation}
+\begin{enumerate}
+  \item \textnormal{\bfseries 方程求根。} 课堂举了高次代数方程 \(x^5-3x+7=0\)
+    和超越方程 \(\econst^{-x}-\cos(\pi x/3)=0\)。
+    复数域中，若按重数计，多项式的根数等于次数。超越方程的解可能没有、有限或无穷多。
+    数值求根需要把寻找根的过程转成可执行的计算。
+  \item \textnormal{\bfseries 线性方程组。} 对 \(Ax=b\)，\(b=0\) 时称为齐次方程组，
+    齐次方程组必有零解。\(b\neq0\) 时称为非齐次方程组，可能有唯一解、无解或无穷多解。
+    若 \(A\) 为方阵且 \(\det A\neq0\)，
+    克莱默法则给出 \(x_j=\det(A_j)/\det(A)\)，其中 \(A_j\) 是用 \(b\) 替换第 \(j\) 列得到的矩阵。
+  \item \textnormal{\bfseries 定积分。} 若已知原函数 \(F\)，可用牛顿–莱布尼茨公式 \(F(b)-F(a)\)。
+    对 \(\sin(x^2)\)、\(\sin x/x\) 等课上提到的被积函数，原函数不便表示。
+    有时原函数存在初等表达式，但式子很复杂。若只有若干测量点上的函数值，也可用这些数据近似求积。
+  \item \textnormal{\bfseries 常微分方程初值问题。} 由 \(y'=f(x,y)\) 与 \(y(x_0)=y_0\) 求未知函数 \(y\)。
+    例如由 \(y'=2x\) 积分得到 \(y=x^2+C\)，再由 \(y(0)=0\) 得 \(C=0\)。
+    对解析解难求的问题，可根据初值逐步近似求出所需位置的函数值。
+\end{enumerate}
+\end{example}
+
+\begin{example}[按定义展开的克莱默法则有多贵]\label{ch01-sec01-ex-cramer}
+求 \(n\) 阶非奇异方程组的全部分量，需要计算 \(n+1\) 个 \(n\) 阶行列式。
+按排列展开，每个行列式有 \(n!\) 个乘积，每个乘积需要 \(n-1\) 次乘法，
+所以仅这些乘积就需要 \((n+1)n!(n-1)\) 次乘法，另外还有求和及 \(n\) 次除法。
+当 \(n=20\) 时，乘法约为 \(9.71\times10^{20}\) 次。
+按课件设定的每秒 \(10^{12}\) 次乘法换算，仅乘法就约需 \(31\) 年。
+这个估计针对按定义展开的计算方式。
+\end{example}
+
+\subsection{怎样评价一种数值方法}\label{ch01-sec01-sub-criteria}
+课堂提出三个基本要求，即\textbf{理论正确、可以实现、计算足够快}。
+课件进一步从四个方面评价方法。首先是\textbf{可实现性}，计算步骤可以用计算机可执行的运算表示。
+其次是\textbf{理论保证}，包括误差、近似过程的收敛性和对扰动的稳定性。
+再次是\textbf{计算复杂性}，既要考虑时间，也要考虑存储空间。
+最后用\textbf{数值试验}检查方法在实际数据上的表现。
+课堂用乘除次数作粗略的代价比较，并指出加法次数、存储及实现方式也会影响实际开销。
+迭代次数少的方法，每次迭代也可能花费更多。遇到理论结论暂不完整的方法，数值试验可提供实际表现的证据。
+
+\section{误差的来源与度量}\label{ch01-sec02-errors}
+
+\subsection{误差从哪一步产生}\label{ch01-sec02-sub-sources}
+
+\begin{definition}[四类误差]\label{ch01-sec02-def-error-types}
+\begin{enumerate}
+  \item \textbf{模型误差}来自抽象与简化，例如把不规则物体近似看成规则长方体。
+  \item \textbf{观测误差}来自测量，例如尺子的刻度和读数限制会影响边长。
+  \item \textbf{截断误差}（方法误差）来自用数值近似代替精确数学过程。例如在 \(x\) 接近零时用 \(x\) 近似 \(\sin x\)，首个被舍去的泰勒项为 \(-x^3/6\)。按本章约定，近似值的带符号误差为 \(x-\sin x=x^3/6+O(x^5)\)。
+  \item \textbf{舍入误差}来自可表示数字位数有限，既可发生在输入时，也可发生在计算中。例如用有限位小数存储 \(1/3\)。
+\end{enumerate}
+\end{definition}
+
+数值分析从给定的数学问题和输入出发，主要研究计算中的截断误差和舍入误差。
+误差分析有时只能给出一个界。这个界越紧，越能说明所得近似值的精度。
+
+\subsection{绝对误差与相对误差}\label{ch01-sec02-sub-measures}
+
+\begin{definition}[绝对误差与绝对误差限]\label{ch01-sec02-def-absolute}
+记准确值为 \(x\)，其近似值为 \(x^\ast\)。课堂和教材取
+\begin{equation}\label{ch01-sec02-eq-absolute}
+  e(x^\ast)=x^\ast-x,\qquad
+  |e(x^\ast)|\leq \varepsilon(x^\ast).
+\end{equation}
+前者称为\textbf{绝对误差}，后式中的非负上界称为\textbf{绝对误差限}。
+由上界可写 \(x=x^\ast\pm\varepsilon(x^\ast)\)，表示
+\(x\in[x^\ast-\varepsilon(x^\ast),\,x^\ast+\varepsilon(x^\ast)]\)。
+\end{definition}
+
+\begin{noteattention}
+这里「绝对误差」沿用教材的带符号定义，可以为正、负或零。
+误差的绝对值为 \(|x^\ast-x|\)，误差限是它的上界。只要上界合适，
+同一个近似值可以给出多个误差限。绝对误差和它的限与原量具有相同单位。
+\end{noteattention}
+
+\begin{definition}[相对误差与相对误差限]\label{ch01-sec02-def-relative}
+若 \(x\neq0\)，以 \(e_r(x^\ast)=e(x^\ast)/x\) 表示\textbf{相对误差}。
+\(|e_r(x^\ast)|\) 的非负上界称为\textbf{相对误差限}。两者都是无量纲量，
+可写成百分数。
+\end{definition}
+
+真值未知时，课堂按近似值估计
+\begin{equation}\label{ch01-sec02-eq-relative-practical}
+  e_r(x^\ast)\approx \frac{e(x^\ast)}{x^\ast},\qquad
+  \varepsilon_r(x^\ast)\approx
+  \frac{\varepsilon(x^\ast)}{|x^\ast|}.
+\end{equation}
+这要求 \(x^\ast\neq 0\)，且误差与 \(|x^\ast|\) 相比足够小。确实，令
+\(t=e(x^\ast)/x^\ast\)，由 \(x=x^\ast(1-t)\) 得
+\[
+  e_r(x^\ast)-t=\frac{t^2}{1-t}.
+\]
+若要求真值分母下的严格界，且 \(|x^\ast|>\varepsilon(x^\ast)\)，则
+\[
+  |e_r(x^\ast)|\leq \frac{\varepsilon(x^\ast)}
+  {|x^\ast|-\varepsilon(x^\ast)}.
+\]
+当区间包含零时，应先检查相对误差是否适用。
+
+\begin{example}[相同的绝对误差限]\label{ch01-sec02-ex-ruler}
+课堂比较 \(5.63\,\mathrm{cm}\) 与 \(100\,\mathrm m\) 的测量值，均用
+\(0.5\,\mathrm{mm}\) 作绝对误差限。按近似值作分母，分别得到
+\(0.05/5.63\approx0.89\%\) 与 \(0.0005/100=0.0005\%\)。
+尽管绝对误差限相同，后一结果的相对误差限小得多。
+\end{example}
+
+\subsection{小扰动与病态问题}\label{ch01-sec02-sub-conditioning}
+
+\begin{definition}[病态问题]\label{ch01-sec02-def-conditioning}
+一个数值问题如果对输入的微小相对扰动非常敏感，输出可能有很大的相对变化，
+就称为\textbf{病态问题}。性态描述的是输入到解的对应关系。
+\end{definition}
+
+\begin{example}[课件中的线性方程组扰动]\label{ch01-sec02-ex-sensitive-system}
+课件在同一个系数矩阵下改变了第二个方程的右端。写成
+\[
+  u+v=2,\qquad u+0.9999v=c.
+\]
+两式相减得 \(v=(2-c)/0.0001\)。当 \(c=1.9999\) 时，\((u,v)=(1,1)\)；
+当 \(c=2.0001\) 时，\((u,v)=(3,-1)\)。
+右端这一分量的相对变化为 \(0.0002/1.9999\approx0.01\%\)。
+若用无穷范数比较两组解，解的相对变化为 \(2/1=200\%\)。
+这种敏感性在精确运算中也会出现。到线性方程组直接法一章，再用条件数定量研究这一现象。
+\end{example}
+
+\section{有效数字与运算误差估计}\label{ch01-sec03-accuracy}
+
+\subsection{如何数有效数字}\label{ch01-sec03-sub-digits}
+
+\begin{definition}[有效数字]\label{ch01-sec03-def-digits}
+设非零近似值 \(x^\ast\) 的首个非零数字位于 \(10^m\) 位。
+如果 \(|x^\ast-x|\leq \tfrac12\,10^{m-n+1}\)，则 \(x^\ast\) 至少有 \(n\) 位有效数字。
+实际判断时，从首个非零数字数到所确定的精确位，
+报告由已知误差或误差限能保证的最多位数。
+\end{definition}
+
+四舍五入到 \(10^j\) 位时，误差不超过这一位的半个单位
+\(\tfrac12\,10^j\)。已知绝对误差限时，从近似值已有的位数中
+找满足要求的最小半单位，再从该位数到首个非零数字。
+近似值开头用于占位的零不计入，有意义的末尾零要保留。
+已知为准确数时，误差为零，因而可以给出任意多位有效数字。
+
+\begin{example}[\(\pi\) 的近似值]\label{ch01-sec03-ex-pi}\leavevmode\par\nobreak
+\begin{center}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+近似值 & 误差绝对值（约） & 可用的半单位 & 有效位数\\
+\midrule
+\(3\)       & \(0.14159265\)           & \(\tfrac12\,10^{0}\)    & 1\\
+\(3.14\)    & \(0.00159265\)           & \(\tfrac12\,10^{-2}\)  & 3\\
+\(3.1415\)  & \(9.26536\times10^{-5}\) & \(\tfrac12\,10^{-3}\)  & 4\\
+\(3.1416\)  & \(7.34641\times10^{-6}\) & \(\tfrac12\,10^{-4}\)  & 5\\
+\bottomrule
+\end{tabular}
+\end{center}
+例如 \(3.1415\) 的误差超过万分位的半个单位，
+所以虽然写了五个数字，也只能保证四位有效数字。
+\end{example}
+
+\begin{example}[末尾零与五位有效数字]\label{ch01-sec03-ex-trailing-zero}
+把 \(4.26972\) 分别舍入到百分位与千分位，得到 \(4.27\) 与 \(4.270\)。
+两者的实际误差绝对值都是 \(0.00028\)。只按所报告的舍入位置，绝对误差限分别可取
+\(0.005\) 与 \(0.0005\)，相应能保证三位和四位有效数字。
+\(4.270\) 的末尾零表明保留到了千分位。若已知真值，按实际误差判断，两种写法的数值精度相同。
+课堂顺带复习把
+\(187.9325,\ 0.03785551,\ 8.000033,\ 2.7182818\)
+写为五位有效数字，结果分别为
+\(187.93,\ 0.037856,\ 8.0000,\ 2.7183\)。
+\end{example}
+
+\begin{proposition}[有效位数与误差限]\label{ch01-sec03-prop-digits-bound}
+设 \(x^\ast\) 已知至少有 \(n\) 位有效数字，首位的数量级为 \(m\)。
+相应的绝对误差限可取
+\(\tfrac12\,10^{m-n+1}\)。若 \(x^\ast\) 的首个非零数字为 \(a_1\)，
+则以近似值为分母的相对误差限可取
+\(\tfrac1{2a_1}10^{1-n}\)。
+\end{proposition}
+\begin{proof}
+先用\cref{ch01-sec03-def-digits}给出的半单位作上界，
+再用 \(|x^\ast|\geq a_1\,10^m\) 作分母下界。
+\end{proof}
+\sourcehint{依据课堂对有效位数与误差限的比较，参照第 6 版第 5–6 页整理。}
+课件说「有效数字越多，误差越小」。在上述判据中，固定首位数量级 \(m\)，
+增加有效位数会缩小能保证的绝对误差上界。比较不同数量级的近似数时，应结合相对误差；
+仅凭有效位数无法确定两个数的实际绝对误差大小。
+
+\subsection{用微分估计误差}\label{ch01-sec03-sub-differential}
+
+\begin{proposition}[一阶误差传播]\label{ch01-sec03-prop-differential}
+设 \(y=f(x_1,\ldots,x_m)\)，\(y^\ast=f(x_1^\ast,\ldots,x_m^\ast)\)，
+记 \(e_i=x_i^\ast-x_i\) 和 \(e=(e_1,\ldots,e_m)\)。若 \(f\) 在近似输入点可微，则
+\begin{equation}\label{ch01-sec03-eq-differential}
+  e(y^\ast)=\sum_{i=1}^{m} \partial_i f(x^\ast)e_i+o(\|e\|).
+\end{equation}
+若 \(|e_i|\leq\varepsilon_i\)，课堂的一阶绝对误差限估计为
+\begin{equation}\label{ch01-sec03-eq-limits}
+  \varepsilon(y^\ast)\approx
+  \sum_{i=1}^m|\partial_i f(x^\ast)|\,\varepsilon_i.
+\end{equation}
+课件单列的二元情形可展开为
+\[
+ \begin{aligned}
+ e(y^\ast)&\approx
+ \partial_1f(x_1^\ast,x_2^\ast)e_1+
+ \partial_2f(x_1^\ast,x_2^\ast)e_2,\\
+ \varepsilon(y^\ast)&\approx
+ |\partial_1f(x_1^\ast,x_2^\ast)|\varepsilon_1+
+ |\partial_2f(x_1^\ast,x_2^\ast)|\varepsilon_2.
+ \end{aligned}
+\]
+当 \(y^\ast\neq0\) 且输出误差较小时，再除以 \(|y^\ast|\) 得相对误差限估计。
+在一元情形 \(y=f(x)\) 中，若 \(x^\ast\) 和 \(f(x^\ast)\) 均非零，且输入、输出相对误差都小，则
+\[
+ e_r(y^\ast)\approx \frac{x^\ast f'(x^\ast)}{f(x^\ast)}e_r(x^\ast),\qquad
+ \varepsilon_r(y^\ast)\approx
+ \left|\frac{x^\ast f'(x^\ast)}{f(x^\ast)}\right|\varepsilon_r(x^\ast).
+\]
+\end{proposition}
+\begin{proof}
+在近似点 \(x^\ast\) 展开 \(f(x)=f(x^\ast-e)\)，
+用 \(f(x^\ast)\) 减去展开式，再对线性部分取绝对值并应用三角不等式。
+一元情形中，若区间内二阶导数存在且由 \(M\) 控制，
+泰勒余项的绝对值另由 \(M\varepsilon_1^2/2\) 控制。
+二元情形的线性部分有两个偏导项，多元情形对全部分量求和。
+一元相对误差式把 \(e(y^\ast)\approx f'(x^\ast)e(x^\ast)\) 除以 \(f(x^\ast)\)，
+再用 \(e(x^\ast)\approx x^\ast e_r(x^\ast)\) 得到。
+\end{proof}
+
+\begin{example}[由边长估计正方形面积的误差]\label{ch01-sec03-ex-square}
+课堂取边长近似值 \(x^\ast=5.13\,\mathrm{cm}\)，绝对误差限
+\(0.5\,\mathrm{mm}=0.05\,\mathrm{cm}\)。面积 \(S=x^2\) 的近似值为
+\(S^\ast=5.13^2=26.3169\,\mathrm{cm}^2\)。一阶估计为
+\[
+ \varepsilon(S^\ast)\approx 2(5.13)(0.05)=0.513\,\mathrm{cm}^2.
+\]
+若把二次项也计入，利用 \((x^\ast-e)^2\) 展开，可取严格上界
+\(0.513+0.05^2=0.5155\,\mathrm{cm}^2\)。
+\end{example}
+
+\subsection{加减乘除的误差}\label{ch01-sec03-sub-operations}
+
+\begin{proposition}[和差的绝对误差]\label{ch01-sec03-prop-sum}
+令 \(u=x\pm y\)，\(u^\ast=x^\ast\pm y^\ast\)。则
+\begin{equation}\label{ch01-sec03-eq-sum}
+ e(u^\ast)=e(x^\ast)\pm e(y^\ast),\qquad
+ |e(u^\ast)|\leq\varepsilon(x^\ast)+\varepsilon(y^\ast).
+\end{equation}
+若 \(u^\ast\neq0\)，则以近似值为分母的相对误差绝对值可用
+\((\varepsilon(x^\ast)+\varepsilon(y^\ast))/|u^\ast|\) 控制。
+\end{proposition}
+\begin{proof}
+从 \(u^\ast-u=(x^\ast-x)\pm(y^\ast-y)\) 出发，对右端取绝对值后应用三角不等式。
+\end{proof}
+
+\begin{proposition}[积与商的误差估计]\label{ch01-sec03-prop-product-quotient}
+设 \(x^\ast,y^\ast\) 是非零近似值，分别记
+\(\delta_x=e(x^\ast)/x^\ast,\ \delta_y=e(y^\ast)/y^\ast\)。
+当分母远离零且输入误差较小时，积与商的相对误差以输出近似值为分母，
+一阶量分别为 \(\delta_x+\delta_y\) 和 \(\delta_x-\delta_y\)。
+两者的相对误差限均可用输入的相对误差限之和作一阶估计。
+写 \(e_x=e(x^\ast)\)、\(e_y=e(y^\ast)\)，带符号的绝对误差一阶估计为
+\[
+  e(x^\ast y^\ast)\approx y^\ast e_x+x^\ast e_y,\qquad
+  e(x^\ast/y^\ast)\approx \frac{e_x}{y^\ast}-\frac{x^\ast e_y}{(y^\ast)^2}.
+\]
+相应的绝对误差限估计是
+\begin{align}
+  \varepsilon(x^\ast y^\ast)&\approx
+   |y^\ast|\varepsilon(x^\ast)+|x^\ast|\varepsilon(y^\ast),
+   \label{ch01-sec03-eq-product}\\
+  \varepsilon(x^\ast/y^\ast)&\approx
+   \frac{\varepsilon(x^\ast)}{|y^\ast|}
+   +\frac{|x^\ast|\,\varepsilon(y^\ast)}{|y^\ast|^2}.
+   \label{ch01-sec03-eq-quotient}
+\end{align}
+\end{proposition}
+\begin{proof}
+积由 \(xy=x^\ast y^\ast(1-\delta_x)(1-\delta_y)\) 给出。
+把积误差除以 \(x^\ast y^\ast\)，得
+\(\delta_x+\delta_y-\delta_x\delta_y\)。
+商由 \(x/y=(x^\ast/y^\ast)(1-\delta_x)/(1-\delta_y)\) 给出。
+把商误差除以 \(x^\ast/y^\ast\)，得
+\((\delta_x-\delta_y)/(1-\delta_y)\)。保留一阶项，再用三角不等式，
+即得相对误差限的估计。乘回相应输出近似值的绝对值，得到\cref{ch01-sec03-eq-product,ch01-sec03-eq-quotient}。
+\end{proof}
+\sourcehint{课堂给出积与商的结论并留出自行推导。这里补齐推导，保留一阶近似的条件。}
+
+
+\begin{example}[由三个近似输入计算 \(p=a+bc\)]\label{ch01-sec03-ex-composite-error}
+已知 \(a^\ast=2.31,\ b^\ast=1.93,\ c^\ast=2.24\)，均有三位有效数字。
+每个输入的绝对误差限可取 \(0.005\)。直接代入得到
+\(p^\ast=2.31+1.93\times2.24=6.6332\)。由三个偏导数 \(1,c,b\)，
+\[
+ \varepsilon(p^\ast)\approx 0.005(1+2.24+1.93)=0.02585,\qquad
+ \varepsilon_r(p^\ast)\approx\frac{0.02585}{6.6332}\approx0.39\%.
+\]
+把一阶估计与半单位比较，有 \(0.005<0.02585<0.05\)。
+若要严格判定，可再把乘积的二阶误差项加上，得到上界
+\(0.02585+0.005^2=0.025875<0.05\)。而当三个真值均比各自近似值大 \(0.005\) 时，
+误差绝对值达到 \(0.025875>0.005\)。因此依据题设，能保证两位有效数字。
+\end{example}
+
+\begin{example}[综合应用的作答格式]\label{ch01-sec03-ex-cosine}
+9 月 22 日讲评的历年题以 \(u=\cos y/x\) 为例。
+录音可确认 \(x^\ast=1.30\)，\(\varepsilon_x=0.005\)，\(y^\ast=0.871\)，本题计算器设为弧度制。
+先算 \(u^\ast=\cos(0.871)/1.30\approx0.495432\)，再对 \(x,y\) 分别取偏导，
+得到
+\[
+ \varepsilon(u^\ast)\approx
+ \frac{|\cos(0.871)|}{1.30^2}(0.005)
+ +\frac{|\sin(0.871)|}{1.30}\,\varepsilon_y
+ \approx 0.001906+0.588441\,\varepsilon_y.
+\]
+代入题给的 \(\varepsilon_y\) 后，才用半个单位判有效位数。老师明确要求
+\textnormal{\bfseries 写出近似值、绝对误差限和有效位数}。
+9 月 24 日回顾作业时，老师建议中间运算比输入中最多的有效位数多保留约两位，
+再依据误差限确定最后报告多少位。\par\nobreak
+\todo{待核对：老师在录音中指示「这是它的误差限」，题给的 \(y\) 的误差限数值待查原题。}
+\end{example}
+
+\begin{exercise}[课件与课堂布置的第一章习题]\label{ch01-sec03-exr-homework}
+课件 1-2 布置习题 1–4。9 月 22 日老师布置的题号为 1、2、3、4、6、9、11、12，
+并特意提到第 1 和第 2 题。短区间积分另作补充讨论，见\cref{ch01-sec04-ex-arctan}。
+
+前两题可以对照微分估计与误差定义。取 \(\delta=(x^\ast-x)/x\)。若 \(x,x^\ast>0\)，
+\[
+  \ln x^\ast-\ln x=\ln(1+\delta)\approx\delta.
+\]
+若 \(n\) 为正整数且 \(x\neq0\)，则 \(x^n\) 的带符号相对误差为
+\((1+\delta)^n-1\approx n\delta\)。题给 \(\delta=2\%\) 时，一阶结果为 \(2n\%\)。若 \(2\%\) 是输入相对误差的上界，
+则 \((1.02)^n-1\) 可用作严格的相对误差限。
+课件的第 3 和第 4 题分别应用半单位判据和\cref{ch01-sec03-eq-limits}。
+\end{exercise}
+\sourcehint{课件 1-2 末页、第 6 版书页 16–17、9 月 22 日习题布置及 9 月 24 日开场讲评。}
+
+\section{浮点运算、稳定性与计算设计}\label{ch01-sec04-stability}
+
+\subsection{浮点表示与舍入}\label{ch01-sec04-sub-floating}
+
+\begin{definition}[浮点数]\label{ch01-sec04-def-floating}
+课堂用
+\[
+ z=\pm(0.d_1d_2\cdots d_t)_{\beta}\,\beta^p
+\]
+表示一个非零的规范化浮点数。\(d_1\neq0\)，\(\beta\) 是基底（基数），
+\(p\) 是阶码，小数部分称为尾数，\(\beta^p\) 称为定位部分。
+\(t\) 及阶码的范围由浮点数系规定，零单独表示。
+\end{definition}
+
+按课堂举例，\(0.31207\times10^{-2}\) 的尾数为 \(0.31207\)，基底为 \(10\)，阶码为 \(-2\)。
+
+在课堂采用的就近舍入模型中，可表示范围内的数就近取机器数。
+例如十进制尾数只保留四位时，
+\(0.20456\times10^{12}\) 舍入为 \(0.2046\times10^{12}\)。
+阶码范围有限，还可能发生溢出。
+乘除要对运算结果舍入。加减时先把两数调整到较大的阶码，再对尾数求和或差，
+并规范化、舍入结果。若两个量相差很大，较小量的全部有效数字可能移出保留范围。
+
+\begin{definition}[数值稳定性]\label{ch01-sec04-def-stability}
+本章从误差传播理解数值稳定性。计算方法中的初始扰动或中间舍入误差
+若在传播中受到控制，称该方法具有数值稳定性。若误差迅速放大，
+所得结果可能失去可信度，应检查计算方法是否数值不稳定。
+\end{definition}
+
+课堂用百分数说明误差放大的程度。例如 \(1\%\) 的扰动若导致约 \(60\%\) 的结果误差，
+表明计算过程对这次扰动有明显放大。
+
+\begin{keyidea}{病态与不稳定}
+\cref{ch01-sec02-def-conditioning}描述问题对输入扰动的敏感程度。
+稳定性描述所选计算过程怎样传播误差。同一问题的两个等价递推式，
+可以表现出不同的稳定性。
+\end{keyidea}
+
+\subsection{原则一　避免相近数相减}\label{ch01-sec04-sub-cancellation}
+
+当 \(x,y\) 很接近时，\cref{ch01-sec03-eq-sum}中差的绝对误差界仍由输入误差限之和控制，
+但相对误差估计要除以很小的差值。结果可能丢失很多有效数字。
+
+\begin{example}[计算 \(\sqrt{1001}-\sqrt{1000}\)]\label{ch01-sec04-ex-square-root}
+按每步四位有效数字计算，直接取两个平方根得 \(31.64\) 和 \(31.62\)，
+相减为 \(0.02000\)。改用分子有理化，先在原始数据上算出 \(1001-1000=1\)，
+\[
+ \sqrt{1001}-\sqrt{1000}
+ =\frac{1}{\sqrt{1001}+\sqrt{1000}}
+ \approx\frac{1}{63.26}\approx 0.01581.
+\]
+以较高精度的值 \(0.0158074374\ldots\) 作比较，
+直接相减的相对误差绝对值约为 \(26.52\%\)，改写后约为 \(0.016\%\)。
+用半单位判据比较实际误差，直接相减只得到一位有效数字，有理化后得到四位。
+\end{example}
+
+课堂还讨论了 \(0.12345\) 与 \(0.12346\) 相减时的信息损失。
+如果只有带误差的两个数，并不知道它们之间可利用的结构，
+单靠对已有近似值重新排式，无法恢复输入中已经丢失的精度。
+有函数关系时可以改用恒等式或展开式。例如在 \(x\) 接近零时使用
+\(1-\cos x=2\sin^2(x/2)\)，或用 \(\econst^x-1\) 的泰勒式
+从 \(x+x^2/2!+\cdots\) 开始计算，并估计截断项。
+
+\begin{example}[计算大 \(N\) 时的短区间积分]\label{ch01-sec04-ex-arctan}
+课堂讨论了
+\(\displaystyle J_N=\int_N^{N+1}\frac{1}{1+x^2}\diff x\)，\(N>0\)。
+直接公式 \(\arctan(N+1)-\arctan N\) 的两项都接近 \(\pi/2\)。
+应用反正切差公式，且两角之差在 \((0,\pi/2)\) 内，得到
+\[
+ J_N=\arctan\!\left(\frac{1}{1+N(N+1)}\right).
+\]
+再令 \(t=1/N\)，则反正切的自变量可写为 \(t^2/(1+t+t^2)\)。
+该小量记为 \(z\) 时，课堂讨论的一项、两项、三项近似依次使用
+\(z,\ z-z^3/3,\ z-z^3/3+z^5/5\)。
+在 \(0<z<1\) 时，三项截断的余项绝对值不超过 \(z^7/7\)。
+课堂也对比了直接求积的思路。记 \(g(x)=1/(1+x^2)\)，
+学生提到把两个端点函数值取平均。用这个平均值作单位宽度矩形的高，
+数值上等于用两端点的梯形公式 \(\bigl(g(N)+g(N+1)\bigr)/2\)。
+直接求积会引入求积误差。
+用反正切恒等式改写时，直到有限位求值或展开截断才引入计算误差。
+9 月 24 日学生汇报比较了两种等价自变量写法的绝对误差和相对误差。
+在所讨论的试算中，引入 \(t\) 需多做一步取倒数，也会带入舍入误差，精度没有一致改善。
+\end{example}
+\sourcehint{手写笔记第 7 页、9 月 17 日补充题、9 月 22 日开场讨论及 9 月 24 日试算回顾。
+9 月 22 日第一段录音约 04:00 处补上了分母中的 \(1\)，与恒等式相符。}
+
+\subsection{原则二　防止大数吃小数}\label{ch01-sec04-sub-absorption}
+
+当若干同号项数量级相差很大时，课堂建议让数量级相近的项先组合，
+同号项可按绝对值从小到大累加，以免小项在与大项对阶时逐项丢失。
+有正有负时，可以先考虑同号分组，最后合并时还要留意相消。
+一元二次方程也可利用根与系数的关系保护小根。
+
+\begin{example}[一元二次方程的两根]\label{ch01-sec04-ex-quadratic}
+考虑 \(x^2-(10^9+1)x+10^9=0\)，两根为 \(10^9\) 和 \(1\)。
+课堂先把 \(10^9+1\) 对阶写为 \((0.1+10^{-10})\times10^{10}\)。
+若保留位数不足，\(10^{-10}\) 会从尾数中丢失，\(10^9+1\) 舍入为 \(10^9\)，
+直接求根时判别式平方根与 \(-b\) 也可能舍入成同一个数 \(10^9\)。
+大的根仍约为 \(10^9\)，而相减求得的小根可能变成 \(0\)。
+
+对于 \(ax^2+bx+c=0\) 的实根情形，设 \(a\ne0,\ b\ne0\)，
+先用同号项相加算一个根，再利用韦达关系求另一个根
+\[
+ x_1=\frac{-b+\operatorname{sgn}(-b)\sqrt{b^2-4ac}}{2a},\qquad
+ x_2=\frac{c}{ax_1}\quad(x_1\ne0).
+\]
+本题先得 \(x_1\approx10^9\)，再用 \(10^9/x_1\approx1\) 求小根。
+\end{example}
+\sourcehint{9 月 22 日转写与手写笔记第 8 页。手写韦达关系的符号按原方程订正为 \(c/a\)。}
+
+\subsection{原则三　简化计算步骤}\label{ch01-sec04-sub-work}
+
+\begin{example}[秦九韶嵌套计算]\label{ch01-sec04-ex-horner}
+教师也用「霍纳法」称呼这种嵌套求值。四次多项式
+\(P(x)=a_4x^4+a_3x^3+a_2x^2+a_1x+a_0\) 可写成
+\[
+ P(x)=(((a_4x+a_3)x+a_2)x+a_1)x+a_0 .
+\]
+如果各项分别从头计算 \(a_jx^j\)，需 \(1+2+3+4=10\) 次乘法和 \(4\) 次加法。
+嵌套写法只需 \(4\) 次乘法和 \(4\) 次加法。
+对一般 \(n\) 次多项式，从 \(b_n=a_n\) 起，由
+\(b_k=xb_{k+1}+a_k\) 从 \(k=n-1\) 算到 \(0\)，结果为 \(b_0\)，
+共 \(n\) 次乘法与 \(n\) 次加法。逐项分别计算需 \(n(n+1)/2\) 次乘法。
+\end{example}
+
+\begin{example}[用八次乘法算 \(2^{256}\)]\label{ch01-sec04-ex-power}
+从 \(2\) 开始反复平方，指数依次为
+\[
+  1,\ 2,\ 4,\ 8,\ 16,\ 32,\ 64,\ 128,\ 256.
+\]
+从 \(2\) 开始依次乘 \(2\) 本需 \(255\) 次乘法。在以 \(2\) 为初值、只用乘法生成幂的计数模型下，一次乘法至多把当前最大指数翻倍，
+因此八次已是最少。课堂比较了先得到 \(2^{256}\)，再除以 \(2\) 或乘以 \(2\)，
+以求 \(2^{255}\) 或 \(2^{257}\) 的做法。
+\end{example}
+
+\subsection{原则四　避免绝对值很小的数作除数}\label{ch01-sec04-sub-division}
+\Cref{ch01-sec03-eq-quotient}中的两个系数分别含 \(1/|y^\ast|\) 和
+\(1/|y^\ast|^2\)。在输入误差尺度不随分母缩小的情况下，商的误差可能变得很大。
+课堂以 \(x\) 接近零时的算式为例
+\[
+ \frac{1-\cos x}{\sin x}=\frac{\sin x}{1+\cos x}=\tan(x/2).
+\]
+改写利用 \((1-\cos x)(1+\cos x)=\sin^2 x\)，也可由半角公式直接得到。
+原式要求 \(\sin x\neq0\)，改写后的第一种分母在零附近接近 \(2\)，
+同时避开了分子原有的相消。课堂接着提到另一处可有理化分母。
+\todo{待核对：录音未明确读出这处演示的原式，适用条件待对照板书。}
+
+\subsection{原则五　控制误差传播}\label{ch01-sec04-sub-recursion}
+
+\begin{problem}[按什么方向递推]\label{ch01-sec04-pr-integrals}
+课堂研究 \(E_n=\int_0^1 x^n\econst^{x-1}\diff x\)，\(n=1,\ldots,9\)。
+请从积分推出递推关系，再比较从 \(E_1\) 出发顺推与从 \(E_9\) 出发倒推时的初值误差。
+\end{problem}
+
+先算第一个积分
+\[
+ E_1=\big[(x-1)\econst^{x-1}\big]_{0}^{1}=\econst^{-1}.
+\]
+对 \(n\geq2\) 分部积分，上端点 \(x^n\econst^{x-1}=1\)，下端点为 \(0\)，所以
+\begin{equation}\label{ch01-sec04-eq-forward}
+ E_n=1-nE_{n-1}.
+\end{equation}
+从同一个等式得到反向公式 \(E_{n-1}=(1-E_n)/n\)。
+
+\begin{proposition}[同一递推的两个传播方向]\label{ch01-sec04-prop-recursion}
+记 \(d_n=\widehat E_n-E_n\)。若只分析初值误差，推算中暂不加入新的舍入，
+则顺推时 \(d_n=-n d_{n-1}\)，故 \(|d_9|=9!|d_1|\)。
+倒推时 \(d_{n-1}=-d_n/n\)，故 \(|d_1|=|d_9|/9!\)。
+\end{proposition}
+\begin{proof}
+用近似递推式减去精确递推式，常数 \(1\) 抵消。顺推从 \(n=2\) 到 \(9\)
+逐次乘系数 \(-n\)，倒推则从 \(9\) 到 \(2\) 逐次乘 \(-1/n\)。
+最后取绝对值。若某步另有舍入量，在相应的误差递推式右端再加这一舍入量。
+\end{proof}
+
+\begin{example}[同一组积分的顺推和倒推]\label{ch01-sec04-ex-recursion-table}
+顺推从 \(\widehat E_1=0.3679\) 开始，
+得到 \(E_2\) 的近似值 \(1-2(0.3679)=0.2642\)，
+再得 \(E_3\) 的近似值 \(1-3(0.2642)=0.2074\)。
+倒推时可以先求一个粗略的 \(E_9\)。按第 6 版的比较例，由
+\[
+ \frac{\econst^{-1}}{10}< E_9 < \frac{1}{10}
+\]
+取中点舍入后的 \(0.0684\) 启动。于是第一步为 \((1-0.0684)/9\approx0.1035\)，
+继续倒推得\cref{ch01-sec04-tab-recursion}。
+
+\textup{\teacherdiff}\ 课堂还演示用梯形面积启动倒推。被积函数 \(x^9\econst^{x-1}\) 在两个端点的值为 \(0,1\)，
+整段用一个梯形给出粗略初值 \(\widehat E_9=1/2\)，第一步得到
+\(\widehat E_8=(1-1/2)/9=1/18\)。初值本身偏粗，靠近起点的结果仍受它影响。
+若需改善初值，可在学习数值积分后再用更细的划分。
+\end{example}
+
+\begin{table}[H]
+\centering
+\caption{从不同端点递推的积分近似值。表中数值按四位小数显示}
+\label{ch01-sec04-tab-recursion}
+\begin{tabular}{@{}rcc@{\qquad}rcc@{}}
+\toprule
+\(n\)&顺推&倒推 & \(n\)&顺推&倒推\\
+\midrule
+1&\(0.3679\)&\(0.3679\)&6&\(0.1120\)&\(0.1268\)\\
+2&\(0.2642\)&\(0.2642\)&7&\(0.2160\)&\(0.1121\)\\
+3&\(0.2074\)&\(0.2073\)&8&\(-0.7280\)&\(0.1035\)\\
+4&\(0.1704\)&\(0.1709\)&9&\(7.5520\)&\(0.0684\)\\
+5&\(0.1480\)&\(0.1455\)& & &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由于 \(0<E_n<1/(n+1)\)，顺推表的最后两项已违背基本范围。
+由上面的积分界，倒推初值的误差绝对值小于 \(0.03162\)，这一初值误差传到 \(E_1\) 小于 \(8.72\times10^{-8}\)。
+倒推后仍靠近起始端的几项会继承较多的初值误差。若关注 \(E_9\) 本身的精度，
+必须直接改进该初值。若关注前端，倒推能把初值的影响逐步缩小。课堂还区分了两种比较。
+\(9!\) 衡量带符号绝对误差从初值到结果的放大幅度。若要比较不同 \(n\) 的结果精度，
+应考虑各自真值的大小，用 \(|d_n|/|E_n|\) 描述相对误差。
+
+课后答疑中有同学问，能否把顺推式代入到底，最后才代数值。若代入的仍是含误差的
+\(\widehat E_1\)，展开后的 \(E_9\) 对 \(E_1\) 的系数仍是 \(9!\)，
+初值误差仍被放大。这里 \(E_9\) 对 \(E_1\) 的系数为正，
+因为顺推共经过八个负系数 \(-2,\ldots,-9\)。一直保留准确符号 \(\econst^{-1}\) 再求值时，则需分析最后求值的误差。
+
+\section{本章复习}\label{ch01-sec05-review}
+
+\subsection*{考点与考试要求}
+\begin{examnote}
+\teacherexam
+\begin{itemize}
+  \item \textbf{两块范围。} 老师在第一章小结中把本章考试内容概括为
+    误差的概念与计算、稳定计算方法的设计。误差概念包括绝对误差、相对误差及二者的误差限。
+    误差题先明确近似值与给定的误差限，
+    再计算输出与误差，最后写出由此保证的有效数字。
+  \item \textbf{填空提示。} 和差的带符号误差与绝对误差限要分清。
+    积的相对误差限用输入相对误差限之和作一阶估计。
+    老师说和差、积的结论可用填空考查，也说防相消等计算式改写可以出填空。
+    课堂辨析过「绝对误差是误差的绝对值」这一判断说法，并以连续平方为例提示过计算步骤设计题。
+  \item \textbf{历年题型。} 逐步建立递推并分析误差传播，也讲过由二元函数近似值、
+    误差限判断有效数字的题。老师提醒，即使写对最终位数，若省略近似值或误差限，
+    也会因作答不完整而被扣分。讲评中明确可用计算器，余弦例用弧度制。
+    同日 49:38–49:48 答疑中，老师说明近似值多写一些位数不扣分，也没有必要写得过长。
+  \item \textbf{单元小测。} 9 月 22 日老师说明，第一章和第二章讲完后安排一次单元小测。
+  \item \textbf{公式与概念。} 老师强调理解计算方法的原理，
+    9 月 17 日开场说，需要记忆的公式会另行指出，学习时要理解方法原理。
+    \todo{待核对：老师后续明确指定的必记公式清单待随课程材料更新。}
+    同日讲到浮点表示的组成术语时说明这一处考试不考。导论谈到方程组规模时，
+    老师提到考试手算题一般不超过四个未知量，相关计算在第五章。
+  \item \textbf{考核记录。} 开课课件与手写《考核标准》均记期末闭卷 70 分、平时 30 分。
+    手写记录提醒百分数保留至小数点后两位。
+    \todo{待核对：两份材料对平时分细项的分配有差异；手写所记第一章 10–12 分待正式确认。}
+\end{itemize}
+\sourcehint{课件 1-1 第 5 张，9 月 15、17、22 日课堂转写，手写《考核标准》第 1 页。
+9 月 22 日第二段原音 15:49–20:05 对应计算器、作答格式和单元小测。}
+\end{examnote}
+
+\subsection*{本章小结}
+先判断误差来自哪里，再选择绝对或相对的精度指标。
+误差估计的两条主线是有效数字的半单位判据和可微函数的一阶传播。
+稳定性分析再追问，每一步的误差会被放大多少，以及能否换一种写法或计算顺序。
+
+\subsection*{必记结论与公式表}
+\begin{table}[H]
+\centering
+\caption{第一章主要公式及其使用方式}\label{ch01-sec05-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}Y@{}}
+\toprule
+用途 & 公式与条件\\
+\midrule
+度量近似误差 & \(e=x^\ast-x\)，\(|e|\leq\varepsilon\)。
+相对误差为 \(e/x\)，小误差时可用 \(x^\ast\) 作近似分母。\\
+判断有效数字 & 首位在 \(10^m\) 位时，用 \(\tfrac12\,10^{m-n+1}\) 检验 \(n\) 位是否有保证。\\
+函数误差估计 & \(e(f(x^\ast))\approx\sum_i\partial_i f(x^\ast)e_i\)。
+一阶误差限用偏导数绝对值乘相应输入限后求和。一元相对误差的放大系数为
+\(\left|x^\ast f'(x^\ast)/f(x^\ast)\right|\)，见\cref{ch01-sec03-prop-differential}。\\
+四则运算 & 和差的绝对误差限可取两输入限之和。积、商的一阶相对误差限可取两输入相对限之和。\\
+递推误差 & \(d_n=-nd_{n-1}\) 放大前步的初值误差，倒推系数为 \(-1/n\)。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{易错点与常见误区}
+\begin{noteattention}
+\begin{itemize}
+  \item \(x^\ast\pm\varepsilon\) 中的 \(\varepsilon\) 是绝对误差限。符号未知时仍可写它的上界。
+  \item 差的误差带减号，差的误差限用加号。积、商的和差公式要区分带符号的一阶相对误差与非负的误差限。
+  \item 已知有效位数只提供误差约束。计算中显示的小数位数和结果能保证的有效位数是两个量。
+  \item 一阶传播式用于估计。若题目要求严格界或舍去项足以影响位数判断，应同时控制余项。
+  \item 观察到输出变化大时，先查问题对输入是否本来就敏感，再查计算过程是否额外放大了误差。
+\end{itemize}
+\end{noteattention}
+
+\subsection*{术语表}
+\begin{table}[H]
+\centering
+\caption{第一章课堂术语}\label{ch01-sec05-tab-glossary}
+\begin{tabularx}{\linewidth}{@{}lY@{\quad}lY@{}}
+\toprule
+中文 & 英文 & 中文 & 英文\\
+\midrule
+模型误差 & modeling error & 观测误差 & measurement error\\
+截断误差 & truncation error & 舍入误差 & roundoff error\\
+绝对误差 & absolute error & 相对误差 & relative error\\
+误差限 & error bound & 有效数字 & significant digits\\
+浮点数 & floating-point number & 数值稳定性 & numerical stability\\
+病态问题 & ill-conditioned problem & 误差传播 & error propagation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{13\baselineskip}
+\section{教材与课程材料对应}\label{ch01-sec06-sources}
+\begin{table}[H]
+\centering
+\caption{第一章材料对照}\label{ch01-sec06-tab-sources}
+\begin{tabularx}{\linewidth}{@{}lY Y@{}}
+\toprule
+本章节 & 第 6 版教材 & 课堂材料\\
+\midrule
+\cref{ch01-sec01-subject} & §1.1，书页 1–3 & 课件 1-1 第 6–29 张，9 月 15 日导论，手写第 1 页。\\
+\cref{ch01-sec02-errors} & §1.2.1–1.2.2，书页 3–5，§1.3.2 的病态概念 & 课件 1-2 第 1–21 张，9 月 15 日误差课，手写第 2–3 页。\\
+\cref{ch01-sec03-accuracy} & §1.2.2–1.2.3，书页 4–8 & 课件 1-2 第 22–50 张，9 月 17、22 日转写与 9 月 24 日讲评，手写第 3–5 页和补发笔记第一章。\\
+\cref{ch01-sec04-stability} & §1.3，书页 8–12 的对应内容 & 9 月 17、22 日转写与 9 月 24 日试算回顾，手写第 6–8 页和补发笔记第一章。倒推初值比较例据第 6 版书页 9。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+课件 1-1 的参考教材页列第 5 版，编者为李庆扬、王能超、易大义。
+本笔记的纸面页码统一按所附第 6 版，编者署名按该版版权页记为李庆扬。
+
+\teacherdiff\ 浮点数与五条计算原则按老师讲法组织。
+积分递推中，课堂用 \(E_n\) 表示积分并从 \(E_1\) 起算。
+第 6 版书中用 \(I_n\) 表示同一积分，从 \(I_0\) 起算，
+并用 \(E_n\) 表示误差。笔记保留课堂积分记号，改以 \(d_n\) 表示带符号误差。
+该章课堂材料覆盖主要讲授时段，缺课补记对应第四章。
+

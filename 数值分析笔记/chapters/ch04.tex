@@ -1,0 +1,926 @@
+\chapter{数值积分与数值微分}\label{ch04-integration}
+
+\subsection*{本章导读与知识地图}
+本章标题沿用教材与课件；现有材料展开的是数值积分，数值微分未讲／待后续。
+积分的难处可能是原函数不易求，也可能是只知道离散函数值。
+本章以有限个函数值的加权和代替积分，依次回答：公式怎样构造、对哪些函数准确、
+误差怎样估计、怎样用较少计算提高精度。
+\begin{keyidea}{知识地图}
+机械求积与代数精度 $\longrightarrow$ 插值型公式的判定
+$\longrightarrow$ 等距节点的牛顿—科特斯公式。
+提高精度有两条课堂主线：固定低阶公式并分段、二分与外推；
+或者自由选择节点，利用正交性构造高斯公式。
+各条主线均需区分代数精度、积分余项和数据误差的稳定性。
+\end{keyidea}
+
+\subsection*{材料范围、课堂顺序与缺课补记}
+依据课件4-1（28张）、4-2（23张）、4-3（18张）、4-4（21张）、4-5（21张），
+10月27日两段、文件名11月4日一段、11月12日两段、11月17日两段课堂转写，
+带批注课件与手写笔记第25--34页核对；教材为李庆扬编《数值分析》第6版。
+课堂先给余项的使用方式，后以复化公式引出分段余项，再由二分梯形引出外推；
+本章按这一主线组织。正交多项式在第三章没有展开，11月17日为高斯公式回到教材§3.2.2补讲，
+故相关内容放在本章高斯公式之前使用的地方，不改写成第三章已系统讲授。
+
+\textbf{【缺课补记】}补发笔记记载11月3日前半缺课，现存对应半段转写文件名为11月4日。
+日期归属待核，不能仅凭日期空档另推缺课。
+插值型公式的引入已见10月27日记录；充要条件的必要性有半段转写，
+充分性依据课件4-1第18--19张和教材§4.1.2补全。
+缺失窗口内的作业讲评、老师原话及额外例题无法可靠恢复，未编造。
+11月12日、17日已有后补课堂记录，不再将复化、龙贝格和高斯整节标为缺课。
+\todo{待核对：缺课对应课次的实际日期；插值型判定充分性证明的课堂展开与取舍。}
+教材§4.5自适应积分、§4.7重积分和§4.8数值微分未见本章授课依据，均未展开；
+§4.6.4无穷区间仅有课堂提及，不展开其公式。
+
+\section{机械求积公式与代数精度}\label{ch04-sec01-basic}
+\subsection{从积分和到加权函数值}\label{ch04-sec01-mechanical}
+\begin{definition}[机械求积公式与积分余项]\label{ch04-sec01-def-quadrature}
+设 $a<b$，在 $[a,b]$ 中选定节点 $x_0,\ldots,x_n$，以
+\begin{equation}\label{ch04-sec01-eq-quadrature}
+ I(f)=\int_a^b f(x)\diff x\approx Q(f)=\sum_{k=0}^n A_kf(x_k)
+\end{equation}
+作为积分近似，称为机械求积公式。$A_k$ 称求积系数，依赖区间、节点而不依赖被积函数。
+规定积分余项 $R[f]=I(f)-Q(f)$，即精确值减近似值。
+\end{definition}
+这是从积分和 $\sum f(\xi_k)\Delta x_k$ 出发，把积分问题变为有限个函数值的线性组合。
+节点、系数是设计公式时的选择；应用同一公式时不能随 $f$ 任意改变系数。
+设 $L=b-a$、$c=(a+b)/2$，常见几何近似为
+\[
+ Q_{\text{左}}=Lf(a),\quad Q_{\text{右}}=Lf(b),\quad
+ M=Lf(c),\quad T=\frac L2\{f(a)+f(b)\}.
+\]
+前两式用左、右端点矩形，中矩形用中点，梯形用端点连线下的面积。
+只由图形不能保证哪种公式对每个函数都更准确，须进一步研究精度和余项。
+
+\subsection{用单项式检验精度与确定参数}\label{ch04-sec01-precision}
+\begin{definition}[代数精度]\label{ch04-sec01-def-degree}
+若 $Q(p)=I(p)$ 对一切次数不超过 $m$ 的多项式成立，而对 $x^{m+1}$ 不成立，
+则称公式具有 $m$ 次代数精度。若只确认前一条件，称至少具有 $m$ 次代数精度。
+\end{definition}
+由积分和求积的线性性，只须逐次检验 $1,x,\ldots,x^m,x^{m+1}$。
+不能只检验 $x^m$，也不能在尚未检验下一次单项式时把“至少”写成“恰为”。
+代数精度高表示能准确积分的多项式空间更大，不能据此断言任意非多项式误差都较小。
+
+\begin{example}[矩形、梯形的精度]\label{ch04-sec01-ex-degree}
+左、右矩形对常数准确；对 $f(x)=x$，除退化区间外均不准确，所以精度为0。
+梯形对 $1,x$ 分别给出 $L,(b^2-a^2)/2$，均等于积分。
+对 $x^2$，
+\[
+ I(x^2)-T(x^2)=\frac{b^3-a^3}{3}-\frac{L(a^2+b^2)}2
+ =-\frac{L^3}{6}\ne0.
+\]
+故梯形精度为1。中矩形对 $1,x$ 也准确，而
+$I(x^2)-M(x^2)=L^3/12\ne0$，故精度亦为1。
+两者精度相同并不表示对同一函数积分值或误差相同。
+\end{example}
+
+\begin{proposition}[待定系数的矩条件]\label{ch04-sec01-prop-moments}
+\cref{ch04-sec01-eq-quadrature}至少具有 $m$ 次代数精度的充要条件是
+\begin{equation}\label{ch04-sec01-eq-moments}
+ \sum_{k=0}^n A_kx_k^j=\frac{b^{j+1}-a^{j+1}}{j+1},\qquad j=0,\ldots,m.
+\end{equation}
+\end{proposition}
+\begin{proof}
+必要性取 $f=x^j$；充分性将 $p=\sum_{j=0}^m c_jx^j$ 代入并逐项相加。
+\end{proof}
+已知节点时，条件是关于系数的线性方程；节点也未知时，含有 $A_kx_k^j$，一般为非线性方程组。
+参数个数可提示尝试的精度，不能单靠“方程数等于未知数个数”证明可解、唯一或最高精度。
+课堂还指出可设计使用导数值的数值积分式，见\cref{ch04-sec02-ex-derivative}；
+它属于更广的求积形式，不是\cref{ch04-sec01-eq-quadrature}所限定的纯函数值形式。
+
+\section{插值型求积公式及余项的使用}\label{ch04-sec02-interpolatory}
+\subsection{积分拉格朗日插值多项式}\label{ch04-sec02-lagrange}
+\begin{definition}[插值型求积公式]\label{ch04-sec02-def-interpolatory}
+设节点 $x_0,\ldots,x_n$ 两两不同，令
+\[
+ l_k(x)=\prod_{j\ne k}\frac{x-x_j}{x_k-x_j},\qquad
+ P_n(x)=\sum_{k=0}^n f(x_k)l_k(x).
+\]
+积分 $P_n$ 所得的公式
+\begin{equation}\label{ch04-sec02-eq-weights}
+ Q(f)=\sum_{k=0}^n A_kf(x_k),\qquad A_k=\int_a^b l_k(x)\diff x
+\end{equation}
+称为这组节点的插值型求积公式。
+\end{definition}
+插值型公式一定是机械求积公式；反过来不成立。
+给定节点后，插值型系数唯一，不是再任取一组权重。
+
+\begin{theorem}[插值型公式的判定]\label{ch04-sec02-thm-interpolatory}
+使用 $n+1$ 个互异节点的机械求积公式为插值型，当且仅当它至少具有 $n$ 次代数精度。
+\end{theorem}
+\begin{proof}
+先证明插值型推出精度。任取 $p\in\mathcal P_n$，其在这组节点上的插值多项式就是自身，
+所以 $I(p)=\sum p(x_k)\int l_k=Q(p)$。
+
+再证明精度推出插值型。对每个 $l_k\in\mathcal P_n$，精确性给出
+\[
+ \int_a^b l_k(x)\diff x=\sum_{j=0}^n A_jl_k(x_j)=A_k,
+\]
+因为 $l_k(x_j)=\delta_{kj}$，正好得到\cref{ch04-sec02-eq-weights}。
+\end{proof}
+\sourcehint{【缺课补记】第一方向按课件4-1第18--19张及教材补写，课堂是否展开待核；
+第二方向对应课件第20张及半段转写开头。}
+\todo{待核对：缺课内容，依据PPT／教材补写，老师课堂取舍未知。}
+
+\begin{example}[同为机械求积，是否插值型不同]\label{ch04-sec02-ex-comparison}
+在 $[-1,1]$ 上考察
+\[
+ Q_1(f)=\tfrac12\{f(-1)+2f(0)+f(1)\},\qquad
+ Q_2(f)=f(-1/\sqrt3)+f(1/\sqrt3).
+\]
+$I(1)=Q_1(1)=2$，$I(x)=Q_1(x)=0$，
+但 $I(x^2)=2/3\ne1=Q_1(x^2)$，所以 $Q_1$ 精度为1。
+它用了3个节点，却未达到2次精度，故不是插值型。
+对 $Q_2$，常数、一次、二次、三次的求积值依次为 $2,0,2/3,0$，均准确；
+四次则 $Q_2(x^4)=2/9\ne2/5$，故精度为3，并且是插值型。
+直接积分其两个基函数也可核验：两者均为线性函数，积分均为1。
+\end{example}
+\sourcehint{带批注课件4-1第29--32页对应原PPT第24--27张；节点为
+$\pm1/\sqrt3$，文本提取容易丢掉根号，已以原页图像核对。}
+
+\subsection{余项形式、定系数与适用条件}\label{ch04-sec02-remainder}
+若 $f\in C^{n+1}[a,b]$，插值余项给出
+\begin{equation}\label{ch04-sec02-eq-interpolation-remainder}
+ R[f]=\frac1{(n+1)!}\int_a^b
+ f^{(n+1)}(\xi_x)\omega_{n+1}(x)\diff x,\qquad
+ \omega_{n+1}(x)=\prod_{k=0}^n(x-x_k).
+\end{equation}
+这里 $\xi_x$ 随 $x$ 变化，不能未经条件检验就移到积分外。
+若 $\omega_{n+1}$ 不变号，可由连续性和加权积分中值论证得到单点余项；
+节点多项式变号时，须另作论证。
+
+\begin{noteattention}
+课件把“精度为 $m$，余项形如 $Kf^{(m+1)}(\eta)$”作为使用结论。
+\teacherdiff\ 文件名11月4日转写16:35--17:10，老师明确指出这个一般说法有条件问题，
+课堂直接用于所列标准公式，不证明一般断言。
+因此本笔记不把它立成无条件定理：\textbf{先确认单点余项成立，再令 $f=x^{m+1}$ 求 $K$}。
+只用一个多项式定出 $K$，本身不能证明该余项对任意光滑 $f$ 都成立。
+\end{noteattention}
+\begin{proof}
+一般断言的证明不列：老师说明“直接用了”“也不证明了”，且无条件断言并不成立。
+本章对梯形另给可靠的插值余项推导，对其他标准低阶公式注明相应光滑性条件。
+\end{proof}
+
+\begin{example}[含端点导数的求积式]\label{ch04-sec02-ex-derivative}
+课件及课堂例为
+\[
+ \int_0^1 f(x)\diff x\approx
+ H(f)=\tfrac23 f(0)+\tfrac13 f(1)+\tfrac16 f'(0).
+\]
+对 $1,x,x^2$，求积值分别为 $1,1/2,1/3$，等于积分；
+对 $x^3$，$I-H=1/4-1/3=-1/12\ne0$，故代数精度为2。
+已知单点余项为 $Kf'''(\eta)$ 时，代入 $x^3$ 得 $6K=-1/12$，故 $K=-1/72$。
+这一形式也可用第二章埃尔米特插值验证：在0处取函数值、导数值，在1处取函数值，
+其插值余项为 $f'''(\xi_x)x^2(x-1)/6$，因 $x^2(x-1)\le0$，可得
+\[
+ R[f]=\frac{f'''(\eta)}6\int_0^1x^2(x-1)\diff x
+ =-\frac1{72}f'''(\eta),\qquad f\in C^3[0,1].
+\]
+\sourcehint{末段是利用已学埃尔米特余项对课堂使用前提作短核验，不冒称老师另讲了一般余项定理。}
+\end{example}
+
+\section{牛顿—科特斯公式}\label{ch04-sec03-newton-cotes}
+\subsection{等距节点与系数的性质}\label{ch04-sec03-coefficients}
+\begin{definition}[闭型牛顿—科特斯公式]\label{ch04-sec03-def-nc}
+在 $[a,b]$ 上取 $n\ge1$，$h=(b-a)/n$，$x_k=a+kh$，
+由这些等距节点得到的插值型公式称为闭型牛顿—科特斯公式，写为
+\begin{equation}\label{ch04-sec03-eq-nc}
+ Q_n(f)=(b-a)\sum_{k=0}^n C_k^{(n)}f(a+kh),\qquad
+ C_k^{(n)}=\frac{(-1)^{n-k}}{n\,k!(n-k)!}
+ \int_0^n\prod_{j\ne k}(t-j)\diff t.
+\end{equation}
+这里 $n$ 表示等分数，节点数为 $n+1$，并非一般误差的收敛阶。
+\end{definition}
+\begin{proof}
+从 $A_k=\int_a^b l_k(x)\diff x$ 出发，令 $x=a+ht$。
+分子中的 $h^n$ 与分母中的 $h^n$ 抵消，而
+$\prod_{j\ne k}(k-j)=(-1)^{n-k}k!(n-k)!$。
+再用 $\diff x=h\diff t=(b-a)\diff t/n$，即得\cref{ch04-sec03-eq-nc}。
+\end{proof}
+故 $C_k^{(n)}$ 只依赖 $n,k$，不依赖 $a,b,f$，可预先列表；
+对常数准确给出 $\sum C_k^{(n)}=1$，对称节点给出 $C_k^{(n)}=C_{n-k}^{(n)}$。
+后者也可在系数积分中令 $t\mapsto n-t$ 得到。
+对随节点数变化的一族求积式，“收敛”是指在指定函数类内 $Q_n(f)\to I(f)$。
+提高一次多项式精确性与整族公式对一般函数收敛不是同一断言。
+
+\subsection{三个低阶代表及其精度}\label{ch04-sec03-low-order}
+\begin{table}[H]\centering
+\caption{课堂使用的低阶牛顿—科特斯系数}\label{ch04-sec03-tab-coefficients}
+\begin{tabularx}{\linewidth}{@{}c l Y c@{}}\toprule
+$n$&名称&$C_0^{(n)},\ldots,C_n^{(n)}$&代数精度\\\midrule
+1&梯形&$1/2,1/2$&1\\
+2&辛甫生&$1/6,4/6,1/6$&3\\
+4&柯特斯&$7/90,32/90,12/90,32/90,7/90$&5\\\bottomrule
+\end{tabularx}\end{table}
+例如 $n=1$ 时，$\int_0^1(1-t)\diff t=\int_0^1t\diff t=1/2$。
+$n=2$ 时三个基函数为
+$ (t-1)(t-2)/2$、$-t(t-2)$、$t(t-1)/2$；
+各自在 $[0,2]$ 的积分为 $1/3,4/3,1/3$，再除以2即得表中系数。
+记 $L=b-a$，三式为
+\begin{align}
+ T&=\frac L2[f(a)+f(b)],\label{ch04-sec03-eq-trapezoid}\\
+ S&=\frac L6[f(a)+4f(a+L/2)+f(b)],\label{ch04-sec03-eq-simpson}\\
+ C&=\frac L{90}[7f(a)+32f(a+L/4)+12f(a+L/2)
+       +32f(a+3L/4)+7f(b)].\label{ch04-sec03-eq-cotes}
+\end{align}
+\sourcehint{课件用“辛甫生”，录音转写常写“辛普森”，本笔记沿用课件名称，均指同一公式；
+“复化”沿用课堂叫法，教材相应位置称“复合”。}
+
+\begin{proposition}[偶数等分时额外提高一次精度]\label{ch04-sec03-prop-even}
+闭型牛顿—科特斯公式至少具有 $n$ 次精度；若 $n$ 为偶数，至少具有 $n+1$ 次精度。
+\end{proposition}
+\begin{proof}
+前一结论由插值型判定得到。对偶数 $n$，以 $c=(a+b)/2$ 为中心，
+节点多项式 $\omega_{n+1}(c+t)$ 为奇函数，故 $\int_a^b\omega_{n+1}(x)\diff x=0$。
+任意 $p\in\mathcal P_{n+1}$ 可写成 $p=\alpha\omega_{n+1}+q$，$q\in\mathcal P_n$；
+积分和求积中第一项都为零，对第二项公式准确，故对 $p$ 准确。
+\end{proof}
+\sourcehint{课件4-2第9--12张给出偶数阶结论；对称性短证依教材§4.2.2整理。
+未把该短证的书面复现推定为免考。}
+\todo{待核对：此证明是否要求掌握？}
+课堂11月12日22:12--22:52按奇数等分精度为$n$、偶数等分精度为$n+1$使用，
+并比较$n=2$与3、$n=4$与5的相同精度；上面的短证只证明偶数时“至少多一次”，
+不把它误作一般情形“恰为”的完整证明。课堂所用三个代表的精确次数另作如下检验。
+表中“恰为”的下一次检验可在 $[0,1]$ 上完成：
+\[
+ I(x^2)-T(x^2)=-\tfrac16,\quad
+ I(x^4)-S(x^4)=-\tfrac1{120},\quad
+ I(x^6)-C(x^6)=-\tfrac1{2688}.
+\]
+因此三式的精度分别正好是1、3、5。
+
+\subsection{低阶余项、定系数计算与误差界}\label{ch04-sec03-remainders}
+\begin{theorem}[三种标准公式的积分余项]\label{ch04-sec03-thm-errors}
+若 $f$ 分别具有二、四、六阶连续导数，则相应存在 $\eta_T,\eta_S,\eta_C\in[a,b]$，使
+\begin{align}
+ I-T&=-\frac{L^3}{12}f''(\eta_T),\label{ch04-sec03-eq-error-t}\\
+ I-S&=-\frac{L^5}{2880}f^{(4)}(\eta_S)
+     =-\frac L{180}(L/2)^4 f^{(4)}(\eta_S),\label{ch04-sec03-eq-error-s}\\
+ I-C&=-\frac{2L}{945}(L/4)^6f^{(6)}(\eta_C).
+ \label{ch04-sec03-eq-error-c}
+\end{align}
+\end{theorem}
+\begin{proof}
+梯形的线性插值余项为 $f''(\xi_x)(x-a)(x-b)/2$，核在区间内非正。
+积分中值论证给出
+\[
+ I-T=\frac{f''(\eta_T)}2\int_a^b(x-a)(x-b)\diff x
+ =-\frac{L^3}{12}f''(\eta_T).
+\]
+课堂对三式采用“已知单点余项形式，代入下一次单项式求系数”的路线。
+在 $[0,1]$ 分别代入 $x^2,x^4,x^6$，上面的差除以 $2!,4!,6!$，得
+$-1/12,-1/2880,-1/1935360$。
+换元 $x=a+Lt$ 后，积分外的 $L$ 与对应阶导数的 $L^2,L^4,L^6$ 合并，
+即得三式，其中 $1935360=945\cdot4^6/2$。
+辛甫生、柯特斯单点余项的存在性采用教材标准结论；
+课堂未展开这两式的一般存在性证明，不另补长篇证明。
+\end{proof}
+\todo{待核对：辛甫生、柯特斯单点余项存在性证明的掌握要求；课堂定系数步骤已保留。}
+若 $M_r=\max_{[a,b]}|f^{(r)}|$，则用 $M_2,M_4,M_6$ 分别替换相应导数绝对值，
+即得误差上界。不能把未知的 $\eta$ 当成某个预先指定的节点。
+
+\begin{example}[积分 $\int_1^2 \econst^{1/x}\diff x$ 的近似与估计]\label{ch04-sec03-ex-exponential}
+令 $f(x)=\econst^{1/x}$，先算 $f(1)=\econst$，$f(3/2)=\econst^{2/3}$，$f(2)=\econst^{1/2}$。
+代入得
+\[
+ T=\tfrac12(\econst+\econst^{1/2})\approx2.18350155,\qquad
+ S=\tfrac16(\econst+4\econst^{2/3}+\econst^{1/2})\approx2.02632321.
+\]
+误差估计要另算导数：
+\[
+ f''(x)=\econst^{1/x}(2x^{-3}+x^{-4}),\qquad
+ f^{(4)}(x)=\econst^{1/x}(24x^{-5}+36x^{-6}+12x^{-7}+x^{-8}).
+\]
+在 $[1,2]$ 中各项非负且递减，最大值在1处，故 $M_2=3\econst\approx8.15484549$，
+$M_4=73\econst\approx198.43457348$。于是
+\[
+ |I-T|\le\frac{3\econst}{12}\approx0.67957046,\qquad
+ |I-S|\le\frac{73\econst}{2880}\approx0.06890089.
+\]
+两种导数均为正，按 $R=I-Q$ 的约定，两式都高估积分。
+上界可能较宽，不能将“上界之比”当作“实际误差之比”。
+\end{example}
+
+\subsection{稳定性与提高阶数的限制}\label{ch04-sec03-stability}
+\begin{proposition}[函数值扰动的传播]\label{ch04-sec03-prop-stability}
+若 $|\widetilde f(x_k)-f(x_k)|\le\varepsilon$，系数本身视为精确，则
+\begin{equation}\label{ch04-sec03-eq-data-error}
+ |\widetilde Q-Q|\le\varepsilon\sum_k|A_k|.
+\end{equation}
+若 $A_k\ge0$ 且对常数准确，则 $\sum|A_k|=\sum A_k=L$，上界为 $L\varepsilon$。
+\end{proposition}
+\begin{proof}
+从 $\widetilde Q-Q=\sum A_k(\widetilde f(x_k)-f(x_k))$ 用三角不等式；
+再由 $Q(1)=I(1)=L$ 得结论。
+\end{proof}
+低阶三式系数非负。高阶牛顿—科特斯出现负系数时，$\sum|A_k|>L$，
+数据误差可能被更强放大；例如 $n=8$ 已出现负系数。
+不能把这一例写成“所有 $n\ge8$ 的系数都为负”或“所有高阶公式绝不可用”。
+课堂由此转向低阶复化公式；这里只分析节点函数值误差，
+不等于否定系数计算、节点计算及求和舍入还会产生额外误差。
+
+\section{复化求积公式}\label{ch04-sec04-composite}
+\subsection{分段、合并及步长约定}\label{ch04-sec04-formulas}
+\begin{definition}[复化求积与统一步长]\label{ch04-sec04-def-composite}
+将 $[a,b]$ 分为 $n$ 个大子区间，$h=L/n$，$x_k=a+kh$。
+在每个 $[x_k,x_{k+1}]$ 使用同一种低阶公式，再求和，称复化求积。
+本节及龙贝格部分的 $S_n,C_n$ 均以 $n$ 个大子区间计数。
+\end{definition}
+因此 $T_n,S_n,C_n$ 分别用 $n+1,2n+1,4n+1$ 个不同节点。
+\begin{align}
+ T_n&=\frac h2\left[f(a)+2\sum_{k=1}^{n-1}f(x_k)+f(b)\right],
+ \label{ch04-sec04-eq-t}\\
+ S_n&=\frac h6\left[f(a)+2\sum_{k=1}^{n-1}f(x_k)
+       +4\sum_{k=0}^{n-1}f(x_k+h/2)+f(b)\right],
+ \label{ch04-sec04-eq-s}\\
+ C_n&=\frac h{90}\sum_{k=0}^{n-1}\big[7f(x_k)+32f(x_k+h/4)
+       +12f(x_k+h/2)\notag\\[-2pt]
+    &\hspace{39mm}+32f(x_k+3h/4)+7f(x_{k+1})\big].
+ \label{ch04-sec04-eq-c}
+\end{align}
+首尾端点在求和中只出现一次，内部大区间端点在两侧各出现一次。
+例如 $C_n$ 合并后，首尾系数7，内部端点14，四分之一及四分之三点32，中点12。
+\teacherdiff\ 有些教材把辛甫生最细节点间距记为步长 $\widehat h$，此时 $h=2\widehat h$；
+两种写法等价，不能只抄系数 $1/180$ 而忘记步长含义。
+
+\subsection{总余项、精度与收敛阶}\label{ch04-sec04-errors}
+\begin{theorem}[复化公式的余项与阶]\label{ch04-sec04-thm-errors}
+对固定 $[a,b]$，在各式所需连续导数存在时，分别有
+\begin{align}
+ I-T_n&=-\frac L{12}h^2f''(\eta_T),\label{ch04-sec04-eq-rt}\\
+ I-S_n&=-\frac L{2880}h^4f^{(4)}(\eta_S),\label{ch04-sec04-eq-rs}\\
+ I-C_n&=-\frac{2L}{945}(h/4)^6f^{(6)}(\eta_C).
+ \label{ch04-sec04-eq-rc}
+\end{align}
+三式代数精度分别为1、3、5；当 $h\to0$，全局误差分别为 $O(h^2),O(h^4),O(h^6)$。
+\end{theorem}
+\begin{proof}
+以梯形为例，每段的余项相加为
+\[
+ I-T_n=-\frac{h^3}{12}\sum_{k=0}^{n-1}f''(\eta_k)
+       =-\frac{nh^3}{12}\left[\frac1n\sum_{k=0}^{n-1}f''(\eta_k)\right].
+\]
+括号内处于连续函数 $f''$ 的最小值与最大值之间，由介值性等于某个 $f''(\eta_T)$。
+再用 $nh=L$ 得第一式。另两式同理：每段局部因子分别为 $h^5/2880$ 和
+$2h(h/4)^6/945$，求和后分别变为 $Lh^4/2880$ 和 $2L(h/4)^6/945$。
+不是把各段 $\eta_k$ 直接当成同一点，而是对其导数值的平均使用连续性。
+由导数有界得到误差阶。代入 $x^2,x^4,x^6$，相应导数为非零常数，
+总余项非零，说明上述代数精度不能再提高。
+\end{proof}
+复化公式仍是机械求积，但通常不再是以\emph{全部节点的一张全局多项式}构造的插值型公式。
+例如 $T_n$ 用 $n+1$ 个节点，精度仅1，$n>1$ 时不满足全局插值型判定；
+$S_n,C_n$ 在 $n>1$ 时亦类似。分段插值并不等于全局高次插值。
+各复化公式的系数仍非负，固定区间上数据误差上界仍为 $L\varepsilon$。
+
+\begin{example}[同九个函数值比较两种复化公式]\label{ch04-sec04-ex-sinc}
+求 $I=\int_0^1\sin x/x\diff x$，在0处按连续延拓取 $f(0)=1$。
+保留课件给定的七位小数表值：
+\begin{center}
+\begin{tabular}{@{}c r c r c r@{}}\toprule
+$x$&$f(x)$&$x$&$f(x)$&$x$&$f(x)$\\\midrule
+0&1.0000000&1/8&0.9973978&1/4&0.9896158\\
+3/8&0.9767267&1/2&0.9588510&5/8&0.9361556\\
+3/4&0.9088516&7/8&0.8771925&1&0.8414709\\\bottomrule
+\end{tabular}
+\end{center}
+先按8个小区间用梯形：内部七点之和为 $6.6447910$，所以
+\[
+ T_8=\frac1{16}[1+0.8414709+2(6.6447910)]=0.94569080625.
+\]
+再按4个大子区间用辛甫生：内部端点之和为 $2.8573184$，中点之和为 $3.7874726$，
+\[
+ S_4=\frac1{24}[1+0.8414709+2(2.8573184)+4(3.7874726)]
+ =0.94608325417.
+\]
+与课件参考值 $I\approx0.9460831$ 比，误差约为 $3.92\times10^{-4}$ 和 $1.54\times10^{-7}$。
+两者都用9点，辛甫生在本例明显更准。
+\teacherdiff\ 课件写 $T_8=0.9456909,S_4=0.9460832$；
+按所印表值复算如上，而使用未截断的函数值会得略有不同的末位。
+表值的截断误差与公式截断误差应分开，不将参考值七位小数当成精确积分。
+\end{example}
+
+\begin{example}[由误差要求决定分段数]\label{ch04-sec04-ex-panels}
+课件4-3例2仍取 $I=\int_1^2\econst^{1/x}\diff x$，要求复化梯形误差不超过 $0.0001102$。
+由 $M_2=3\econst$，$h=1/n$，应有
+\[
+ |I-T_n|\le\frac{3\econst}{12n^2}\le0.0001102.
+\]
+用课件四舍五入值 $M_2\approx8.1548$，中间结果为
+\[
+ n^2\ge\frac{8.1548}{12\times0.0001102}=6166.666\ldots,
+ \qquad n\ge78.528\ldots,
+\]
+故取整数 $n\ge79$；使用未舍入的 $3\econst$ 也得相同取整结论。
+\teacherdiff\ 课件中间式印为 $6616.67$，与其除法和最终79不一致；
+正确商为 $6166.67$。确定分段数必须向上取整，不能把78当作足够。
+\end{example}
+步长过大精度不足，过小计算量增加，且数据与舍入误差不能忽略。
+上述用导数上界选步长是事先估计；下面用已有近似值的变化决定是否继续细分。
+
+\section{梯形二分与龙贝格外推}\label{ch04-sec05-romberg}
+\subsection{二分只计算新增中点}\label{ch04-sec05-halving}
+\begin{proposition}[变步长梯形递推]\label{ch04-sec05-prop-recurrence}
+若 $T_n$ 的旧步长为 $h=L/n$，则
+\begin{equation}\label{ch04-sec05-eq-halving}
+ T_{2n}=\frac12T_n+\frac h2\sum_{k=0}^{n-1}f(x_k+h/2).
+\end{equation}
+\end{proposition}
+\begin{proof}
+二分后每段的新梯形和为
+$h[f(x_k)+2f(x_k+h/2)+f(x_{k+1})]/4$。
+把各段相加，旧端点的部分恰为 $T_n/2$，余下是新增中点部分。
+\end{proof}
+递推中的 $h$ 是\textbf{二分之前}的步长。先算 $T_1=L[f(a)+f(b)]/2$，
+依次得到 $T_2,T_4,T_8,\ldots$。每次只增加旧区间中点，旧函数值全部复用。
+若二分 $k$ 次，子区间数为 $2^k$，不同函数值共 $2^k+1$ 个。
+
+\begin{example}[课堂引用的教材例4.5]\label{ch04-sec05-ex-halving}
+仍求 $\int_0^1\sin x/x\diff x$。按教材保留位数，
+\[
+ T_1=0.9207355,\qquad
+ T_2=\tfrac12T_1+\tfrac12 f(1/2)=0.9397933,
+\]
+\[
+ T_4=\tfrac12T_2+\tfrac14[f(1/4)+f(3/4)]=0.9445135.
+\]
+教材表4-3记录二分1至10次所得梯形值为
+\begin{center}
+\begin{tabular}{@{}c r c r@{}}\toprule
+二分次数&梯形值&二分次数&梯形值\\\midrule
+1&0.9397933&6&0.9460769\\
+2&0.9445135&7&0.9460815\\
+3&0.9456909&8&0.9460827\\
+4&0.9459850&9&0.9460830\\
+5&0.9460586&10&0.9460830\\\bottomrule
+\end{tabular}
+\end{center}
+表明单用梯形达到教材所说的7位有效数字需要较细网格：二分10次，1024段、1025个函数值。
+这里保留的是教材舍入表，不以“显示末位一样”替代严格误差证明。
+\end{example}
+
+\subsection{消去首项误差及外推关系}\label{ch04-sec05-extrapolation}
+\begin{definition}[课堂采用的偶次幂误差展开]\label{ch04-sec05-def-expansion}
+记 $T(h)=T_n$。对充分光滑的 $f$，在所需有限阶上有
+\begin{equation}\label{ch04-sec05-eq-expansion}
+ T(h)=I+c_2h^2+c_4h^4+\cdots+c_{2p}h^{2p}+O(h^{2p+2}),
+\end{equation}
+其中 $c_{2j}$ 与 $h$ 无关。课堂及教材§4.4.2采用 $f\in C^\infty[a,b]$ 作为充分光滑的假设，
+本章只使用有限截断展开，不把形式无穷级数当成已证明收敛的级数。
+\end{definition}
+\sourcehint{误差展开是课堂采用的结论，推导未展开；不补写欧拉—麦克劳林公式。}
+因为 $T(h/2)=I+c_2h^2/4+c_4h^4/16+\cdots$，所以
+\[
+ \frac{4T(h/2)-T(h)}3=I+O(h^4).
+\]
+再依次消去四次、六次误差项，得到课堂记号下的
+\begin{align}
+ S_n&=\frac{4T_{2n}-T_n}{3},\label{ch04-sec05-eq-s}\\
+ C_n&=\frac{16S_{2n}-S_n}{15},\label{ch04-sec05-eq-c}\\
+ R_n&=\frac{64C_{2n}-C_n}{63}.\label{ch04-sec05-eq-r}
+\end{align}
+前两式可直接合并节点系数核验，分别恰为\cref{ch04-sec04-eq-s,ch04-sec04-eq-c}。
+例如 $n=1$ 时，$T_2=L[f(a)+2f(c)+f(b)]/4$，
+故 $(4T_2-T_1)/3=L[f(a)+4f(c)+f(b)]/6$。
+对 $C_n$，在一个大区间上 $16S_2-S_1$ 的系数相除后依次为
+$7,32,12,32,7$，公因子为 $L/90$。
+这些代数恒等式不需渐近假设；把误差从二阶逐级提高到四、六、八阶，则需要足够光滑性。
+\begin{noteattention}
+不能从 $I-T_n=-Lh^2f''(\eta_1)/12$ 和
+$I-T_{2n}=-L(h/2)^2f''(\eta_2)/12$ 直接断言误差比严格等于4：
+$\eta_1,\eta_2$ 不同。外推消元依据与 $h$ 无关的展开系数；
+主项系数非零时误差比才渐近趋于4。高阶情形同理。
+\end{noteattention}
+
+\subsection{三角表、一般递推与误差判断}\label{ch04-sec05-table}
+为避免“区间数”和“表中行号”混用，以下记
+$\mathcal T_k=T_{2^k}$（课堂三角表常直接写 $T_0,T_1,T_2,\ldots$），
+并记 $\mathcal S_k=S_{2^k}$、$\mathcal C_k=C_{2^k}$、$\mathcal R_k=R_{2^k}$。
+于是
+\[
+ \mathcal S_k=(4\mathcal T_{k+1}-\mathcal T_k)/3,\quad
+ \mathcal C_k=(16\mathcal S_{k+1}-\mathcal S_k)/15,\quad
+ \mathcal R_k=(64\mathcal C_{k+1}-\mathcal C_k)/63.
+\]
+\begin{table}[H]\centering
+\caption{二分行号与外推各列的对应}\label{ch04-sec05-tab-triangle}
+\begin{tabular}{@{}c c c c c@{}}\toprule
+行号&梯形列&一次外推&二次外推&三次外推\\\midrule
+0&$\mathcal T_0=T_1$&&&\\
+1&$\mathcal T_1=T_2$&$\mathcal S_0$&&\\
+2&$\mathcal T_2=T_4$&$\mathcal S_1$&$\mathcal C_0$&\\
+3&$\mathcal T_3=T_8$&$\mathcal S_2$&$\mathcal C_1$&$\mathcal R_0$\\\bottomrule
+\end{tabular}\end{table}
+\begin{proposition}[一般外推递推]\label{ch04-sec05-prop-general}
+置 $U_{k,0}=T_{2^k}$，对 $1\le j\le k$ 定义
+\begin{equation}\label{ch04-sec05-eq-general}
+ U_{k,j}=\frac{4^j U_{k,j-1}-U_{k-1,j-1}}{4^j-1}.
+\end{equation}
+固定列 $j$，在相应偶次幂展开成立时，误差为 $O(h_k^{2j+2})$，$h_k=L/2^k$。
+\end{proposition}
+\begin{proof}
+第0列从 $h^2$ 项开始。若第 $j-1$ 列从 $h^{2j}$ 项开始，
+较细步长使这一项缩小为 $4^{-j}$，故线性组合消去它，下一项为 $h^{2j+2}$。
+从第0列逐列归纳即得。列数增加时所需光滑性也增加，不能以同一低阶假设保证任意高列。
+\end{proof}
+\begin{example}[从二分梯形值手算外推列]\label{ch04-sec05-ex-table}
+对前面的积分，用未截断函数值计算，按每次保留更多中间位数得
+\begin{center}
+\begin{tabular}{@{}c r r r r@{}}\toprule
+$k$&$\mathcal T_k$&$\mathcal S_{k-1}$&$\mathcal C_{k-2}$&$\mathcal R_{k-3}$\\\midrule
+0&0.9207354924&&&\\
+1&0.9397932848&0.9461458823&&\\
+2&0.9445135217&0.9460869340&0.9460830041&\\
+3&0.9456908636&0.9460833109&0.9460830694&0.9460830704\\\bottomrule
+\end{tabular}
+\end{center}
+例如 $\mathcal S_0=(4\times0.9397932848-0.9207354924)/3$，
+$\mathcal C_0=(16\mathcal S_1-\mathcal S_0)/15$，
+$\mathcal R_0=(64\mathcal C_1-\mathcal C_0)/63$。
+这是课堂二分积分例按已讲递推作的手算表，不是另增数值实验。
+\end{example}
+若近似 $Q(h)=I+ch^p+o(h^p)$，$c\ne0$，则较细值的误差可估为
+\[
+ I-Q(h/2)\approx\frac{Q(h/2)-Q(h)}{2^p-1}.
+\]
+梯形分母为3，辛甫生为15，柯特斯为63。它是渐近后验估计，
+不是无条件严格误差界；若尚未进入渐近区或舍入误差主导，单凭相邻值接近不能保证精度。
+\todo{待核对：龙贝格展开证明、公式背诵及停止准则的具体考试要求；记录未明确免考。}
+
+\section{高斯求积公式与正交性}\label{ch04-sec06-gauss}
+\subsection{最高精度与节点的选择}\label{ch04-sec06-definition}
+\begin{definition}[高斯公式与高斯点]\label{ch04-sec06-def-gauss}
+用 $n+1$ 个节点的机械求积公式，若具有 $2n+1$ 次代数精度，称为高斯公式，
+其节点称为高斯点。这里研究 $[a,b]$ 上权为1的公式。
+\end{definition}
+对固定节点，系数提供 $n+1$ 个未知量；节点也待定时共有 $2n+2$ 个参数，
+可尝试满足 $1,x,\ldots,x^{2n+1}$ 的 $2n+2$ 个矩条件。
+最高精度必须有数学论证，不能只靠参数计数。
+\begin{proposition}[代数精度的上限]\label{ch04-sec06-prop-upper}
+使用 $n+1$ 个互异实节点的纯函数值公式，在正长度区间上不可能对全部
+$2n+2$ 次多项式准确，故代数精度至多为 $2n+1$。
+\end{proposition}
+\begin{proof}
+取 $\omega_{n+1}(x)=\prod_{k=0}^n(x-x_k)$，
+则 $Q(\omega_{n+1}^2)=0$，但 $\int_a^b\omega_{n+1}^2(x)\diff x>0$。
+该多项式次数为 $2n+2$，所以不可能在这一次数仍全部准确。
+\end{proof}
+中矩形用1点、精度1，是高斯公式；梯形用2点而精度1，不是两点高斯公式。
+辛甫生用3点而精度3，柯特斯用5点而精度5，也不是相应点数的高斯公式。
+高斯公式不属于闭型等距节点设计的限制：节点随正交性确定，一般不含两端点。
+
+\subsection{高斯点判定的完整证明}\label{ch04-sec06-criterion}
+\begin{theorem}[高斯点与正交多项式]\label{ch04-sec06-thm-orthogonality}
+设 $Q$ 是 $n+1$ 个互异节点的插值型公式。其为高斯公式的充要条件是
+\begin{equation}\label{ch04-sec06-eq-orthogonality}
+ \int_a^b\omega_{n+1}(x)p(x)\diff x=0
+ \quad\text{对一切 }p\in\mathcal P_n,
+ \qquad\omega_{n+1}(x)=\prod_{k=0}^n(x-x_k).
+\end{equation}
+即节点多项式与所有低于它次数的多项式正交。
+\end{theorem}
+\begin{proof}
+必要性：若为高斯公式，$\omega_{n+1}p$ 的次数不超过 $2n+1$，可准确求积，所以
+\[
+ \int_a^b\omega_{n+1}p\diff x
+ =\sum_{k=0}^n A_k\omega_{n+1}(x_k)p(x_k)=0.
+\]
+充分性：任取 $f\in\mathcal P_{2n+1}$，用 $\omega_{n+1}$ 除 $f$，得
+\[
+ f(x)=\omega_{n+1}(x)p(x)+q(x),\qquad p,q\in\mathcal P_n.
+\]
+正交性使第一项的积分为零，于是 $I(f)=I(q)$。
+又因 $Q$ 为插值型，对 $q$ 准确，且 $f(x_k)=q(x_k)$，所以
+\[
+ I(f)=I(q)=\sum_{k=0}^n A_kq(x_k)=\sum_{k=0}^n A_kf(x_k)=Q(f).
+\]
+故至少具有 $2n+1$ 次精度，结合上限恰为 $2n+1$。
+\end{proof}
+\begin{keyidea}{【老师强调】证明中的次数与前提}
+必要性用“乘积次数不超过 $2n+1$”；充分性用“带余除法后商、余式次数均不超过 $n$”。
+不能在充分性中直接说公式对原来的 $f$ 准确，那正是待证结论；
+能先使用准确性的只有余式 $q$。
+“是插值型”不可从定理前提删去，否则仅有节点正交而任意乱选系数仍不保证高斯精度。
+\end{keyidea}
+\sourcehint{11月17日两段转写及课件4-5第7--10张；老师明确要求会此证明，见章末考点。}
+
+\subsection{一点、两点公式的构造与应用}\label{ch04-sec06-construction}
+\begin{example}[先在一般区间构造一点公式]\label{ch04-sec06-ex-one}
+设 $Q(f)=A_0f(x_0)$。要有一次精度，应有
+\[
+ A_0=b-a=L,\qquad A_0x_0=(b^2-a^2)/2,
+\]
+故 $x_0=(a+b)/2$，$Q(f)=Lf((a+b)/2)$，即中矩形公式。
+也可令 $\omega_1=x-x_0$ 与常数正交：$\int_a^b(x-x_0)\diff x=0$，同样得到中点。
+\end{example}
+两点公式若直接待定系数，在一般区间要列
+\[
+ A_0+A_1=L,\quad A_0x_0+A_1x_1=(b^2-a^2)/2,
+\]
+\[
+ A_0x_0^2+A_1x_1^2=(b^3-a^3)/3,\quad
+ A_0x_0^3+A_1x_1^3=(b^4-a^4)/4.
+\]
+它是非线性系统。课堂改先找正交多项式，以分开求节点与系数。
+
+\begin{example}[标准区间上两点高斯公式的构造]\label{ch04-sec06-ex-two}
+设首一节点多项式 $\omega_2(x)=x^2+ux+v$，须与 $1,x$ 正交：
+\[
+ 0=\int_{-1}^1\omega_2\diff x=\tfrac23+2v,\qquad
+ 0=\int_{-1}^1x\omega_2\diff x=\tfrac23u.
+\]
+故 $u=0,v=-1/3$，两零点为 $x_0=-1/\sqrt3,x_1=1/\sqrt3$。
+再由对 $1,x$ 准确，列 $A_0+A_1=2$，$-A_0/\sqrt3+A_1/\sqrt3=0$，得 $A_0=A_1=1$。
+所以
+\begin{equation}\label{ch04-sec06-eq-two}
+ \int_{-1}^1 f(x)\diff x\approx f(-1/\sqrt3)+f(1/\sqrt3),
+\end{equation}
+其精度为3，已在\cref{ch04-sec02-ex-comparison}检验。
+“求正交多项式—求零点—求系数”三步不能只写最终公式。
+\end{example}
+
+\begin{proposition}[高斯公式的标准余项]\label{ch04-sec06-prop-remainder}
+在上述高斯节点上，若 $f\in C^{2n+2}[a,b]$，则存在 $\eta\in[a,b]$，使
+\begin{equation}\label{ch04-sec06-eq-remainder}
+ I(f)-Q(f)=\frac{f^{(2n+2)}(\eta)}{(2n+2)!}
+ \int_a^b\omega_{n+1}^2(x)\diff x.
+\end{equation}
+特别地，标准两点公式的余项为 $f^{(4)}(\eta)/135$。
+\end{proposition}
+\begin{proof}
+按第二章埃尔米特插值，在每个节点同时匹配 $f,f'$，所得 $H\in\mathcal P_{2n+1}$
+满足 $f-H=f^{(2n+2)}(\xi_x)\omega_{n+1}^2(x)/(2n+2)!$。
+高斯公式对 $H$ 准确，且 $Q(H)=Q(f)$；积分非负核的余项，便得结论。
+两点情形 $\omega_2=x^2-1/3$，$\int_{-1}^1\omega_2^2\diff x=8/45$，
+除以 $4!=24$ 得 $1/135$。
+\end{proof}
+\sourcehint{11月17日27:36--27:38提到可求高斯余项；这里按教材§4.6.1给出标准形式及短核验，
+不声称课堂逐式展开过本证明。}
+\todo{待核对：高斯余项证明及系数是否要求书面掌握。}
+
+\subsection{勒让德多项式、基的更换与区间变换}\label{ch04-sec06-legendre}
+\begin{definition}[勒让德正交多项式]\label{ch04-sec06-def-legendre}
+在 $[-1,1]$ 上以 $\langle u,v\rangle=\int_{-1}^1uv\diff x$ 为内积，
+将 $1,x,x^2,\ldots$ 正交化并按标准方式归一化，得到勒让德多项式 $P_j$。
+其标准表达式与前三项为
+\[
+ P_j(x)=\frac1{2^jj!}\frac{\diff^j}{\diff x^j}(x^2-1)^j,\qquad
+ P_0=1,\quad P_1=x,\quad P_2=\tfrac12(3x^2-1).
+\]
+\end{definition}
+课堂用线性代数中的换基解释：$1,x,\ldots,x^n$ 是基，但不全正交；
+$P_0,\ldots,P_n$ 是同一多项式空间的正交基。
+因此任意 $p\in\mathcal P_n$ 既能写成 $\sum a_jx^j$，也能写成 $\sum b_jP_j$，
+系数一般不同，空间没有改变。以积分内积代替向量内积，就得到施密特正交化。
+例如 $x^2$ 去掉在 $1,x$ 方向的分量，得 $x^2-1/3=(2/3)P_2$。
+\teacherdiff\ 转写局部将 $P_2$ 常数项识别为 $-1$；
+按课件4-5第15张与教材§3.2.2，标准式为 $(3x^2-1)/2$。
+乘非零常数不改变零点，但把常数项漏除以2会改变零点，必须区别。
+
+$P_j$ 与所有低于 $j$ 次的多项式正交，在 $(-1,1)$ 有 $j$ 个互异实零点。
+课堂提到三项递推
+\[
+ (j+1)P_{j+1}=(2j+1)xP_j-jP_{j-1},\qquad j\ge1,
+\]
+并跳过其推导。这里保留表达式与用途，不补写被跳过的长证明。
+\todo{待核对：正交多项式各性质证明的考试要求；课堂跳过推导不等于明确宣布不考。}
+由高斯判定，$P_{n+1}$ 的零点就是 $[-1,1]$ 上高斯点；
+首一节点多项式只与标准 $P_{n+1}$ 相差一个非零常数。
+
+\begin{table}[H]\centering
+\caption{常用高斯—勒让德节点与权重}\label{ch04-sec06-tab-nodes}
+\begin{tabularx}{\linewidth}{@{}c Y Y c@{}}\toprule
+点数&节点&对应权重&精度\\\midrule
+1&$0$&$2$&1\\
+2&$-1/\sqrt3,1/\sqrt3$&$1,1$&3\\
+3&$-\sqrt{3/5},0,\sqrt{3/5}$&$5/9,8/9,5/9$&5\\\bottomrule
+\end{tabularx}\end{table}
+一点、两点已手工构造；三点按教材表查用，课件称其他高阶公式查书，不另列高阶长表。
+
+\begin{proposition}[将一般区间化为标准区间]\label{ch04-sec06-prop-mapping}
+令 $c=(a+b)/2,d=(b-a)/2$，$x=c+dt$，则
+\begin{equation}\label{ch04-sec06-eq-mapping}
+ \int_a^b f(x)\diff x=d\int_{-1}^1 f(c+dt)\diff t
+ \approx d\sum_{k=0}^n A_kf(c+dt_k).
+\end{equation}
+故标准节点 $t_k$ 变为 $c+dt_k$，权重同时乘 $d$。
+\end{proposition}
+\begin{proof}
+由端点对应 $t=-1,1$ 及 $\diff x=d\diff t$ 直接得到。
+\end{proof}
+\begin{example}[构造后用于一般区间积分]\label{ch04-sec06-ex-application}
+对课堂已用的 $\int_1^2\econst^{1/x}\diff x$，一点高斯值为 $\econst^{2/3}$；
+两点高斯取 $c=3/2,d=1/2$，得到
+\[
+ G_2=\tfrac12\left[
+ \exp\!\left(\frac1{3/2-1/(2\sqrt3)}\right)+
+ \exp\!\left(\frac1{3/2+1/(2\sqrt3)}\right)\right].
+\]
+这是将课上已用积分代入课堂公式的计算示范。
+必须同时变换节点与区间系数，不能把标准权重1直接用于长度为1的原区间。
+\end{example}
+
+\subsection{正系数与数据稳定性的证明}\label{ch04-sec06-stability}
+\begin{theorem}[高斯系数为正]\label{ch04-sec06-thm-positive}
+对权为1的高斯求积公式，每个 $A_k>0$，且 $\sum A_k=L$。
+因此每个函数值绝对误差不超过 $\varepsilon$ 时，求积数据误差不超过 $L\varepsilon$。
+\end{theorem}
+\begin{proof}
+取拉格朗日基函数 $l_k$。$l_k^2$ 次数为 $2n$，高斯公式对它准确，所以
+\[
+ \int_a^b l_k^2(x)\diff x
+ =\sum_{j=0}^n A_jl_k^2(x_j)=A_k>0.
+\]
+严格正性因 $l_k$ 非零且连续。再取常数得 $\sum A_k=L$，
+最后使用\cref{ch04-sec03-prop-stability}。
+\end{proof}
+\sourcehint{11月17日后段及手写笔记第33页有用基函数平方证明正性的记录。
+课堂“稳定性好”在这里落实为数据误差估计，不扩大成所有实现误差都不会放大。}
+
+\section{带权高斯公式与课件补充}\label{ch04-sec07-weighted}
+\subsection{带权矩条件与正交判定}\label{ch04-sec07-theory}
+\begin{definition}[带权高斯求积]\label{ch04-sec07-def-weighted}
+设 $\rho\ge0$ 可积，且对任意非零多项式 $p$ 有 $\int_a^b\rho p^2\diff x>0$，
+各所需矩存在。用 $n+1$ 个节点的公式
+\[
+ I_\rho(f)=\int_a^b\rho(x)f(x)\diff x\approx\sum_{k=0}^n A_kf(x_k)
+\]
+若对 $f\in\mathcal P_{2n+1}$ 准确，称为带权高斯公式。
+代数精度针对 $f$，不能将 $\rho f$ 再当作被检验的多项式部分。
+\end{definition}
+例如 $\rho$ 在区间内部几乎处处为正即可保证上述正定性。
+如果 $\rho\equiv0$，仅有“非负”不足以保证通常的节点唯一性、精度上限和严格正系数。
+\begin{theorem}[带权高斯判定]\label{ch04-sec07-thm-criterion}
+对带权插值型公式 $A_k=\int_a^b\rho l_k\diff x$，
+它是高斯公式当且仅当 $\omega_{n+1}$ 与 $\mathcal P_n$ 关于 $\rho$ 正交：
+$\int_a^b\rho\omega_{n+1}p\diff x=0$。
+\end{theorem}
+\begin{proof}
+沿用\cref{ch04-sec06-thm-orthogonality}的两个方向，把每个积分换为带权积分：
+必要性对 $\omega_{n+1}p$ 使用精确性；充分性把 $f$ 除以 $\omega_{n+1}$，
+商和余式均属于 $\mathcal P_n$，正交性消去商项，带权插值型精确性处理余式。
+并由 $I_\rho(\omega_{n+1}^2)>0$ 排除 $2n+2$ 次精度。
+\end{proof}
+同样 $A_k=\int_a^b\rho l_k^2\diff x>0$，
+$\sum A_k=\int_a^b\rho\diff x$，故数据误差界为 $\varepsilon\int_a^b\rho\diff x$。
+\sourcehint{课件4-5第17--20张有带权定义、判定及例题，按已有课件保留；
+转写对此部分的逐式展开不完整，证明为已证不带权情形的短推广，不虚构老师逐句讲法。}
+\todo{待核对：带权部分的课堂展开及证明、计算的考试取舍。}
+
+\subsection{切比雪夫权与待定系数例}\label{ch04-sec07-examples}
+在 $[-1,1]$ 取 $\rho(x)=1/\sqrt{1-x^2}$，相应正交多项式为切比雪夫多项式。
+其 $n+1$ 个零点及权重给出
+\begin{equation}\label{ch04-sec07-eq-chebyshev}
+ \int_{-1}^1\frac{f(x)}{\sqrt{1-x^2}}\diff x
+ \approx\frac\pi{n+1}\sum_{k=0}^n
+ f\!\left(\cos\frac{(2k+1)\pi}{2(n+1)}\right).
+\end{equation}
+权重可用 $x=\cos\theta$ 把带权积分化成 $[0,\pi]$ 上积分来理解；
+这里按课件与教材§4.6.3列公式，不另推完整余项。
+\teacherdiff\ 课件第19张将“正交多项式构造法”说成只对特殊权有效。
+应区分理论与显式计算：满足正定性及矩条件时仍可正交化构造；
+特殊权的优势是已知经典多项式、零点及系数，计算较方便，并非其他正权在理论上不能使用。
+
+\begin{example}[权为 $\sqrt x$ 的两点公式]\label{ch04-sec07-ex-sqrt}
+课件要求构造
+$\int_0^1\sqrt x f(x)\diff x\approx A_0f(x_0)+A_1f(x_1)$。
+要有三次精度，逐一代入 $f=1,x,x^2,x^3$，得到
+\[
+ \begin{cases}
+ A_0+A_1=2/3,\\
+ A_0x_0+A_1x_1=2/5,\\
+ A_0x_0^2+A_1x_1^2=2/7,\\
+ A_0x_0^3+A_1x_1^3=2/9.
+ \end{cases}
+\]
+课堂课件此处列到方程组。本笔记保留其关键步骤，不将未展示的根式解冒称为课堂结果。
+若用已讲正交判定继续计算，设 $\omega_2=x^2+ux+v$，则应解
+$2/7+(2/5)u+(2/3)v=0$、$2/9+(2/7)u+(2/5)v=0$，
+再取其两根并回代求权重。
+\todo{待核对：本例课堂是否继续解出节点与系数；现按课件展示范围保留。}
+\end{example}
+
+\section{复习、必记结论与考试要求}\label{ch04-sec08-review}
+\subsection{本章小结与公式表}\label{ch04-sec08-summary}
+机械求积提供函数值线性组合的框架；插值型用积分基函数确定系数，
+代数精度用单项式逐级检验。牛顿—科特斯固定等距节点，
+复化保持低阶并增加分段，龙贝格从二分结果中消去首项误差，
+高斯则通过正交性优化节点。计算时始终同时核对节点数、步长、精度、导数阶数与权重。
+\begin{table}[H]\centering
+\caption{必记结论与使用前提}\label{ch04-sec08-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}Y@{}}\toprule
+结论&公式或前提\\\midrule
+插值型判定&$n+1$互异节点；至少$n$次精度等价于$A_k=\int l_k$。\\
+单区间三式&梯形、辛甫生、柯特斯权重见\cref{ch04-sec03-tab-coefficients}，精度1、3、5。\\
+复化余项&$-Lh^2f''/12$，$-Lh^4f^{(4)}/2880$，$-2L(h/4)^6f^{(6)}/945$；$h=L/n$为大区间宽。\\
+二分梯形&$T_{2n}=T_n/2+(h/2)\sum f(x_k+h/2)$，只算新增中点。\\
+三次外推&$S_n=(4T_{2n}-T_n)/3$，$C_n=(16S_{2n}-S_n)/15$，$R_n=(64C_{2n}-C_n)/63$。\\
+高斯判定&插值型，加$\omega_{n+1}\perp\mathcal P_n$；精度$2n+1$。\\
+区间变换&节点$c+dt_k$，权重$dA_k$，$c=(a+b)/2,d=(b-a)/2$。\\
+数据误差&$|\widetilde Q-Q|\le\varepsilon\sum|A_k|$；正权公式为$\varepsilon\int\rho$。\\\bottomrule
+\end{tabularx}\end{table}
+此处“必记”是复习索引，不自动等同于老师要求全部背诵；明确考试要求单列如下。
+
+\subsection{考点与考试要求}\label{ch04-sec08-exam}
+\begin{examnote}
+\teacherexam\ 以下只摘记教师本人明确说过的要求，区分题型提示、作业与考试。
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{代数精度的判定与验证。}10月27日“代数精度与构造”转写05:00--05:06，
+老师称此类为“送分题”，随即举证明梯形具有一次代数精度。
+据此记录该题型提示，不扩写成“今年必考且固定分值”。
+\item \textbf{余项的定系数推导与应用。}11月12日“低阶余项”转写24:17--27:53，
+老师用梯形、辛甫生说明代入 $x^2,x^4$ 求系数，26:19--26:57提到考试推导。
+29:37--29:40明确问“考试如果是个填空题，会不会做”，内容是用梯形、辛甫生计算定积分并估计余项。
+公式、导数上界和区间长度都要正确代入。
+《考核标准》第2页手写还记“可能考梯形公式推导”，与此处并列保留；
+同页“余项证明（考）”未清楚标注具体公式，\todo{待核对：手写余项证明提示的具体对象。}
+\item \textbf{复化梯形可逐段计算。}同段41:19--41:45，老师说整体公式“可以记住，也可以不记”，
+并说最多分4个区间即可，逐段用梯形后相加。
+这是当时手算量与记忆方式的说明，不能推广为所有求积题永久最多4段，也不表示不会考余项。
+\item \textbf{高斯判定定理的证明。}11月17日“高斯型”转写46:17--46:25提到往年先证此定理；
+“核心知识点”转写49:57--50:05明确要求会证明，指\cref{ch04-sec06-thm-orthogonality}。
+两个方向、次数估计和带余除法均须保留。
+\item \textbf{构造、使用高斯公式的连贯题型。}11月17日后段50:05--50:22、50:53--50:57，
+老师要求会构造一点、两点公式，并说明“三问”：先证定理、再构造公式、再使用公式计算。
+标准区间构造后还要会换到题给的一般区间。这里记录课堂明确题型提示，不承诺期末题目原样出现。
+\item \textbf{缺课窗口考试信息。}\todo{待核对：缺课，老师考试要求未知}
+仅针对章首注明的前半缺课窗口；不以本章其他已补齐录音替代该时段的未知信息。
+\item \textbf{未获明确结论的细则。}各题型分值、全部公式背诵范围、
+龙贝格展开证明、带权公式与各性质证明的具体取舍未在现有原文中完全明确。
+\todo{待核对：老师此处考试要求是否另有明确说明；不得据“未展开”推定不考。}
+\end{enumerate}
+\end{examnote}
+
+\subsection{课堂作业与讲评提醒}\label{ch04-sec08-homework}
+\begin{remark}[作业不能代替考试要求]\label{ch04-sec08-rem-homework}
+11月17日后段48:22--49:30口头汇总第1、2(1)、3、4、5、6、7、10、13题；
+第8题说“算了”，第9题说“没讲”。课件4-5末张仍列10、11题，
+第11题未在这段口头汇总重提，保留差异，不擅自宣布取消或补布置。
+课件、课堂及用户此前作业安排涉及第5版与第6版，不应仅按题号自动混用题面。
+\todo{待核对：最终第10／11题对应版本及题面，以老师最终布置和用户提供题面为准。}
+11月12日32:20--32:24老师明确提醒\textbf{第5题参考答案有错}，不能照抄。
+本文保留正确柯特斯余项，并与参考答案的具体题面、系数分别核对，不把“有错”扩大成整本答案不可用。
+录音“第7题老考”出自学生接话，未列成老师考试要求。
+\end{remark}
+\begin{exercise}[课堂已布置题的整理入口]\label{ch04-sec08-exercise-assigned}
+按实际题面整理本章已布置作业，核对代数精度、求积系数、复化余项、分段数和外推表；
+同一题号版本不同时先核对题面，不重复生成自测题。
+\end{exercise}
+
+\subsection{易错点与常见误区}\label{ch04-sec08-pitfalls}
+\begin{noteattention}
+\begin{enumerate}[leftmargin=2em]
+\item 混淆“至少 $m$ 次”与“恰为 $m$ 次”；只验一个多项式不能替代整组矩条件。
+\item 把任意机械求积都当成插值型，或把分段插值当成全局高次插值。
+\item 将代数精度1、3、5与复化收敛阶2、4、6混用；漏写求余项所需连续导数。
+\item 积分余项统一为 $I-Q$；误差上界取绝对值，不将有符号负数写作绝对误差。
+\item 辛甫生的 $h$ 若为大区间宽，系数为 $1/2880$；若为相邻采样点间距，才可换写为 $1/180$。
+\item 从不同未知中值点的余项强行消元；误把渐近误差估计当成严格上界。
+\item 在二分递推中把旧步长错换成新步长，或把 $T_4$ 的区间数与表中第4行混用。
+\item 高斯点判定丢掉“插值型”；求权重时漏掉一般区间变换的 $(b-a)/2$。
+\item 用“参数数目”当成最高精度证明；正确上限证明用节点多项式平方。
+\item 正系数控制的是给定函数值扰动；不能据此声称任何浮点实现都无误差放大。
+\end{enumerate}
+\end{noteattention}
+
+\subsection{术语表}\label{ch04-sec08-terms}
+\begin{table}[H]\centering
+\caption{本章术语对照}\label{ch04-sec08-tab-terms}
+\begin{tabularx}{\linewidth}{@{}p{.4\linewidth}Y@{}}\toprule
+中文&必要英文对照\\\midrule
+机械求积公式&quadrature formula\\
+求积系数／权重&quadrature weights\\
+代数精度&degree of precision\\
+插值型求积公式&interpolatory quadrature\\
+积分余项&quadrature remainder\\
+牛顿—科特斯公式&Newton--Cotes formula\\
+辛甫生（辛普森）公式&Simpson's rule\\
+柯特斯公式&Cotes' rule\\
+复化（教材作复合）求积&composite quadrature\\
+龙贝格求积&Romberg integration\\
+外推&extrapolation\\
+高斯点&Gaussian nodes\\
+高斯—勒让德公式&Gauss--Legendre quadrature\\
+勒让德正交多项式&Legendre orthogonal polynomials\\
+切比雪夫—高斯公式&Gauss--Chebyshev quadrature\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{教材对应与待核对清单}\label{ch04-sec09-sources}
+\begin{table}[H]\centering
+\caption{本章逻辑结构与教材、课件的对应}\label{ch04-sec09-tab-sources}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}p{.32\linewidth}Y@{}}\toprule
+本章位置&课件与主要课堂记录&第6版教材对应\\\midrule
+§4.1--4.2&4-1全部28张；10月27日两段、11月4日半段&§4.1，印刷页92--96；插值型充分性作缺课补记。\\
+§4.3&4-2全部23张；11月4日及11月12日首段&§4.2，页96--99；含标准低阶余项。\\
+§4.4&4-3全部18张；11月12日两段&§4.3，页99--102；沿课堂大区间步长记号。\\
+§4.5&4-4全部21张；11月12日后段&§4.4，页102--105；教材例4.5及外推。\\
+§4.6--4.7&4-5全部21张；11月17日两段、手写31--34页&§4.6.1--4.6.3，页108--115；并回引§3.2.2勒让德多项式。\\
+未展开&未见充分课堂依据&§4.5自适应、§4.7重积分、§4.8数值微分；§4.6.4无穷区间公式待后续。\\\bottomrule
+\end{tabularx}\end{table}
+教材封面、扉页均为李庆扬编《数值分析》第6版，清华大学出版社；版权页记2025年6月，
+ISBN 978-7-302-69383-3。封面第6版与版权页的出版版次记载分属不同标记，
+本笔记按用户提供封面的教材版名记录，不编造其他作者。
+
+本章待核对事项集中为：缺课日期与前半课堂取舍；未明确的各证明考试要求；
+带权课件的实际展开深度；权 $\sqrt x$ 例是否继续求解；作业第10／11题及版本差异。
+课件已有数值或措辞冲突均在对应处列出原情况与修正依据：
+分段数中间商、表值末位、勒让德转写常数项及正交构造适用范围。
+\textbf{不确定处保留TODO；本章完成不意味着缺失记录已被恢复。}

@@ -1,0 +1,737 @@
+\chapter{解线性方程组的迭代法}\label{ch06-iterative}
+
+\subsection*{本章导读与知识地图}
+本章仍解 $Ax=b$，但不再通过有限次消元直接求解，而是构造同解方程
+$x=Bx+f$，由初值产生近似解序列。主要任务分为两件：写出迭代格式，判断它是否收敛到原方程组的解。
+\begin{keyidea}{知识地图}
+同解变形 $\longrightarrow$ 雅可比、高斯—赛德尔、松弛三种格式
+$\longrightarrow$ 误差 $e^{(k)}=B^ke^{(0)}$
+$\longrightarrow$ 矩阵幂趋零 $\Longleftrightarrow\rho(B)<1$。
+实际判断先看系数矩阵 $A$ 的结构，再看迭代矩阵 $B$ 的范数，最后计算谱半径。
+必要条件与充分条件不能倒用；求参数的全部取值范围须用充要条件。
+\end{keyidea}
+
+\subsection*{材料、课堂顺序与缺课核对}
+本章对照课件6-1、6-2、6-3（分别8、24、35张，共67张），三份带批注课件，
+11月30日两段、12月1日两段及12月3日首段00:44--22:28的课堂转写，
+手写笔记第40--45页（含板书照片）和《考核标准》第5页。
+教材为李庆扬编《数值分析》第6版，主要对应第6章第6.1、6.2、6.3.1--6.3.2节，印刷页164--178。
+教材先一般理论后具体方法，课堂先讲三种变形，后讲收敛性，再讲综合例题；本章沿课堂主线，先把格式推导集中列出。
+12月3日22:28明确结束第六章，随后进入第七章，后者不混入本章。
+
+\textbf{缺课核对：}现有记录未提供可定位到本章的新缺课证据，不按日期间隔推定缺课。
+全书已定位的\textbf{【缺课补记】在第四章前半}，其考试要求TODO继续保留，不能移套到第六章。
+本章材料差异集中见\cref{ch06-sec07-sources}，尤其含参数例题不能照抄课件结论。
+教材的收敛速度、额外误差界、块迭代及共轭梯度不在本章展开；共轭梯度仅保留课堂“本章到此”的范围说明。
+
+\section{同解变形与序列收敛}\label{ch06-sec01-basic}
+\begin{definition}[向量序列与矩阵序列的收敛]\label{ch06-sec01-def-limit}
+设 $x^{(k)},x\in\R^n$，若 $\|x^{(k)}-x\|\to0$，称 $x^{(k)}\to x$。
+对同阶矩阵，若 $\|A^{(k)}-A\|\to0$，称 $A^{(k)}\to A$。
+有限维空间中，此定义与所选范数无关，分别等价于每个分量、每个元素的收敛：
+\[
+ x_i^{(k)}\to x_i\ (i=1,\ldots,n),\qquad
+ a_{ij}^{(k)}\to a_{ij}\ (i,j=1,\ldots,n).
+\]
+\end{definition}
+课堂把这些作为已有概念回顾（11月30日首段16:44），未另作长篇证明。
+矩阵序列 $A^{(k)}$ 的上标表示序号；下文 $B^k$ 表示同一个矩阵的 $k$ 次幂，二者不同。
+
+\begin{definition}[定常迭代及本章的收敛含义]\label{ch06-sec01-def-iteration}
+把原方程组同解改写为 $x=Bx+f$，固定 $B,f$ 后取初值 $x^{(0)}$，定义
+\begin{equation}\label{ch06-sec01-eq-iteration}
+ x^{(k+1)}=Bx^{(k)}+f,\qquad k=0,1,\ldots.
+\end{equation}
+$B$ 称迭代矩阵。本章说该迭代法收敛，是指对任意初值，序列均收敛到原方程组的同一个解 $x^*$。
+\end{definition}
+若某个初值产生的序列有极限，取极限便得 $x^*=Bx^*+f$；只有在确为同解变形时，这才是原方程组的解。
+一次迭代是一次完整的分量更新，不是仅更新一个分量。
+
+\begin{example}[同解变形不保证迭代成功]\label{ch06-sec01-ex-divergence}
+课件6-1第7张、11月30日课堂使用
+\[
+ x_1=2x_2+5,\qquad x_2=3x_1+5,
+ \qquad B=\begin{pmatrix}0&2\\3&0\end{pmatrix},\quad f=\binom55.
+\]
+精确解为 $x^*=(-3,-4)^{\mathsf T}$。从零开始，
+\[
+ (0,0)^{\mathsf T}\longmapsto(5,5)^{\mathsf T}
+ \longmapsto(15,20)^{\mathsf T}\longmapsto(45,50)^{\mathsf T}.
+\]
+课堂另试负初值 $(-5,-5)^{\mathsf T}$，随后为 $(-5,-10)^{\mathsf T}$、$(-15,-10)^{\mathsf T}$，
+也不能靠“换成负数”挽救本格式。事实上 $B^2=6I$，谱半径为 $\sqrt6>1$。
+\end{example}
+\begin{noteattention}
+“迭代法不收敛”说的是不满足任意初值的收敛要求，不能改写为每一个初值都发散。
+例如上例恰取 $x^{(0)}=x^*$，序列恒为 $x^*$；这并不使该迭代法成为收敛方法。
+\end{noteattention}
+
+\section{三种基本迭代格式及矩阵推导}\label{ch06-sec02-methods}
+以下设 $A=(a_{ij})\in\R^{n\times n}$ 非奇异，且 $a_{ii}\ne0$。
+\begin{definition}[本章的矩阵分裂约定]\label{ch06-sec02-def-splitting}
+记 $D=\operatorname{diag}(a_{11},\ldots,a_{nn})$，
+$L$ 为 $A$ 严格下三角部分的相反数，$U$ 为严格上三角部分的相反数，即
+\begin{equation}\label{ch06-sec02-eq-splitting}
+ A=D-L-U,\qquad
+ L_{ij}=\begin{cases}-a_{ij},&i>j,\\0,&i\le j,\end{cases}\quad
+ U_{ij}=\begin{cases}-a_{ij},&i<j,\\0,&i\ge j.\end{cases}
+\end{equation}
+\end{definition}
+\begin{noteattention}
+这里的 $L,U$ 与第五章 $LU$ 分解中的三角因子含义不同。
+采用 $A=D-L-U$ 后，右侧出现 $+L,+U$；不能把 $A=D+L+U$ 约定的公式直接抄过来。
+\end{noteattention}
+
+\subsection{雅可比迭代：全部使用上一轮分量}\label{ch06-sec02-jacobi}
+\begin{definition}[雅可比迭代]\label{ch06-sec02-def-jacobi}
+第 $i$ 个方程保留 $a_{ii}x_i$，其余项移到右端，得
+$x_i=(b_i-\sum_{j\ne i}a_{ij}x_j)/a_{ii}$。将右侧全用第 $k$ 轮值，定义
+\begin{equation}\label{ch06-sec02-eq-jacobi}
+ x_i^{(k+1)}=\frac{1}{a_{ii}}\left(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\right),
+ \quad i=1,\ldots,n.
+\end{equation}
+\end{definition}
+由 $Ax=b$ 和分裂约定，$Dx=(L+U)x+b$，故
+\[
+ Dx^{(k+1)}=(L+U)x^{(k)}+b.
+\]
+$D$ 可逆，左乘其逆矩阵，得到
+\begin{equation}\label{ch06-sec02-eq-jacobi-matrix}
+ x^{(k+1)}=B_Jx^{(k)}+f_J,\qquad
+ B_J=D^{-1}(L+U)=I-D^{-1}A,\quad f_J=D^{-1}b.
+\end{equation}
+特别地，$B_J$ 的对角元素全为0，非对角元素为 $-a_{ij}/a_{ii}$。
+
+\begin{example}[贯穿三种方法的课堂方程组]\label{ch06-sec02-ex-three}
+课件6-2第2--3张的例题为
+\begin{equation}\label{ch06-sec02-eq-three-system}
+ \begin{cases}8x_1-3x_2+2x_3=20,\\4x_1+11x_2-x_3=33,\\6x_1+3x_2+12x_3=36,\end{cases}
+ \qquad x^*=(3,2,1)^{\mathsf T}.
+\end{equation}
+雅可比格式为
+\begin{equation}\label{ch06-sec02-eq-three-jacobi}
+ \begin{aligned}
+ x_1^{(k+1)}&=(3x_2^{(k)}-2x_3^{(k)}+20)/8,\\
+ x_2^{(k+1)}&=(-4x_1^{(k)}+x_3^{(k)}+33)/11,\\
+ x_3^{(k+1)}&=(-6x_1^{(k)}-3x_2^{(k)}+36)/12.
+ \end{aligned}
+\end{equation}
+取 $x^{(0)}=0$，第一轮为 $(20/8,33/11,36/12)^{\mathsf T}=(2.5,3,3)^{\mathsf T}$；
+第二轮逐项代入上一轮：
+\[
+ \begin{aligned}
+ x_1^{(2)}&=(9-6+20)/8=2.875,\\
+ x_2^{(2)}&=(-10+3+33)/11=26/11,\\
+ x_3^{(2)}&=(-15-9+36)/12=1.
+ \end{aligned}
+\]
+迭代矩阵和常量为
+\[
+ B_J=\begin{pmatrix}0&3/8&-1/4\\-4/11&0&1/11\\-1/2&-1/4&0\end{pmatrix},
+ \qquad f_J=\begin{pmatrix}5/2\\3\\3\end{pmatrix}.
+\]
+\begin{table}[H]\centering
+\caption{课堂雅可比格式的迭代值复算，末位四舍五入}\label{ch06-sec02-tab-jacobi}
+\begin{tabular}{@{}rrrr@{}}\toprule
+$k$&$x_1^{(k)}$&$x_2^{(k)}$&$x_3^{(k)}$\\\midrule
+0&0&0&0\\1&2.500000000&3.000000000&3.000000000\\
+2&2.875000000&2.363636364&1.000000000\\
+3&3.136363636&2.045454545&0.971590909\\
+5&3.000322831&1.983987603&1.000968492\\
+10&3.000031814&1.999874019&0.999881261\\\bottomrule
+\end{tabular}\end{table}
+\teacherdiff\ 课件第3张写 $x_2^{(10)}=1.999838$；由所列格式、零初值复算应为约 $1.999874019$。
+原值保留为差异记录，不把复算数声称为老师板书原值。
+\todo{待核对：雅可比第十次迭代第二分量，课件数值与所列格式不一致。}
+\end{example}
+
+\subsection{高斯—赛德尔迭代：及时使用本轮新值}\label{ch06-sec02-gauss-seidel}
+\begin{definition}[高斯—赛德尔迭代]\label{ch06-sec02-def-gs}
+按 $i=1,\ldots,n$ 的顺序更新；已经更新的分量用本轮值，尚未更新的用上一轮值：
+\begin{equation}\label{ch06-sec02-eq-gs}
+ x_i^{(k+1)}=\frac{1}{a_{ii}}
+ \left(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\right).
+\end{equation}
+\end{definition}
+对应矩阵等式为 $Dx^{(k+1)}=Lx^{(k+1)}+Ux^{(k)}+b$，因此
+\begin{equation}\label{ch06-sec02-eq-gs-matrix}
+ x^{(k+1)}=B_{GS}x^{(k)}+f_{GS},\qquad
+ B_{GS}=(D-L)^{-1}U,\quad f_{GS}=(D-L)^{-1}b.
+\end{equation}
+$D-L$ 是对角元素非零的下三角矩阵，所以可逆。
+课堂说“新值可能更好”，是构造动机，不是对任意矩阵的收敛保证；
+高斯—赛德尔也可能慢于雅可比，甚至一个收敛、另一个不收敛。
+
+\begin{example}[同一方程组的逐分量更新]\label{ch06-sec02-ex-gs}
+对\cref{ch06-sec02-eq-three-system}，格式改为
+\begin{equation}\label{ch06-sec02-eq-three-gs}
+ \begin{aligned}
+ x_1^{(k+1)}&=(3x_2^{(k)}-2x_3^{(k)}+20)/8,\\
+ x_2^{(k+1)}&=(-4x_1^{(k+1)}+x_3^{(k)}+33)/11,\\
+ x_3^{(k+1)}&=(-6x_1^{(k+1)}-3x_2^{(k+1)}+36)/12.
+ \end{aligned}
+\end{equation}
+从零开始，$x_1^{(1)}=5/2$，$x_2^{(1)}=(-10+33)/11=23/11$，
+$x_3^{(1)}=(-15-69/11+36)/12=27/22$。
+第二轮先算 $x_1^{(2)}=131/44$，再代入第二、第三式，不可把第一轮的 $x_1$ 继续用到底。
+\begin{table}[H]\centering
+\caption{同一例的高斯—赛德尔迭代值复算}\label{ch06-sec02-tab-gs}
+\begin{tabular}{@{}rrrr@{}}\toprule
+$k$&$x_1^{(k)}$&$x_2^{(k)}$&$x_3^{(k)}$\\\midrule
+1&2.500000000&2.090909091&1.227272727\\
+2&2.977272727&2.028925620&1.004132231\\
+3&3.009814050&1.996806912&0.995891247\\
+5&2.999842387&2.000072134&1.000060773\\\bottomrule
+\end{tabular}\end{table}
+课件第9张末行写 $(2.999843,2.000072,1.000061)^{\mathsf T}$，第一分量与未逐轮舍入复算略有差别；
+未给出逐轮舍入规则，不能由末位差异反推某种固定舍入方式。
+\end{example}
+
+\subsection{松弛迭代：对每个分量的修正加权}\label{ch06-sec02-sor}
+\begin{definition}[松弛迭代及松弛因子]\label{ch06-sec02-def-sor}
+在计算第 $i$ 个分量时，用已经完成松弛的本轮分量计算暂定值
+\[
+ \widehat x_i=\frac{1}{a_{ii}}
+ \left(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\right),
+ \qquad \Delta x_i=\widehat x_i-x_i^{(k)}.
+\]
+令 $x_i^{(k+1)}=x_i^{(k)}+\omega\Delta x_i$，即
+\begin{equation}\label{ch06-sec02-eq-sor}
+ x_i^{(k+1)}=(1-\omega)x_i^{(k)}+
+ \frac{\omega}{a_{ii}}\left(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\right).
+\end{equation}
+$\omega$ 为松弛因子；$0<\omega<1$ 称低松弛，$\omega=1$ 为高斯—赛德尔，
+$\omega>1$ 称超松弛。本章沿课堂习惯，用SOR格式统称这一带参数的松弛格式。
+\end{definition}
+课堂用“修正步子放大、缩小”的直觉解释 $\omega$。
+选大一些不保证更快；负因子也不能仅因满足“$\omega<1$”就算作通常的低松弛。
+课堂提到随进程调整步长的想法，不属于下文固定 $\omega$ 的收敛定理，故不另补自适应方法。
+
+\begin{proposition}[松弛格式的矩阵形式]\label{ch06-sec02-prop-sor-matrix}
+按\cref{ch06-sec02-eq-splitting}，松弛迭代为
+\begin{equation}\label{ch06-sec02-eq-sor-matrix}
+ \begin{aligned}
+ x^{(k+1)}&=B_\omega x^{(k)}+f_\omega,\\
+ B_\omega&=(D-\omega L)^{-1}[(1-\omega)D+\omega U],\qquad
+ f_\omega=\omega(D-\omega L)^{-1}b.
+ \end{aligned}
+\end{equation}
+\end{proposition}
+\begin{proof}
+将\cref{ch06-sec02-eq-sor}乘以 $a_{ii}$，合并各分量：
+\[
+ Dx^{(k+1)}=(1-\omega)Dx^{(k)}+\omega b+
+ \omega Lx^{(k+1)}+\omega Ux^{(k)}.
+\]
+将含本轮未知量的项移到左侧，得
+\[
+ (D-\omega L)x^{(k+1)}=[(1-\omega)D+\omega U]x^{(k)}+\omega b.
+\]
+$D-\omega L$ 是对角元素为 $a_{ii}\ne0$ 的下三角矩阵，对每个实数 $\omega$ 都可逆，左乘其逆即得结论。
+也可由同解变形 $\omega Ax=\omega b$（此处需 $\omega\ne0$），将
+$\omega A=(D-\omega L)-[(1-\omega)D+\omega U]$ 后直接得到同一格式。
+\end{proof}
+\begin{noteattention}
+松弛应按分量依次完成；不能先完整算一次普通高斯—赛德尔向量，再对整个向量作一次统一加权，
+那样后面分量未用到已经松弛的新值，通常得到另一种迭代。
+$B_{GS}$ 一般不是上三角矩阵；$B_\omega$ 一般也不保持 $A$ 的稀疏形状，但不是说它每个元素都必非零。
+$\omega=0$ 时虽能写出矩阵式，却成为 $x^{(k+1)}=x^{(k)}$，不再与求解 $Ax=b$ 等价。
+\end{noteattention}
+
+\begin{example}[课堂取 $\omega=1.4$ 的格式]\label{ch06-sec02-ex-sor-three}
+对\cref{ch06-sec02-eq-three-system}，课件6-2第17--18张取 $\omega=1.4$：
+\begin{equation}\label{ch06-sec02-eq-sor-three}
+ \begin{aligned}
+ x_1^{(k+1)}&=-0.4x_1^{(k)}+1.4(3x_2^{(k)}-2x_3^{(k)}+20)/8,\\
+ x_2^{(k+1)}&=-0.4x_2^{(k)}+1.4(-4x_1^{(k+1)}+x_3^{(k)}+33)/11,\\
+ x_3^{(k+1)}&=-0.4x_3^{(k)}+1.4(-6x_1^{(k+1)}-3x_2^{(k+1)}+36)/12.
+ \end{aligned}
+\end{equation}
+为说明分量的使用次序，按此课堂格式复算零初值第一轮：
+$x_1^{(1)}=3.5$，$x_2^{(1)}=1.4(33-14)/11=2.418181818\ldots$，
+$x_3^{(1)}=1.4(36-21-3x_2^{(1)})/12=0.903636364\ldots$。
+这些是格式的编辑复算，不冒称录音中逐项读出了这些数。
+\end{example}
+
+\begin{example}[课件给出的松弛因子比较表]\label{ch06-sec02-ex-sor-table}
+课件6-2第21--23张给出
+\[
+ A=\begin{pmatrix}-4&1&1&1\\1&-4&1&1\\1&1&-4&1\\1&1&1&-4\end{pmatrix},
+ \quad b=(1,1,1,1)^{\mathsf T},\quad x^*=(-1,-1,-1,-1)^{\mathsf T},\quad x^{(0)}=0.
+\]
+各分量均按
+$x_i^{(k+1)}=(1-\omega)x_i^{(k)}+
+\frac{\omega}{4}(\sum_{j<i}x_j^{(k+1)}+\sum_{j>i}x_j^{(k)}-1)$ 更新。
+课件标题指定 $\|x^{(k)}-x^*\|_2<10^{-2}$，原表与按该条件首次达到阈值的复算如下。
+\begin{table}[H]\centering
+\caption{保留课件原表，并列所示阈值下的复算次数}\label{ch06-sec02-tab-sor-count}
+\begin{tabular}{@{}rrrrrrrrrrr@{}}\toprule
+$\omega$&1.0&1.1&1.2&1.3&1.4&1.5&1.6&1.7&1.8&1.9\\\midrule
+课件原表&22&17&12&11&14&17&23&33&53&109\\
+所示阈值复算&10&8&6&4&5&7&8&12&20&42\\\bottomrule
+\end{tabular}\end{table}
+例如 $\omega=1$ 的首轮为 $(-1/4,-5/16,-25/64,-125/256)^{\mathsf T}$。
+复算按每次完整更新后检查所示2范数，未逐轮人为截断。
+\teacherdiff\ 教材例6.8（页176--177）同类表使用另一误差阈值，数据也不同，不能混表。
+课件在所试的十个参数中称1.3“最佳”，这只说明这组离散比较的结果，不能据此断定所有实数参数上的最优值恰为1.3。
+本节仅保留课上展示的数据与公式，不收数值实验程序。
+\todo{待核对：课件SOR次数表实际采用的范数、阈值、计数与舍入规则；原表与标题所示条件不能复现。}
+\end{example}
+
+\section{谱半径与矩阵幂的极限}\label{ch06-sec03-spectrum}
+\begin{definition}[特征值、谱与谱半径]\label{ch06-sec03-def-spectrum}
+设 $C$ 为 $n$ 阶方阵。若存在 $u\ne0$ 使 $Cu=\lambda u$，则 $\lambda$ 为特征值，
+$u$ 为相应特征向量。特征值为 $\det(\lambda I-C)=0$ 的根，可为复数。
+全体特征值构成矩阵的谱，谱半径定义为
+\begin{equation}\label{ch06-sec03-eq-radius}
+ \rho(C)=\max_{1\le i\le n}|\lambda_i|.
+\end{equation}
+\end{definition}
+谱半径是先取模再取最大值，不是“最大的实特征值”，也不是行列式。
+按代数重数列出特征值时，$\det C=\prod_i\lambda_i$，因而
+$|\det C|=\prod_i|\lambda_i|$；行列式过小不保证所有特征值的模都小于1。
+
+\begin{proposition}[谱半径的基本性质]\label{ch06-sec03-prop-properties}
+有 $\rho(C)\ge0$，且对正整数 $k$，
+\begin{equation}\label{ch06-sec03-eq-radius-power}
+ \rho(C^k)=\rho(C)^k.
+\end{equation}
+对任意由向量范数诱导的矩阵范数，有
+\begin{equation}\label{ch06-sec03-eq-radius-norm}
+ \rho(C)\le\|C\|.
+\end{equation}
+\end{proposition}
+\begin{proof}
+若 $Cu=\lambda u$，反复作用得 $C^ku=\lambda^ku$；$C^k$ 的特征值为各 $\lambda_i^k$，
+从而最大模为 $\rho(C)^k$。这里使用课堂回顾的矩阵幂特征值性质，不要求 $C$ 可对角化。
+又对任意特征对 $Cu=\lambda u$，由诱导范数的相容性，
+\[
+ |\lambda|\|u\|=\|\lambda u\|=\|Cu\|\le\|C\|\|u\|.
+\]
+因 $u\ne0$，约去 $\|u\|$，对所有特征值取最大值得证。
+\end{proof}
+\begin{remark}[实矩阵的复特征值]\label{ch06-sec03-rem-complex}
+上述特征向量证明在复数域上理解范数。对实矩阵以及只在实空间给定的诱导范数，结论同样成立。
+可将实向量范数扩张为
+$\|z\|_{\mathbb C}=\max_\theta\|\operatorname{Re}(\econst^{\mathrm i\theta}z)\|_{\mathbb R}$；
+它与原范数在实向量上一致，且实矩阵在此扩张下的诱导范数与原值相同，故仍可使用上述证明。
+这是补齐复特征值情形的数学说明，不另列为老师考试要求。
+\end{remark}
+
+\begin{lemma}[可任意接近谱半径的矩阵范数]\label{ch06-sec03-lem-epsilon}
+给定方阵 $C$，对每个 $\varepsilon>0$，存在一种矩阵范数 $\|\cdot\|_\varepsilon$，使
+\begin{equation}\label{ch06-sec03-eq-epsilon}
+ \rho(C)\le\|C\|_\varepsilon\le\rho(C)+\varepsilon.
+\end{equation}
+\end{lemma}
+课件6-3第6张明确标“证明省略”；本章保留结论供后续证明调用，不另补长篇证明，
+也不把“课件略证”改写成“老师明确说不考”。
+\todo{待核对：此证明是否要求掌握？课件只标证明省略，未找到免考的明确教师原话。}
+\begin{remark}[接近不等于一定能取到]\label{ch06-sec03-rem-equality}
+上式中的范数可以依赖于 $C,\varepsilon$，不表示固定的1、2或无穷范数都能取到等号。
+一般不能保证存在 $\|C\|=\rho(C)$ 的矩阵范数；例如非零幂零矩阵的谱半径为0，但任何范数都严格为正。
+实对称矩阵则有 $\|C\|_2=\rho(C)$。
+\end{remark}
+
+\begin{theorem}[矩阵幂趋零的充要条件]\label{ch06-sec03-thm-power-zero}
+对方阵 $C$，有
+\begin{equation}\label{ch06-sec03-eq-power-zero}
+ \lim_{k\to\infty}C^k=0\quad\Longleftrightarrow\quad\rho(C)<1.
+\end{equation}
+\end{theorem}
+\begin{proof}
+必要性：由\cref{ch06-sec03-prop-properties}，
+$0\le\rho(C)^k=\rho(C^k)\le\|C^k\|\to0$。
+非负常数的幂趋零只可能在该常数小于1时发生，故 $\rho(C)<1$。
+
+充分性：若 $\rho(C)<1$，取 $\varepsilon=(1-\rho(C))/2>0$。
+由\cref{ch06-sec03-lem-epsilon}，存在范数使
+\[
+ \|C\|_\varepsilon\le\frac{1+\rho(C)}2=:q<1.
+\]
+矩阵范数的次乘性给出 $\|C^k\|_\varepsilon\le\|C\|_\varepsilon^k\le q^k\to0$。
+因此 $C^k\to0$；有限维范数等价说明换用其他固定范数仍得到同一极限。
+\end{proof}
+该证明按12月1日两段记录衔接，必要性与充分性均保留，不能只记一个方向。
+
+\section{迭代收敛的充要条件与实用判据}\label{ch06-sec04-convergence}
+\begin{theorem}[定常迭代收敛定理]\label{ch06-sec04-thm-convergence}
+对给定 $B$，以下两项等价：
+\begin{enumerate}[leftmargin=2em]
+\item 对每个 $f$，\cref{ch06-sec01-eq-iteration}从任意初值均收敛到方程 $x=Bx+f$ 的同一个唯一解；
+\item $\rho(B)<1$。
+\end{enumerate}
+对于已知有唯一解的同解迭代形式，只固定该右端 $f$，对任意初值收敛到该解，也与 $\rho(B)<1$ 等价。
+\end{theorem}
+\begin{proof}
+先证充分性。若 $\rho(B)<1$，则1不是 $B$ 的特征值，$\det(I-B)\ne0$。
+所以 $x^*=(I-B)^{-1}f$ 存在且唯一，满足 $x^*=Bx^*+f$。
+令 $e^{(k)}=x^{(k)}-x^*$，相减得
+\begin{equation}\label{ch06-sec04-eq-error}
+ e^{(k+1)}=Be^{(k)},\qquad e^{(k)}=B^ke^{(0)}.
+\end{equation}
+由\cref{ch06-sec03-thm-power-zero}，$B^k\to0$，故任意 $e^{(0)}$ 都满足 $e^{(k)}\to0$。
+
+再证必要性。固定一个右端及其共同极限 $x^*$；极限代入迭代式得 $x^*=Bx^*+f$。
+由\cref{ch06-sec04-eq-error}，任意初值都给出 $B^k(x^{(0)}-x^*)\to0$。
+分别取 $x^{(0)}=x^*+e_j$（$e_j$ 是第 $j$ 个标准基向量），
+便得 $B^ke_j\to0$，即 $B^k$ 每一列趋零，因而 $B^k\to0$。
+再由\cref{ch06-sec03-thm-power-zero}得 $\rho(B)<1$。
+\end{proof}
+\begin{noteattention}
+课件第9张将“序列收敛”写得简略，证明中实际使用的是共同极限和唯一不动点。
+若只要求每个序列有各自的某个极限，而不要求为共同解，则 $B=I,f=0$ 即是反例。
+本章采用\cref{ch06-sec01-def-iteration}的求解意义，避免把量词漏掉。
+\end{noteattention}
+
+\begin{corollary}[范数充分条件]\label{ch06-sec04-cor-norm}
+若某一种诱导矩阵范数满足 $\|B\|<1$，则迭代法收敛。
+\end{corollary}
+\begin{proof}
+因为 $\rho(B)\le\|B\|<1$，应用\cref{ch06-sec04-thm-convergence}即得。
+\end{proof}
+这里是“找到一种即可”，不是要求每一种范数都小于1。
+若 $\|B\|_1$、$\|B\|_\infty$ 都不小于1，只能说这两次充分判定未成功，不能判发散。
+误差的演化由\cref{ch06-sec04-eq-error}决定；有限步误差可能先放大，不能把渐近收敛误写成每轮误差都严格下降。
+本章不将教材另列的先验、后验界及渐近速度补成老师已讲的内容。
+
+\begin{theorem}[松弛法收敛的必要条件]\label{ch06-sec04-thm-omega}
+若实参数松弛法按任意初值的意义收敛，则 $0<\omega<2$。
+\end{theorem}
+\begin{proof}
+由\cref{ch06-sec02-eq-sor-matrix}及三角矩阵行列式，
+\begin{equation}\label{ch06-sec04-eq-det-sor}
+ \det B_\omega=
+ \frac{\det[(1-\omega)D+\omega U]}{\det(D-\omega L)}
+ =\frac{(1-\omega)^n\prod_i a_{ii}}{\prod_i a_{ii}}=(1-\omega)^n.
+\end{equation}
+若 $\rho(B_\omega)<1$，则所有特征值的模小于1，从而
+$|1-\omega|^n=|\det B_\omega|=\prod_i|\lambda_i|<1$。
+于是 $|1-\omega|<1$，即 $0<\omega<2$。
+\end{proof}
+一般情形下，这只是必要条件；$\omega=2.5$ 可直接排除，$\omega=1.5$ 则还要看矩阵。
+例如\cref{ch06-sec01-ex-divergence}的系数矩阵
+$A=\bigl(\begin{smallmatrix}1&-2\\-3&1\end{smallmatrix}\bigr)$，取 $\omega=1.5$ 时
+$B_\omega=\bigl(\begin{smallmatrix}-1/2&3\\-9/4&13\end{smallmatrix}\bigr)$，
+其迹为 $25/2$，必有特征值的模大于1，故区间内仍可不收敛。
+这是必要条件不能倒用的复算说明。
+
+\subsection{由系数矩阵直接判定}\label{ch06-sec04-coefficient}
+\begin{definition}[严格与弱对角占优]\label{ch06-sec04-def-dd}
+若对所有行 $i$ 均有
+\begin{equation}\label{ch06-sec04-eq-dd}
+ |a_{ii}|\ge\sum_{j\ne i}|a_{ij}|,
+\end{equation}
+且至少一行严格大于，按本课程的叫法称为弱对角占优阵。
+若每一行都严格大于，称严格对角占优阵，也叫强对角占优阵。
+\end{definition}
+例如课件第21张的
+\[
+ C=\begin{pmatrix}10&-1&-2\\-1&10&-2\\-1&-1&5\end{pmatrix},\qquad
+ T=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}
+\]
+分别为严格占优、非严格但满足本课程约定的弱占优。
+某些教材把全为等号也纳入“弱占优”；本章保留老师用语，使用收敛定理时仍不能漏掉至少一行严格的条件。
+
+\begin{definition}[可约与不可约]\label{ch06-sec04-def-irreducible}
+若存在置换矩阵 $P$，使同时交换对应行、列后
+\begin{equation}\label{ch06-sec04-eq-reducible}
+ P^{\mathsf T}AP=\begin{pmatrix}A_{11}&A_{12}\\0&A_{22}\end{pmatrix},
+\end{equation}
+其中两个对角方块均为正阶方阵，则称 $A$ 可约；否则称不可约。
+\end{definition}
+这是分块上三角形式，“对应行列一起换”不能误成只换行；这也不同于后文为改变迭代收敛性而作的方程换序。
+零元素少只是课堂直觉，不能代替定义。
+课件第23张给出的
+\[
+ R=\begin{pmatrix}1&1&0\\1&1&0\\0&1&2\end{pmatrix}
+ \longmapsto\begin{pmatrix}2&1&0\\0&1&1\\0&1&1\end{pmatrix}
+\]
+通过同时交换第1、3行及对应列成为上述形式，故可约；
+$\bigl(\begin{smallmatrix}1&2&-2\\1&1&1\\2&2&1\end{smallmatrix}\bigr)$ 非对角元素全非零，任何非平凡分组的左下块均不可能为零，故不可约。
+
+\begin{theorem}[课堂使用的结构性充分条件]\label{ch06-sec04-thm-criteria}
+在三种格式已定义的前提下，下列结论成立。
+\begin{enumerate}[leftmargin=2em]
+\item $A$ 严格对角占优，或不可约且弱对角占优：雅可比、高斯—赛德尔均收敛。
+\item $A$ 严格对角占优且 $0<\omega\le1$：松弛法收敛。
+\item $A$ 实对称正定：高斯—赛德尔收敛；松弛法收敛当且仅当 $0<\omega<2$。
+\end{enumerate}
+\end{theorem}
+课件6-3第24张及12月1日后段45--48分列出上述判据，12月3日复习再次使用。
+课堂未展开这些结构判据的长证明，本章先保留完整条件与结论；
+12月1日49:13--49:22出现学生之间“不证明、直接用”的对话，不能冒充老师明确免考。
+\todo{待核对：此证明是否要求掌握？结构判据的各项证明未见教师明确逐项宣布免考。}
+
+\begin{table}[H]\centering
+\caption{先看系数矩阵时可直接得到的结论}\label{ch06-sec04-tab-criteria}
+\begin{tabularx}{\linewidth}{@{}p{.34\linewidth}p{.16\linewidth}p{.16\linewidth}Y@{}}\toprule
+$A$ 的已知性质&雅可比&高斯—赛德尔&松弛法\\\midrule
+严格对角占优&收敛&收敛&$0<\omega\le1$ 保证收敛\\
+不可约弱对角占优&收敛&收敛&本条未给一般参数结论\\
+实对称正定&本条不能保证&收敛&恰在 $0<\omega<2$ 收敛\\\bottomrule
+\end{tabularx}\end{table}
+不能由“某条未给结论”直接判不收敛。实际解题先尝试\cref{ch06-sec04-thm-criteria}，
+不成功再尝试\cref{ch06-sec04-cor-norm}，最后回到\cref{ch06-sec04-thm-convergence}。
+
+\section{课堂综合例题与反例}\label{ch06-sec05-examples}
+\subsection{雅可比收敛而高斯—赛德尔不收敛}\label{ch06-sec05-unequal}
+\begin{example}[不能把新值策略当作普遍保证]\label{ch06-sec05-ex-nilpotent}
+课件6-3第15--18张给出
+\[
+ A=\begin{pmatrix}1&2&-2\\1&1&1\\2&2&1\end{pmatrix},\quad
+ b=\begin{pmatrix}1\\2\\3\end{pmatrix},\quad
+ D=I,\quad L=\begin{pmatrix}0&0&0\\-1&0&0\\-2&-2&0\end{pmatrix},\quad
+ U=\begin{pmatrix}0&-2&2\\0&0&-1\\0&0&0\end{pmatrix}.
+\]
+雅可比迭代矩阵为
+\[
+ B_J=\begin{pmatrix}0&-2&2\\-1&0&-1\\-2&-2&0\end{pmatrix}.
+\]
+直接展开其特征行列式：
+\[
+ \det(\lambda I-B_J)=
+ \begin{vmatrix}\lambda&2&-2\\1&\lambda&1\\2&2&\lambda\end{vmatrix}
+ =\lambda(\lambda^2-2)-2(\lambda-2)-2(2-2\lambda)=\lambda^3.
+\]
+故 $\rho(B_J)=0<1$，雅可比收敛。再算
+\[
+ (D-L)^{-1}=\begin{pmatrix}1&0&0\\-1&1&0\\0&-2&1\end{pmatrix},\quad
+ B_{GS}=(D-L)^{-1}U=
+ \begin{pmatrix}0&-2&2\\0&2&-3\\0&0&2\end{pmatrix}.
+\]
+其特征多项式为 $\lambda(\lambda-2)^2$，所以 $\rho(B_{GS})=2>1$，高斯—赛德尔不收敛。
+课件第18张沿用字母时把该谱半径写成 $\rho(B)$，本章统一标 $\rho(B_{GS})$。
+\end{example}
+作为计算核对，零初值的雅可比三轮依次为 $(1,2,3)^{\mathsf T}$、
+$(3,-2,-3)^{\mathsf T}$、$(-1,2,1)^{\mathsf T}=x^*$；$B_J^3=0$。
+这也说明某些固定范数大于1，仍可收敛，甚至有限步到达精确解。
+
+\subsection{对称正定不能保证雅可比收敛}\label{ch06-sec05-spd}
+\begin{example}[三种方法的收敛性判断]\label{ch06-sec05-ex-spd}
+课件6-3第26--28张、12月3日复习使用
+\[
+ A=\begin{pmatrix}1&1/2&1/2\\1/2&1&1/2\\1/2&1/2&1\end{pmatrix}.
+\]
+每行对角元的绝对值恰等于其余元素绝对值之和，不满足本课程至少一行严格的弱占优约定。
+但 $A=A^{\mathsf T}$，顺序主子式为 $1,3/4,1/2$，全为正，故正定。
+因此高斯—赛德尔收敛；松弛法恰在 $0<\omega<2$ 收敛。
+雅可比要另判：
+\[
+ B_J=\begin{pmatrix}0&-1/2&-1/2\\-1/2&0&-1/2\\-1/2&-1/2&0\end{pmatrix},
+ \qquad\|B_J\|_1=\|B_J\|_\infty=1.
+\]
+范数等于1不能直接判定，继续求
+\[
+ \det(\lambda I-B_J)=(\lambda-1/2)^2(\lambda+1),
+ \qquad\rho(B_J)=1.
+\]
+所以雅可比不满足任意初值收敛的要求。例如误差初值为 $(1,1,1)^{\mathsf T}$ 时，误差逐轮变号而不趋零。
+\end{example}
+\teacherdiff\ 自动摘要把本例的特征值 $-1$ 识别成“7”；课件公式、直接代入和特征多项式一致给出 $-1,1/2,1/2$。
+12月3日课堂要求回答时分别写明高斯—赛德尔和松弛法的结论，不只用一句“松弛包含高斯—赛德尔”代替两项答案。
+
+\subsection{改变方程顺序可以改变收敛性}\label{ch06-sec05-reorder}
+\begin{example}[同解不等于同一迭代矩阵]\label{ch06-sec05-ex-row-swap}
+课件6-3第29--30张取
+\[
+ A=\begin{pmatrix}3&-10\\9&-4\end{pmatrix},\qquad
+ B_J=\begin{pmatrix}0&10/3\\9/4&0\end{pmatrix},\quad
+ B_{GS}=\begin{pmatrix}0&10/3\\0&15/2\end{pmatrix}.
+\]
+分别有 $\rho(B_J)=\sqrt{30}/2>1$、$\rho(B_{GS})=15/2>1$，两法均不收敛。
+交换两个方程，必须同时交换右端分量：
+\[
+ A'=\begin{pmatrix}9&-4\\3&-10\end{pmatrix},\qquad
+ b'=\binom{b_2}{b_1}.
+\]
+原方程组与 $A'x=b'$ 同解，而 $9>4,10>3$，新系数矩阵严格对角占优，故两法均收敛。
+也可直接核验新谱半径为 $\sqrt{2/15}$ 和 $2/15$。
+\teacherdiff\ 第29张嵌入图的 $B_J$ 把两个非对角元素均写成负号；
+按所示 $A$ 和 $B_J=I-D^{-1}A$ 应均为正。两符号同时错未改变本例谱半径，不能因此保留错误矩阵。
+\todo{待核对：换序例课件雅可比矩阵的两个符号；正文按所示系数矩阵更正。}
+\end{example}
+课堂所说“想办法换成有特殊性质的矩阵”，是在具体例题中寻找有效改写，不是说任意矩阵仅靠换行都能变为严格占优或对称正定。
+
+\subsection{二阶情形的共同敛散性证明}\label{ch06-sec05-two-dimensional}
+\begin{proposition}[二阶雅可比与高斯—赛德尔的关系]\label{ch06-sec05-prop-two-dimensional}
+设 $A=(a_{ij})$ 为二阶方阵，$a_{11}a_{22}\ne0$，记
+$q=a_{12}a_{21}/(a_{11}a_{22})$。则
+\begin{equation}\label{ch06-sec05-eq-two-radii}
+ \rho(B_J)=\sqrt{|q|},\qquad \rho(B_{GS})=|q|=\rho(B_J)^2.
+\end{equation}
+因此两法在本章任意初值的求解意义下同时收敛或同时不收敛。
+\end{proposition}
+\begin{proof}
+写出
+\[
+ B_J=\begin{pmatrix}0&-a_{12}/a_{11}\\-a_{21}/a_{22}&0\end{pmatrix},
+ \quad\det(\lambda I-B_J)=\lambda^2-q.
+\]
+无论 $q$ 正、负或为0，两根的最大模都是 $\sqrt{|q|}$。
+再用本轮第一分量代入第二式，或用 $(D-L)^{-1}U$，得
+\[
+ B_{GS}=\begin{pmatrix}0&-a_{12}/a_{11}\\0&q\end{pmatrix},
+ \quad\det(\lambda I-B_{GS})=\lambda(\lambda-q).
+\]
+于是谱半径为 $|q|$。两个谱半径同时小于1、同时等于1或同时大于1，
+结合\cref{ch06-sec04-thm-convergence}即得结论。
+\end{proof}
+注意“同时不收敛”不是每个初值均发散，也不把这种二阶关系推广到高阶。
+若 $q=1$，原矩阵奇异，不能声称对每个右端有唯一解；在研究唯一解的场景应先排除这种情况。
+老师12月3日12:23明确以此说明可能的证明、推导题型。
+
+\newpage
+\subsection{含参数例题：完整范围必须用充要条件}\label{ch06-sec05-parameter}
+\begin{example}[课件矩阵与课件答案存在实质冲突]\label{ch06-sec05-ex-parameter}
+课件6-3第33--34张写
+\begin{equation}\label{ch06-sec05-eq-parameter-matrix}
+ A=\begin{pmatrix}a&1&3\\1&a&2\\-3&2&a\end{pmatrix},\qquad
+ B_J=\begin{pmatrix}0&-1/a&-3/a\\-1/a&0&-2/a\\3/a&-2/a&0\end{pmatrix},\quad a\ne0.
+\end{equation}
+按所示矩阵逐项展开，令 $t=a\lambda$，有
+\begin{align}
+ \det(\lambda I-B_J)
+ &=\frac{1}{a^3}\begin{vmatrix}t&1&3\\1&t&2\\-3&2&t\end{vmatrix}\notag\\
+ &=\frac{t(t^2-4)-(t+6)+3(2+3t)}{a^3}
+ =\lambda\left(\lambda^2+\frac4{a^2}\right).
+ \label{ch06-sec05-eq-parameter-char}
+\end{align}
+故特征值为 $0,\pm2\mathrm i/a$，谱半径为 $2/|a|$。按这一题面，准确结论是
+\begin{equation}\label{ch06-sec05-eq-parameter-answer}
+ \rho(B_J)<1\quad\Longleftrightarrow\quad |a|>2.
+\end{equation}
+这里 $a\ne0$ 已被 $|a|>2$ 包含，且 $\det A=a(a^2+4)\ne0$。
+只用严格对角占优会得到 $|a|>5$，它只是充分范围，会漏掉实际收敛的参数。
+
+\teacherdiff\ 原课件给出 $\rho(B_J)=4/|a|$、$|a|>4$，12月3日17:39也说
+“$a$的绝对值大于4”。这些数值与当前显示的矩阵不相容；正文不能把它们当作该矩阵的正确答案。
+老师“求全部参数用谱半径充要条件”的方法要求保留，原矩阵或原答案哪项有误留待确认。
+\todo{待核对：含参数例题题面或答案。按现有矩阵应为 $|a|>2$；课件与课堂说 $|a|>4$，不得强行拼接。}
+\end{example}
+
+\section{本章小结、必记结论与考试要求}\label{ch06-sec06-review}
+\subsection{本章小结与公式表}\label{ch06-sec06-summary}
+三种格式的差别在于右端使用哪些轮次的分量；矩阵形式把同解变形统一起来。
+收敛的核心是任意初始误差在反复乘 $B$ 后趋零，即 $B^k\to0$，等价于 $\rho(B)<1$。
+结构性条件减少计算，但不满足充分条件不代表不收敛；松弛因子的必要区间也不能倒用。
+
+\begin{table}[H]\centering
+\caption{本章必记结论与使用前提（不自动等同全部背诵要求）}\label{ch06-sec06-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}Y@{}}\toprule
+对象&公式与限制\\\midrule
+统一迭代&$x^{(k+1)}=Bx^{(k)}+f$，须核对与原方程同解。\\
+分裂约定&$A=D-L-U$，$L,U$ 是严格三角部分的相反数。\\
+雅可比&$B_J=D^{-1}(L+U)$，$f_J=D^{-1}b$。\\
+高斯—赛德尔&$B_{GS}=(D-L)^{-1}U$，$f_{GS}=(D-L)^{-1}b$。\\
+松弛&$B_\omega=(D-\omega L)^{-1}[(1-\omega)D+\omega U]$，
+$f_\omega=\omega(D-\omega L)^{-1}b$。\\
+误差与判据&$e^{(k)}=B^ke^{(0)}$；$B^k\to0\Longleftrightarrow\rho(B)<1$；
+对任意初值收敛到共同解的含义不可漏。\\
+范数与谱半径&$\rho(B)\le\|B\|$；找到一种 $\|B\|<1$ 足够，某固定范数不小于1不能排除收敛。\\
+松弛因子&一般收敛必有 $0<\omega<2$；实对称正定时此区间又充分。\\
+二阶关系&$\rho(B_{GS})=\rho(B_J)^2=|a_{12}a_{21}/(a_{11}a_{22})|$。\\\bottomrule
+\end{tabularx}\end{table}
+结构判据另见\cref{ch06-sec04-tab-criteria}；公式的使用不能略去 $a_{ii}\ne0$，也不能把 $\rho(A)$ 当作 $\rho(B)$。
+
+\subsection{考点与考试要求}\label{ch06-sec06-exam}
+\begin{examnote}
+\teacherexam\ 以下只汇总教师本人明确说过的考试信息，分别标明原始转写时间；自动摘要、学生对话和作业安排不冒充考试规定。
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{三种变形、分量式与矩阵式。}11月30日首段16:01--16:34要求知道三种变形怎么来，必须写出迭代矩阵；
+23:17要求一般形式也能写出。《考核标准》第5页记“推导矩阵形式、写出迭代阵，三种”。
+12月3日20:25明确说“考试重点也是”，接着说“肯定是让你推导矩阵形式的”。保留这句话的重点强度。
+\item \textbf{给矩阵判断一种或若干方法是否收敛。}12月3日05:06说后面的例题“原来都考过”；
+21:14说一般会指定判断某一种或两种方法。先看 $A$，再看 $B$；
+12月1日后段35:27提醒考试不要一上来就算三个谱半径，须灵活使用充分条件。
+\item \textbf{改变不收敛的格式。}12月3日08:02--11:40在考试题型语境中讲：
+原格式不收敛时，可改变方程顺序，构造同解且收敛的格式。不能只换系数行而不换右端。
+\item \textbf{二阶共同收敛的证明或推导。}12月3日11:40--12:23说可能有证明题或推导，
+以 $a_{11}a_{22}\ne0$ 的二阶雅可比、高斯—赛德尔共同敛散性为例；完整证明见\cref{ch06-sec05-prop-two-dimensional}。
+\item \textbf{含参数的全部收敛范围。}12月3日16:19明确指出严格对角占优只是充分条件，
+题目要求全部范围必须用谱半径的充要条件；21:14--21:48再次说明给格式、带参数、求范围的题型。
+本章保留此考试方法要求；课件示例答案的数学冲突见\cref{ch06-sec05-ex-parameter}，不将错误数值当成应背答案。
+\item \textbf{少量实际迭代计算。}12月3日21:48说后续可能要求“迭代两次”，应按题目算对。
+这是当时举例的题型提示，不扩张成所有题永远只算两轮的规则。
+\item \textbf{松弛因子必要条件的填空或大题提示。}12月1日后段30:56明确说考试填空或大题可能问
+$\omega=2.5$ 和 $\omega=1.5$ 的敛散性；前者一定不能保证任意初值收敛，后者仅凭因子不能判定。
+《考核标准》第5页有同一记录；不能回答“只要在 $(0,2)$ 内就收敛”。
+\item \textbf{未明确的细则。}每一定理的书面证明要求、完整背诵清单、分值与专门误差界、稳定性、收敛阶题是否考，
+现有明确发言未逐项给全，不根据一般考试经验补写。
+\todo{待核对：各定理证明及公式背诵的具体考试要求；课件略证不能自动判免考。}
+\end{enumerate}
+\end{examnote}
+总体闭卷、计算器等沿用全书考试总表中已有明确记录；12月3日后半讨论的考试时间仍是协商语境，
+不将其整理成已经正式确定的日程。本章未发现新缺课；若后续补证实有缺失窗口，相关考试信息应标
+\texttt{\textbackslash todo\{待核对：缺课，老师考试要求未知\}}，不能移用相邻课的要求。
+
+\subsection{课堂作业与讲评记录}\label{ch06-sec06-homework}
+\begin{exercise}[已有作业的安排，不新编自测题]\label{ch06-sec06-exercise-assigned}
+课件6-3第35张列第1、2、7、8题。12月3日18:35--19:56口头调整为：
+第1题第1小问只考虑收敛性、第2小问迭代不做（提到手算最多体会两步）；第2题做第1小题；
+第3题再做共同敛散性的证明；第4、5题为参数问题；第6题第1问补做两种方法均收敛；
+第7、8题不做；第9题为参数问题。口头清点表明需处理第1(1)、2(1)、3、4、5、6(1)、9，
+但题号跨教材版次必须以题面为准。
+\todo{待核对：最终作业题号与所持教材版次逐题对应；不得将取消作业推定为对应知识免考。}
+\end{exercise}
+
+\subsection{易错点与常见误区}\label{ch06-sec06-pitfalls}
+\begin{noteattention}
+\begin{enumerate}[leftmargin=2em]
+\item 同解变形不是任意改方程；方程换行时右端跟随，未知量换序与方程换序要分清。
+\item 雅可比全部用旧值；高斯—赛德尔和松弛格式分别按本轮顺序使用新值，不可错用上下标。
+\item 本章 $L,U$ 有负号约定；$D$ 可逆不要求所有原矩阵元素非零。
+\item 对 $\rho(B)$ 判定，不对 $\rho(A)$ 判定；先取特征值模，复根也必须考虑。
+\item 行列式模小于1只约束特征值模的乘积，不等于谱半径小于1。
+\item 固定范数等于或大于1不足以判不收敛；特别是边界 $\rho(B)=1$，才确实不满足本章共同解收敛要求。
+\item $0<\omega<2$ 一般只必要；“对称正定”或其他明确条件不能漏。
+\item 不可约弱占优要两个条件一起验证；只见矩阵有零不说明可约，只见零少也不能代替证明。
+\item 对称正定保证高斯—赛德尔与适当松弛，不能顺带判雅可比；二阶关系不能推广到任意阶。
+\item “不收敛的方法”仍可能有特殊收敛初值；“收敛”也不保证每一轮误差都减小。
+\item 参数完整范围不能只给严格占优的充分子范围；当前含参课件答案存在冲突，应以所示题面严谨计算并保留TODO。
+\item 课堂“更快”“最佳”的表述须带具体例题与比较范围，不把单个表格推广为一般定理。
+\end{enumerate}
+\end{noteattention}
+
+\subsection{术语表}\label{ch06-sec06-terms}
+\begin{table}[H]\centering
+\caption{本章术语及必要英文对照}\label{ch06-sec06-tab-terms}
+\begin{tabularx}{\linewidth}{@{}p{.43\linewidth}Y@{}}\toprule
+中文&英文\\\midrule
+定常迭代／迭代矩阵&stationary iteration / iteration matrix\\
+雅可比迭代&Jacobi iteration\\
+高斯—赛德尔迭代&Gauss--Seidel iteration\\
+松弛因子／低松弛&relaxation parameter / under-relaxation\\
+逐次超松弛（课堂简称超松弛）&successive over-relaxation (SOR)\\
+矩阵分裂&matrix splitting\\
+特征值／特征向量&eigenvalue / eigenvector\\
+谱／谱半径&spectrum / spectral radius\\
+严格（强）对角占优&strict diagonal dominance\\
+弱对角占优&weak diagonal dominance\\
+可约／不可约&reducible / irreducible\\
+对称正定&symmetric positive definite\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{教材对应、材料差异与待核对清单}\label{ch06-sec07-sources}
+\begin{table}[H]\centering
+\caption{第六章材料对应}\label{ch06-sec07-tab-sources}
+\begin{tabularx}{\linewidth}{@{}p{.16\linewidth}p{.41\linewidth}Y@{}}\toprule
+本章位置&课件与课堂&第6版教材印刷页\\\midrule
+§6.1&6-1全部8张；11月30日首段；向量、矩阵收敛作回顾&§6.1.1--6.1.2，页164--167。\\
+§6.2&6-2全部24张；11月30日两段；手写40--43页含板书&§6.2.1--6.2.2，页171--173；§6.3.1及例6.8，页175--177。\\
+§6.3&6-3第2--8张；12月1日两段相接；手写44--45页&§6.1.2--6.1.3，页166--168；谱半径基础承接第五章范数。\\
+§6.4&6-3第9--14、19--25张；12月1日后段&§6.1.3页168--169，§6.2.3页173--175，§6.3.2页177--178。\\
+§6.5&6-3第15--18、26--34张；12月3日首段05--18分&课堂例题优先；换序例另见页175文字。含参数例冲突另列。\\
+§6.6&6-3第35张；12月3日18:35--22:28；考核标准5页&作业按课堂口头调整，不以跨版题号代替题面。\\\bottomrule
+\end{tabularx}\end{table}
+教材“解线性方程组的迭代法”的结构与课堂标题节号不同，不能将本笔记§6.3误当教材§6.3。
+教材§6.3.3块迭代及§6.4共轭梯度在本轮未讲／待后续，不展开；教材页170的收敛速度与页169的额外误差界不作无依据扩写。
+
+\begin{enumerate}[leftmargin=2em]
+\item 迭代末位与舍入规则：见\cref{ch06-sec02-ex-three,ch06-sec02-ex-gs}。
+\item SOR原次数表实际停止条件：见\cref{ch06-sec02-ex-sor-table}。
+\item 换序例雅可比矩阵的两个符号：见\cref{ch06-sec05-ex-row-swap}。
+\item 含参例 $|a|>2$ 与原记录 $|a|>4$ 的冲突：见\cref{ch06-sec05-ex-parameter}。
+\item 引理及结构判据的证明要求：见\cref{ch06-sec03-lem-epsilon,ch06-sec04-thm-criteria}。
+\item 作业跨版本对应：见\cref{ch06-sec06-exercise-assigned}。
+\end{enumerate}
