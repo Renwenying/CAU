@@ -1,0 +1,831 @@
+\addtocontents{toc}{\protect\Needspace{5\protect\baselineskip}}
+\chapter{Orientation, Integration and Stokes' Theorem}
+\label{ch10-orientation-stokes}
+
+\noindent\textbf{本章导读。}
+第八章的外微分作用于形式，第九章的李导数比较邻近点的张量；本章把形式与积分联系起来。
+orientation（定向）先解决顶次形式的正负选择，pullback（拉回）再把积分转到欧氏区域。
+对低次形式，我们不直接给流形上的任意子集规定积分，而是使用带参数和符号的 smooth singular simplex（光滑奇异单形）与 chain（链）。
+Stokes' theorem I（Stokes 第一形式）把形式上的 $d$ 与链上的 boundary operator（边缘算子）$\partial$ 配成等式。
+
+\noindent\textbf{课堂顺序说明。}
+11 月 27 日第一份长记录在李导数之后开始定向，强调其定义不依赖外部空间的法向量。
+续课从顶次外幂去零的两个分支出发，讲正有序基、保定向映射、三种等价刻画与单位分解构造，随后解释换元公式的绝对值及单形。
+末段短记录从边缘定义接续，布置面映射恒等式和 $\partial^2=0$ 的证明，陈述 Stokes I，并把 Stokes II 留作自读。
+正文依此主线组织，在欧氏积分之后补入全局顶次形式积分的良定义，以便说明单位分解的第二个用途；该部分及 Stokes 的完整证明明确作为教材补足。
+手写第 135 页上半的李导数展开属于第九章，下半的定向构造和第 136 页的链复形、Stokes I 属于本章。
+
+\begin{keyidea}{知识地图}
+一维顶次外幂的正半线 $\longrightarrow$ 连贯的定向选择
+$\longleftrightarrow$ 正 Jacobian 坐标覆盖 $\longleftrightarrow$ 处处非零顶次形式；
+欧氏积分与换元 $\longrightarrow$ 单位分解下的顶次积分／拉回下的链积分；
+单形的面 $\longrightarrow\partial^2=0$，配合 $d^2=0$，得到
+$\displaystyle\int_Cd\omega=\int_{\partial C}\omega$。
+\end{keyidea}
+
+本章除单形、点值和零维边界的另行约定外，定向与坐标的讨论取 $n\ge1$。
+流形沿用 Hausdorff、第二可数及光滑约定。$\Omega_c^n(M)$ 表示紧支集光滑 $n$ 形式。
+紧支集限制用于非紧流形上的全局积分；有限链的像本身紧，不要求形式在整个流形上有紧支集。
+
+\Needspace{18\baselineskip}
+\section{Orientations of Vector Spaces and Tangent Spaces}
+\label{ch10-sec01-linear}
+
+\begin{definition}[Orientation of a vector space]\label{ch10-sec01-def-orientation}
+Let $V$ be a real vector space of dimension $n\ge1$.
+An orientation of $V$ is a choice of a connected component of $\Lambda^nV\setminus\{0\}$.
+An ordered basis $(v_1,\ldots,v_n)$ is positively oriented if $v_1\wedge\cdots\wedge v_n$ belongs to the chosen component.
+The dual orientation on $V^*$ is the component containing $v^1\wedge\cdots\wedge v^n$ for every positively oriented basis and its dual basis.
+\end{definition}
+
+这里 $\Lambda^nV$ 是一维实线性空间，去掉零后有两个半线。
+选择其中一个，就是把“正”固定下来；不需要先把 $V$ 放进三维空间。
+课堂对切空间常从对偶顶次外幂出发，并把符合已定方向的基称为“有序基”。
+为区别“已排顺序”与“符合定向”，下文写成“正有序基”；其英文用 positively oriented basis。
+
+\begin{proposition}[Determinant criterion]\label{ch10-sec01-prop-determinant}
+If $w_j=\sum_i v_iA^i_j$, then
+\begin{equation}\label{ch10-sec01-eq-determinant}
+w_1\wedge\cdots\wedge w_n=(\det A)v_1\wedge\cdots\wedge v_n,
+\qquad
+w^1\wedge\cdots\wedge w^n=(\det A)^{-1}v^1\wedge\cdots\wedge v^n.
+\end{equation}
+Thus the two bases determine the same orientation if and only if $\det A>0$.
+A linear isomorphism between oriented spaces preserves orientation if and only if its determinant in positive bases is positive.
+\end{proposition}
+\begin{proof}
+把每个 $w_j$ 的线性组合代入外积，含重复 $v_i$ 的项为零；剩余项按置换的符号求和，系数正是 $\det A$。
+对偶基的系数矩阵是 $A^{-\mathsf T}$，其行列式为 $(\det A)^{-1}$，得到第二式。
+正实数倍留在同一半线，负实数倍移到另一半线，所以两个判据一致，也证明对偶定向不依赖所选正基。
+\end{proof}
+
+\begin{example}[Changing a basis]\label{ch10-sec01-ex-basis}
+On $\R^2$ with its standard orientation, $(e_2,e_1)$ is negatively oriented,
+whereas $(2e_1,3e_2)$ and $(-e_1,-e_2)$ are positively oriented.
+\end{example}
+\begin{proof}
+三组基相对标准基的行列式依次为 $-1,6,1$。
+交换两个位置会变号，但同时反向两个向量不变号；所以定向不等于逐个向量都必须指向某个预设方向。
+\end{proof}
+
+\Needspace{13\baselineskip}
+\begin{definition}[Orientation of a manifold]\label{ch10-sec01-def-manifold}
+Put $L=\Lambda^nT^*M$ and let $O$ be its zero section.
+An orientation on $M$ is a choice, at each $p$, of one of the two rays of $L_p\setminus\{0\}$, locally represented by a smooth nowhere-zero section of $L$.
+The manifold is orientable if such a choice exists, and oriented if one has been fixed.
+A tangent basis is positive when the wedge of its dual basis belongs to the chosen ray.
+\end{definition}
+
+“连贯地选择”要求邻域内的选择不跳号；仅在每个纤维分别挑一个非零元素，还不构成流形定向。
+记 $L^+$ 为所选的全部正半线之并，$L^-=-L^+$。
+零截面是 $O=\{0_p:p\in M\}$，不是在所有纤维之间共用的单个零向量。
+
+\begin{definition}[Orientation-preserving maps]\label{ch10-sec01-def-preserving}
+For oriented $n$-manifolds, a smooth map $F:M\to N$ is orientation-preserving if each $dF_p$ sends positive tangent bases to positive bases.
+Equivalently, its top exterior pullback sends positive nonzero covectors at $F(p)$ to positive nonzero covectors at $p$.
+It is orientation-reversing if these signs are negative at every point.
+\end{definition}
+
+此定义包含 $dF_p$ 可逆的要求；奇异映射可能把正顶次形式拉成零，不能因此称为保定向。
+两种说法等价，因为
+$(F^*\nu)_p(v_1,\ldots,v_n)=\nu_{F(p)}(dF_pv_1,\ldots,dF_pv_n)$。
+局部微分同胚的行列式不为零，符号在每个连通分支上恒定；不连通定义域的各分支可能有不同符号。
+
+\Needspace{18\baselineskip}
+\section{Equivalent Criteria for Orientability}
+\label{ch10-sec02-criteria}
+
+\begin{theorem}[Three equivalent criteria]\label{ch10-sec02-thm-criteria}
+For a smooth $n$-manifold $M$, $n\ge1$, the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $M$ is orientable.
+\item $M$ has a covering by local coordinate systems whose transition Jacobians have positive determinant.
+\item There exists $\omega\in\Omega^n(M)$ such that $\omega_p\ne0$ for every $p\in M$.
+\end{enumerate}
+For a fixed orientation, the systems in (b) and the form in (c) may be chosen positive.
+\end{theorem}
+\begin{proof}
+保留课堂 $\text{(a)}\Rightarrow\text{(b)}\Rightarrow\text{(c)}\Rightarrow\text{(a)}$ 的路线。
+
+\textbf{(a)$\Rightarrow$(b)。}
+在任意点附近先选局部坐标系 $(U,x)$。
+由连贯性，缩小到连通邻域后，$dx^1\wedge\cdots\wedge dx^n$ 相对已定方向的符号恒定。
+若为负，将 $x^1$ 换成 $-x^1$，就得到正坐标系；这也包含 $n=1$ 的情形。
+这些坐标系覆盖 $M$。在两组正坐标系交叠处，外积展开给出
+\begin{equation}\label{ch10-sec02-eq-transition}
+dx^1\wedge\cdots\wedge dx^n
+=\det\!\left(\frac{\partial x^i}{\partial y^j}\right)
+dy^1\wedge\cdots\wedge dy^n.
+\end{equation}
+两边在同一正半线上，所以行列式为正。其逆矩阵的行列式也为正，不受转移方向写法影响。
+
+\textbf{(b)$\Rightarrow$(c)。}
+由 \cref{ch03-sec05-thm-partition}，取从属于此覆盖的非负光滑单位分解 $\{\rho_i\}$，支集族局部有限且 $\operatorname{supp}\rho_i\subset U_i$。
+先逐项定义全局形式
+\[
+\eta_i=\begin{cases}
+\rho_i\,dx_i^1\wedge\cdots\wedge dx_i^n&\text{on }U_i,\\
+0&\text{on }M\setminus U_i.
+\end{cases}
+\]
+若 $p\notin U_i$，闭集 $\operatorname{supp}\rho_i$ 不含 $p$，故其补集给出一个邻域，$\eta_i$ 在该邻域恒零。
+因此零延拓在开集边缘处也光滑，不能只由“在外面为零”跳过此步。
+局部有限性保证
+\begin{equation}\label{ch10-sec02-eq-partition}
+\omega=\sum_i\eta_i\in\Omega^n(M)
+\end{equation}
+在每个邻域是有限和。
+固定 $p$，在一组正坐标系中将所有非零贡献写成 $\rho_i(p)a_i(p)\,dx^1\wedge\cdots\wedge dx^n$，其中 $a_i(p)>0$。
+各系数非负；由 $\sum_i\rho_i(p)=1$，至少一项 $\rho_i(p)>0$。
+所以系数之和严格为正，不可能抵消，得到 $\omega_p\ne0$。
+
+\textbf{(c)$\Rightarrow$(a)。}
+取 $L_p^+=\{a\omega_p:a>0\}$，并取 $L_p^-=-L_p^+$。
+非零光滑截面给出丛的平凡化 $(p,a)\mapsto a\omega_p$，其逆的系数在每个局部标架中光滑。
+于是正、负半线的选择局部连贯，构成定向。
+若 $M$ 连通，则这两部分分别同胚于 $M\times(0,\infty)$ 和 $M\times(-\infty,0)$，各自连通。
+若不连通，就逐个连通分支取定向，不把两个开集误称为整个总空间仅有的两个连通分支。
+\end{proof}
+
+\teacheremphasis 单位分解把局部定义的对象拼成全局对象；这里还必须检查所有非零贡献同向，才可推出拼出的顶次形式处处非零。
+
+\teacherdifference 转写一处把“每点附近只有有限项非零”识别成“可数项”，随后课堂又明确说有限。
+证明使用的是\emph{局部有限}，它保证和在邻域内光滑；仅逐点有限不足以替代这个条件。
+课堂交换两个坐标改号的做法适用于 $n\ge2$；上证用反射一个坐标，统一覆盖 $n=1$。
+
+\begin{proposition}[The punctured top exterior bundle]\label{ch10-sec02-prop-components}
+If $M$ is connected, $L\setminus O$ has at most two connected components.
+It has two if and only if $M$ is orientable; otherwise it is connected.
+A connected orientable manifold has exactly two orientations.
+\end{proposition}
+\begin{proof}
+流形局部道路连通，故连通的 $M$ 道路连通。
+固定 $p_0$。任意 $\xi\in L_q\setminus\{0\}$ 可沿从 $q$ 到 $p_0$ 的道路运回某个非零纤维元素：
+用道路紧像上的有限个丛平凡化，把区间细分，在每段保持非零系数，交接时按转移函数重新表示同一元素。
+所以总空间的每个道路分支都与 $L_{p_0}\setminus\{0\}$ 相交。
+该纤维的两条半线分别道路连通，因此总空间至多有两个分支；总空间也是流形，其连通与道路分支相同。
+
+若有两个分支，每个分支都与每条纤维相交，且恰取其中一条半线：倘若同一分支取到某纤维的两条半线，另一个分支便无法与该纤维相交。
+在连通平凡化邻域内，一条半线随基点的集合是连通的，因而留在同一分支中。
+选择一个分支便给出局部连贯的半线选择，即一个定向。
+反过来，可定向时由上一证明构造正非零形式，$L\setminus O\simeq M\times\R^\times$ 恰有两个分支。
+固定一个定向后，另一种选择与它比较所得符号在 $M$ 上局部常值，连通性迫使符号恒为 $+1$ 或 $-1$，所以只有两种。
+\end{proof}
+
+\begin{example}[Why connectedness matters]\label{ch10-sec02-ex-disconnected}
+The disjoint union of two copies of $\R^n$ is orientable, but its punctured top exterior bundle has four connected components.
+It has four orientations, obtained by making an independent sign choice on each component.
+\end{example}
+\begin{proof}
+每份欧氏空间的顶次丛平凡，去零后各有正、负两个分支；两份不交，故共有四个。
+每个底分支有两个独立选择，得到 $2^2=4$ 个定向。
+这给课堂“不会多于两个分支”的说法补上底流形连通的必要前提。
+\end{proof}
+
+\begin{example}[A sphere and a Möbius strip]\label{ch10-sec02-ex-sphere-mobius}
+Every sphere $S^n$, $n\ge1$, is orientable.
+The open Möbius strip $(\R\times(-1,1))/((\theta,s)\sim(\theta+2\pi,-s))$ is not orientable.
+\end{example}
+\begin{proof}
+课堂提到球面与莫比乌斯带；以下补上可复核的证明。
+在 $\R^{n+1}$ 取径向场 $R=\sum_i x^i\partial_i$，把 $\iota_R(dx^1\wedge\cdots\wedge dx^{n+1})$ 限制到球面。
+对 $p\in S^n$，径向量 $p$ 不属于其切空间；任意切基与 $p$ 合成环境空间的一组基，故此 $n$ 形式在切基上求值非零。
+由三条件定理，球面可定向。
+
+若莫比乌斯带有非零二形式，其拉回到条带为 $f(\theta,s)d\theta\wedge ds$，且 $f$ 处处非零。
+商映射不变性要求 $f(\theta+2\pi,-s)=-f(\theta,s)$。
+在 $s=0$ 上，连续函数 $f(\theta,0)$ 的两个相隔 $2\pi$ 的值异号，中值定理迫使其间有零点，矛盾。
+这个反例说明每条单纤维可选半线，不代表这些选择能全局连贯。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Euclidean Integrals and Change of Variables}
+\label{ch10-sec03-euclidean}
+
+\begin{definition}[Integrating a top form in Euclidean space]\label{ch10-sec03-def-integral}
+Give $\R^n$ its standard orientation.
+If $\omega=f(x)\,dx^1\wedge\cdots\wedge dx^n$ on an open set $U$, and $A\subset U$ is a compact Jordan-measurable set, define
+\begin{equation}\label{ch10-sec03-eq-integral}
+\int_A\omega=\int_A f(x)\,d^nx.
+\end{equation}
+The same notation is used when the coefficient is compactly supported and integrable on an open domain.
+\end{definition}
+
+这里积分的是形式在\emph{已定向标准坐标}下的系数，而 $d^nx$ 表示通常的欧氏体积积分。
+课堂的 nice subset 可取单形等可求体积的紧区域；本章不引入一般反常积分或条件收敛问题。
+
+\begin{theorem}[Signed change of variables]\label{ch10-sec03-thm-change}
+Let $F:U\to V$ be a diffeomorphism of Euclidean open sets, and let $A\Subset U$ be compact and Jordan measurable.
+For $\omega=f(y)\,dy^1\wedge\cdots\wedge dy^n$,
+\begin{equation}\label{ch10-sec03-eq-pullback}
+F^*\omega=f(F(x))\det DF(x)\,dx^1\wedge\cdots\wedge dx^n.
+\end{equation}
+If $\det DF$ has constant sign $\varepsilon\in\{1,-1\}$ on $U$, then
+\begin{equation}\label{ch10-sec03-eq-change}
+\int_A F^*\omega=\varepsilon\int_{F(A)}\omega.
+\end{equation}
+Without this constant-sign assumption, use the sign separately on each component.
+\end{theorem}
+\begin{proof}
+按课堂计算，将每个 $dy^i$ 拉回为 $dF^i$，外积展开得到行列式。
+通常函数积分的换元公式为
+\[
+\int_{F(A)}f(y)\,d^ny
+=\int_A f(F(x))\,|\det DF(x)|\,d^nx.
+\]
+而形式拉回系数使用不带绝对值的行列式。
+若 $\det DF=\varepsilon|\det DF|$，在系数积分中提出 $\varepsilon$，就得到所述等式。
+这是把已有多元微积分换元定理翻译为形式语言，并未把其分析证明冒称为课堂新证明。
+\end{proof}
+
+\begin{example}[A reflection reverses the sign]\label{ch10-sec03-ex-reflection}
+For $F(x,y)=(-x,y)$, $F^*(dy^1\wedge dy^2)=-dx\wedge dy$.
+Thus the integral of the pulled-back area form is the negative of the usual area of $F(A)$.
+\end{example}
+\begin{proof}
+$DF=\operatorname{diag}(-1,1)$，行列式为 $-1$。
+函数换元中的绝对值等于 $1$，形式拉回中的系数却为 $-1$；两种计算分别对应无向体积与有向积分。
+\end{proof}
+
+\begin{noteattention}
+形式拉回的行列式不能擅自取绝对值。若已把像区域赋成由 $F$ 推送的定向，符号会被吸收到像的定向中；
+\cref{ch10-sec03-eq-change} 的两边区域都使用各自欧氏空间的标准定向，因此必须明确 $\varepsilon$。
+\end{noteattention}
+
+\Needspace{18\baselineskip}
+\section{Top Forms on Oriented Manifolds}
+\label{ch10-sec04-global}
+
+本节是课堂所指“单位分解还可用于积分”的教材补足；它不作为下一节链积分的前提。
+
+\begin{definition}[Integration by a partition of unity]\label{ch10-sec04-def-global}
+Let $M$ be oriented, $\omega\in\Omega_c^n(M)$, and choose a locally finite nonnegative partition of unity $\{\rho_i\}$ subordinate to positive coordinate systems $x_i:U_i\to\R^n$.
+Define
+\begin{equation}\label{ch10-sec04-eq-global}
+\int_M\omega=\sum_i\int_{x_i(U_i)}(x_i^{-1})^*(\rho_i\omega).
+\end{equation}
+Each pulled-back form is extended by zero outside its coordinate image; only finitely many summands are nonzero.
+Write $-M$ for the opposite orientation.
+\end{definition}
+
+\begin{theorem}[Independence and basic properties]\label{ch10-sec04-thm-independent}
+The integral in \cref{ch10-sec04-def-global} is independent of all choices.
+It is real-linear, satisfies $\int_{-M}\omega=-\int_M\omega$, and is nonnegative for a nonnegative top form.
+For a diffeomorphism $F:M\to N$ of constant orientation sign $\varepsilon$ and $\eta\in\Omega_c^n(N)$,
+\begin{equation}\label{ch10-sec04-eq-diffeomorphism}
+\int_M F^*\eta=\varepsilon\int_N\eta.
+\end{equation}
+\end{theorem}
+\begin{proof}
+局部有限的支集族与紧集 $K=\operatorname{supp}\omega$ 只相遇有限多项：给 $K$ 的每点选只遇有限项的邻域，再取有限子覆盖。
+每个 $\rho_i\omega$ 的支集是 $K$ 的闭子集，且包含于 $U_i$，所以坐标内零延拓光滑且紧支集。
+
+取另一组正坐标及单位分解 $\{\chi_j\}$。
+每个 $\rho_i\chi_j\omega$ 的支集紧含于 $U_i\cap V_j$，正坐标转移的行列式为正，故由换元定理，其积分在 $x_i$ 与 $y_j$ 中计算相同。
+用 $\sum_j\chi_j=1$ 和 $\sum_i\rho_i=1$ 展开有限和，得到
+\begin{equation}\label{ch10-sec04-eq-double-partition}
+\sum_i\int \rho_i\omega
+=\sum_{i,j}\int\rho_i\chi_j\omega
+=\sum_j\int\chi_j\omega.
+\end{equation}
+式中每个局部积分在所需的正坐标内理解，因而定义无关选择。
+线性来自系数积分的线性；非负形式在正坐标下有非负系数，乘非负单位分解后各项积分非负。
+反定向时反射一个坐标，换元的符号为 $-1$，求和即得相反定向的公式。
+最后把 $N$ 的坐标和单位分解经 $F$ 拉回，逐项应用带符号换元，得到微分同胚公式；紧支集由 $F^{-1}$ 的连续性保持。
+\end{proof}
+
+\begin{remark}[Two different integration problems]\label{ch10-sec04-rem-two-integrals}
+Integrating top forms over $M$ requires an orientation of $M$.
+Integrating a $p$-form over a smooth singular $p$-chain requires orientations of the parameter simplices, but no orientation of the ambient manifold.
+\end{remark}
+
+后一种积分的符号和重复覆盖由参数映射及链系数记录，不必把链当成流形上的一个无重数子集。
+
+\Needspace{18\baselineskip}
+\section{Simplices, Faces and the Boundary Operator}
+\label{ch10-sec05-chains}
+
+\begin{definition}[Standard and smooth singular simplices]\label{ch10-sec05-def-simplex}
+For $p\ge1$, let
+\begin{equation}\label{ch10-sec05-eq-simplex}
+\Delta^p=\left\{(t_1,\ldots,t_p)\in\R^p:t_i\ge0,\ \sum_{i=1}^p t_i\le1\right\}.
+\end{equation}
+Its ordered vertices are $v_0=0,v_1=e_1,\ldots,v_p=e_p$, with standard orientation.
+Set $\Delta^0=\{0\}$.
+A smooth singular $p$-simplex in $M$ is a map $\sigma:\Delta^p\to M$ that extends smoothly to a neighborhood of $\Delta^p$ in $\R^p$.
+It need not be injective or an immersion.
+\end{definition}
+
+课堂所说“单形”有两层含义：$\Delta^p$ 是参数空间的标准单形，$\sigma$ 是把它放进流形的光滑映射。
+因此“奇异”允许折叠、重复和降秩，并不声称像本身有奇点。
+在闭单形上光滑不能仅理解为在内部可微；邻域延拓保证沿面的拉回也光滑。
+
+\begin{definition}[Face maps]\label{ch10-sec05-def-faces}
+For $p\ge1$ and $0\le i\le p$, let $\delta_i^p:\Delta^{p-1}\to\Delta^p$ be the affine map that sends the ordered vertices to $(v_0,\ldots,\widehat v_i,\ldots,v_p)$.
+For $p\ge2$ and $u\in\Delta^{p-1}$,
+\begin{equation}\label{ch10-sec05-eq-faces}
+\begin{split}
+\delta_0^p(u)&=\left(1-\sum_{a=1}^{p-1}u_a,u_1,\ldots,u_{p-1}\right),\\
+\delta_i^p(u)&=(u_1,\ldots,u_{i-1},0,u_i,\ldots,u_{p-1}),\quad 1\le i\le p.
+\end{split}
+\end{equation}
+For $p=1$, $\delta_0^1(0)=1$ and $\delta_1^1(0)=0$.
+The $i$th face of $\sigma$ is $\sigma\circ\delta_i^p$.
+\end{definition}
+
+Warner 用 $k_i^{p-1}$ 表示同一个映射；本章把上标改成\emph{目标单形维数}，即 $\delta_i^p=k_i^{p-1}$，避免复合时把上下维数混淆。
+若写重心坐标 $(\lambda_0,\ldots,\lambda_p)$，其中 $\lambda_0=1-\sum t_i$，面映射就是在第 $i$ 个位置插入零。
+$i=0$ 对应斜面 $\sum t_i=1$，不是插入一个零坐标的平面面。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.88\linewidth]{figures/simplex-boundary.pdf}
+\caption{The ordered faces of the standard triangle and their signs in its boundary.}
+\label{ch10-sec05-fig-triangle}
+\end{figure}
+
+\begin{definition}[Chains and their boundaries]\label{ch10-sec05-def-chain}
+Let $C_p^\infty(M;\R)$ be the free real vector space on all smooth singular $p$-simplices.
+Its elements are finite formal sums $C=\sum_\ell a_\ell\sigma_\ell$.
+For $p\ge1$, define linearly
+\begin{equation}\label{ch10-sec05-eq-boundary}
+\partial\sigma=\sum_{i=0}^p(-1)^i\sigma\circ\delta_i^p,
+\qquad
+\partial C=\sum_\ell a_\ell\partial\sigma_\ell.
+\end{equation}
+Set $C_{-1}^\infty(M;\R)=0$ and $\partial C_0=0$.
+\end{definition}
+
+\sourcehint{转写的长记录在零单形处结束，短记录从边缘定义中途接上；两段之间的光滑单形、链和链积分细节未完整转写。本节及下一节按 Warner 4.6 补足，不伪造缺失口述。}
+
+\begin{lemma}[The face identity]\label{ch10-sec05-lem-faces}
+For $p\ge2$ and $0\le i<j\le p$,
+\begin{equation}\label{ch10-sec05-eq-face-identity}
+\delta_j^p\circ\delta_i^{p-1}
+=\delta_i^p\circ\delta_{j-1}^{p-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+两边都是从 $\Delta^{p-2}$ 到 $\Delta^p$ 的仿射映射。
+左边先在去掉 $v_j$ 的顶点列表中删去位置 $i$；由于 $i<j$，删掉的仍是原顶点 $v_i$。
+右边先去掉 $v_i$，此时原顶点 $v_j$ 的位置降成 $j-1$，再删去它。
+因此两边都把标准顶点按原顺序映到恰好略去 $v_i,v_j$ 的顶点列表上。
+仿射映射由仿射独立的全部顶点唯一确定，故相等；这个证明包含 $i=0$ 的斜面及 $p=2$ 的零单形情形。
+\end{proof}
+
+\begin{theorem}[The boundary of a boundary]\label{ch10-sec05-thm-square}
+The boundary operator satisfies $\partial^2=0$.
+Consequently the spaces $C_p^\infty(M;\R)$ form a chain complex.
+\end{theorem}
+\begin{proof}
+这是课堂明确留作作业的证明，不能只引用图形直觉。
+对 $p\ge2$，展开 $\partial^2\sigma$。
+固定原列表中两个被删掉的顶点 $i<j$，同一余维二面的两次出现是
+\[
+(-1)^{j+i}\sigma\circ\delta_j^p\circ\delta_i^{p-1},\qquad
+(-1)^{i+j-1}\sigma\circ\delta_i^p\circ\delta_{j-1}^{p-1}.
+\]
+面恒等式使两项映射完全相同，指数差一使系数相反。
+所有删两点的方式恰好这样成对出现，所以每项抵消。
+对 $p=1$，边缘已是零链，再作用 $\partial$ 按约定为零；$p=0$ 也为零。
+由线性推广到有限链，得到
+\begin{equation}\label{ch10-sec05-eq-complex}
+\cdots\xrightarrow{\partial}C_2^\infty(M;\R)
+\xrightarrow{\partial}C_1^\infty(M;\R)
+\xrightarrow{\partial}C_0^\infty(M;\R)\longrightarrow0.
+\end{equation}
+\end{proof}
+
+\begin{example}[An interval and a triangle]\label{ch10-sec05-ex-low-dimension}
+For a path $\gamma:\Delta^1\to M$, $\partial\gamma=[\gamma(1)]-[\gamma(0)]$.
+For the identity simplex on $\Delta^2$,
+\begin{equation}\label{ch10-sec05-eq-triangle}
+\partial\Delta^2=[v_1,v_2]-[v_0,v_2]+[v_0,v_1].
+\end{equation}
+Here $[v_i,v_j]$ denotes the affine path from $v_i$ to $v_j$.
+\end{example}
+\begin{proof}
+区间的两个面依次是终点与起点。
+三角形的 $0,1,2$ 面依次略去 $v_0,v_1,v_2$，带符号求和就得到式子。
+再求边缘为 $(v_2-v_1)-(v_2-v_0)+(v_1-v_0)=0$，具体显示顶点项的抵消。
+\end{proof}
+
+\begin{remark}[Formal chains and geometric images]\label{ch10-sec05-rem-formal}
+A chain records parameter maps and coefficients, not merely its image as a subset.
+In the free chain space, a reversed parameter map is not identified with the negative of the original simplex.
+The corresponding integrals do change sign under an orientation-reversing reparameterization.
+\end{remark}
+
+例如 $-[v_0,v_2]$ 表示同一条参数边的系数为 $-1$；其积分等于反向边的积分，但这不宣称二者在未取商的链空间中是同一个元素。
+
+\Needspace{18\baselineskip}
+\section{Integrating Forms over Chains}
+\label{ch10-sec06-chain-integrals}
+
+\begin{definition}[Integration over a simplex and a chain]\label{ch10-sec06-def-integral}
+Let $\sigma$ be a smooth singular $p$-simplex and let $\omega$ be a smooth $p$-form near its image.
+For $p\ge1$, set
+\begin{equation}\label{ch10-sec06-eq-integral}
+\int_\sigma\omega=\int_{\Delta^p}\sigma^*\omega,
+\qquad
+\int_{\sum_\ell a_\ell\sigma_\ell}\omega
+=\sum_\ell a_\ell\int_{\sigma_\ell}\omega.
+\end{equation}
+For a zero-simplex, set $\int_\sigma f=f(\sigma(0))$.
+\end{definition}
+
+\begin{proposition}[Well-definedness and naturality]\label{ch10-sec06-prop-properties}
+These integrals are well-defined and linear in both the form and the chain.
+For every smooth $F:M\to N$ and every form of the appropriate degree,
+\begin{equation}\label{ch10-sec06-eq-naturality}
+\int_{F_*C}\eta=\int_C F^*\eta,
+\qquad F_*\Bigl(\sum_\ell a_\ell\sigma_\ell\Bigr)=\sum_\ell a_\ell(F\circ\sigma_\ell).
+\end{equation}
+Moreover $\partial F_*C=F_*\partial C$.
+\end{proposition}
+\begin{proof}
+邻域延拓使 $\sigma^*\omega$ 在紧单形上光滑，系数连续有界，所以积分存在。
+若有两种延拓，它们在单形内部一致，在那里各阶所需导数一致；内部在闭单形中稠密，连续性使拉回在边界也相同，故积分不依赖延拓。
+零次情形只依赖一个点的函数值。
+链空间是以映射为基的自由空间；合并相同映射的系数不会改变线性求和，因此积分对链的表达良定义。
+拉回的复合法则 $(F\circ\sigma)^*=\sigma^*F^*$ 给出单形的等式，再线性推广到链。
+边缘相容性直接由 $(F\circ\sigma)\circ\delta_i=F\circ(\sigma\circ\delta_i)$ 逐面得到。
+\end{proof}
+
+\begin{proposition}[Reparameterization]\label{ch10-sec06-prop-reparameterization}
+Let $p\ge1$ and let $h$ be a diffeomorphism of a neighborhood of $\Delta^p$ such that $h(\Delta^p)=\Delta^p$.
+If its orientation sign is $\varepsilon$, then
+\begin{equation}\label{ch10-sec06-eq-reparameterization}
+\int_{\sigma\circ h}\omega=\varepsilon\int_\sigma\omega.
+\end{equation}
+In particular, an odd permutation of the ordered vertices reverses the sign.
+\end{proposition}
+\begin{proof}
+由复合拉回，左边为 $\int_{\Delta^p}h^*(\sigma^*\omega)$，欧氏带符号换元给出结论。
+顶点置换对应标准单形的仿射自同构；交换两个顶点的行列式为 $-1$，一般置换分解成换位，故符号为置换奇偶性。
+这也说明链积分可依参数方向改变，而无需给 $M$ 选择定向。
+\end{proof}
+
+\teacheremphasis $p$ 形式与 $p$ 链配对，$d\omega$ 的次数和积分链的维数必须匹配。
+有限链的像紧，所以只需形式在其像的邻域光滑；不要求单形是嵌入，不要求环境流形可定向。
+
+\Needspace{18\baselineskip}
+\section{Stokes' Theorem I: Integration over Chains}
+\label{ch10-sec07-stokes}
+
+\begin{theorem}[Stokes' theorem I]\label{ch10-sec07-thm-stokes}
+Let $C$ be a smooth singular $p$-chain, $p\ge1$, in a smooth manifold $M$.
+If $\omega$ is a smooth $(p-1)$-form on a neighborhood of the image of $C$, then
+\begin{equation}\label{ch10-sec07-eq-stokes}
+\int_Cd\omega=\int_{\partial C}\omega.
+\end{equation}
+No orientation of $M$ is required.
+\end{theorem}
+\begin{proof}
+课堂陈述了定理，以下按 Warner 4.7 补全证明，不把未录入的推导冒称为课堂原话。
+由线性只需考虑一个单形 $\sigma$。
+令 $\eta=\sigma^*\omega$；由 \cref{ch08-sec07-thm-naturality}，$\sigma^*d\omega=d\eta$，而沿面的拉回为 $(\delta_i^p)^*\eta$。
+因此只需证标准单形上的公式。
+
+\textbf{第一步：$p=1$。}
+此时 $\eta=g(t)$ 是函数，微积分基本定理给
+$\int_0^1g'(t)dt=g(1)-g(0)$，右侧恰是两个零面上的带符号点值。
+
+\textbf{第二步：$p\ge2$ 时展开形式。}
+在标准单形的邻域写
+\begin{equation}\label{ch10-sec07-eq-coefficients}
+\eta=\sum_{j=1}^p(-1)^{j-1}b_j(t)\,
+dt_1\wedge\cdots\wedge\widehat{dt_j}\wedge\cdots\wedge dt_p,
+\qquad
+d\eta=\left(\sum_{j=1}^p\partial_jb_j\right)dt_1\wedge\cdots\wedge dt_p.
+\end{equation}
+外微分中的其他方向都产生重复的 $dt_i$ 而为零，$dt_j$ 移到第 $j$ 位的符号与前面的 $(-1)^{j-1}$ 相消。
+由线性固定一个 $j$ 计算。
+
+\textbf{第三步：逐面核对符号。}
+在坐标面 $i\ge1$ 上，若 $i\ne j$，拉回中含 $d(t_i\circ\delta_i)=0$，所以为零。
+在 $i=j$ 面上，省去的正好是 $dt_j$，剩余微分按原顺序为 $du_1\wedge\cdots\wedge du_{p-1}$。
+其形式系数为 $(-1)^{j-1}b_j\circ\delta_j^p$，再乘边缘符号 $(-1)^j$，得到负号。
+斜面 $\delta_0^p$ 满足 $dt_1=-\sum_a du_a$、$dt_l=du_{l-1}$（$l\ge2$）。
+当 $j=1$，省去 $dt_1$ 后直接得到标准体积形式；当 $j>1$，只有 $-du_{j-1}$ 一项不重复，移过 $j-2$ 个因子，产生 $(-1)^{j-1}$。
+与形式系数原有符号相消，故斜面系数为 $b_j\circ\delta_0^p$。
+于是该单项的全部面贡献为
+\begin{equation}\label{ch10-sec07-eq-face-integrals}
+\int_{\Delta^{p-1}} b_j(\delta_0^p(u))\,d^{p-1}u
+-\int_{\Delta^{p-1}} b_j(\delta_j^p(u))\,d^{p-1}u.
+\end{equation}
+
+\textbf{第四步：与迭代积分比较。}
+令 $y=(t_1,\ldots,\widehat t_j,\ldots,t_p)\in\Delta^{p-1}$，$s(y)=\sum_a y_a$。
+记 $T_j^-(y)$ 为在位置 $j$ 插入 $0$，$T_j^+(y)$ 为在该位置插入 $1-s(y)$。
+Fubini 定理及一元微积分基本定理给
+\begin{equation}\label{ch10-sec07-eq-ftc}
+\begin{split}
+\int_{\Delta^p}\partial_jb_j\,d^pt
+&=\int_{\Delta^{p-1}}\int_0^{1-s(y)}\partial_jb_j\,dt_j\,d^{p-1}y\\
+&=\int_{\Delta^{p-1}}\bigl(b_j(T_j^+(y))-b_j(T_j^-(y))\bigr)\,d^{p-1}y.
+\end{split}
+\end{equation}
+其中 $T_j^-=\delta_j^p$。上端面 $T_j^+$ 与 $\delta_0^p$ 参数顺序可能不同：
+若 $j=1$ 则两者相同；若 $j\ge2$，令
+\[
+P_j(y)=(y_2,\ldots,y_{j-1},1-s(y),y_j,\ldots,y_{p-1}),
+\]
+空列表省略。则 $\delta_0^p\circ P_j=T_j^+$。
+$P_j$ 置换 $\Delta^{p-1}$ 的重心坐标，故是该单形的仿射自同构；其 Jacobian 的行由单位行与一行全 $-1$ 组成，按其余单位行展开得 $|\det DP_j|=1$。
+对\emph{系数函数}用通常带绝对值的换元，上端项与 \cref{ch10-sec07-eq-face-integrals} 的首项相同。
+因此每个 $j$ 的体积分等于对应面贡献。对 $j$ 求和，再对链的各单形线性求和，得到结论。
+\end{proof}
+
+\todo{待核对：Stokes I 教材补全证明及下一节 Stokes II 自读内容的考试掌握要求。现有记录不够明确，不能把“自读／未展开”自动当成不考；两份完整证明均保留。}
+
+\begin{example}[A direct triangular check]\label{ch10-sec07-ex-triangle}
+For $\omega=x\,dy$ on $\R^2$ and the identity simplex $\Delta^2$,
+\begin{equation}\label{ch10-sec07-eq-triangle-check}
+\int_{\Delta^2}d\omega=\frac12
+=\int_{\partial\Delta^2}\omega.
+\end{equation}
+\end{example}
+\begin{proof}
+$d\omega=dx\wedge dy$，体积分为 $\int_0^1\int_0^{1-x}dy\,dx=1/2$。
+三条参数边为 $\delta_0(t)=(1-t,t)$、$\delta_1(t)=(0,t)$、$\delta_2(t)=(t,0)$。
+第一条拉回为 $(1-t)dt$，积分 $1/2$；第二条的 $x=0$，第三条的 $dy=0$，积分均为零。
+按 $+,-,+$ 求和仍为 $1/2$。这是整理补充的符号核算例。
+\end{proof}
+
+\begin{corollary}[Cycles, boundaries and exact forms]\label{ch10-sec07-cor-cycles}
+Call $C$ a cycle if $\partial C=0$, and a boundary if $C=\partial B$ for a chain $B$.
+Every boundary is a cycle.
+An exact form integrates to zero over every cycle, and a closed form integrates to zero over every boundary, whenever the forms are defined on the required chain images.
+\end{corollary}
+\begin{proof}
+$\partial^2=0$ 给出第一个结论。
+若 $\omega=d\alpha$ 且 $\partial C=0$，Stokes I 给 $\int_C\omega=\int_{\partial C}\alpha=0$。
+若 $d\omega=0$ 且 $C=\partial B$，则 $\int_C\omega=\int_Bd\omega=0$。
+后者必须在 $B$ 的整个像附近有闭形式，不能只要求在其边缘附近闭。
+这些是本章公式的整理推论，不展开同调理论。
+\end{proof}
+
+\begin{example}[Closed does not mean exact]\label{ch10-sec07-ex-circle}
+On $S^1$, the one-form $\alpha=(x\,dy-y\,dx)|_{S^1}$ is closed but not exact.
+For $\gamma(t)=(\cos2\pi t,\sin2\pi t)$, $\partial\gamma=0$ and $\int_\gamma\alpha=2\pi$.
+\end{example}
+\begin{proof}
+圆周上一切二形式为零，所以 $d\alpha=0$。
+两端点相同使 $\gamma$ 成为闭链；拉回为 $2\pi\,dt$，积分非零。
+若 $\alpha=df$，上一推论强制其闭链积分为零，矛盾。
+这是用于防止把“闭”与“恰当”混同的补充反例。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Reading: Boundary Orientation and Stokes' Theorem II}
+\label{ch10-sec08-reading}
+
+\sourcehint{课堂明确说第二种形式没有时间展开，建议阅读后面的教材。以下作为自读定位及补充证明，保留与 Stokes I 的区别，不冒充课堂已完整讲授。}
+
+\begin{definition}[Regular domains and boundary orientation]\label{ch10-sec08-def-domain}
+A regular domain $D$ in an oriented $n$-manifold $M$ is a closed subset which, near every boundary point, is given in smooth coordinates by $x^n\ge0$.
+It is a manifold with boundary, locally modeled on the half-space $H^n=\{x^n\ge0\}$; its boundary is $x^n=0$.
+For $n\ge2$, give $\partial D$ the outward-first orientation: $(v_1,\ldots,v_{n-1})$ is positive precisely when $(\nu,v_1,\ldots,v_{n-1})$ is positive in $M$, where $\nu$ is outward transverse.
+In a half-space coordinate system, outward transverse means $dx^n(\nu)<0$.
+For an oriented interval, its boundary is the signed pair $-[a]+[b]$.
+\end{definition}
+
+这里边界包含映射记为 $\iota:\partial D\hookrightarrow M$，积分中的形式应先拉回为 $\iota^*\omega$。
+边界积分对零维带符号点的约定是 $\sum_p\varepsilon_p f(p)$。
+一般有边流形也可直接用半空间坐标定义，光滑性以局部延拓到开邻域为准；上面正则区域是其在无边流形内的标准模型。
+任意闭集不一定是正则区域，角点也不符合此处单一光滑半空间模型。
+
+\begin{lemma}[Independence of the outward vector]\label{ch10-sec08-lem-outward}
+The outward-first boundary orientation is well-defined.
+For $n\ge2$, in a positive half-space coordinate system its positive boundary volume element is
+\begin{equation}\label{ch10-sec08-eq-boundary-sign}
+(-1)^n dx^1\wedge\cdots\wedge dx^{n-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+两个外向横截向量 $\nu,\nu'$ 在商空间 $T_pM/T_p\partial D$ 中同向，故 $\nu'=a\nu+w$，其中 $a>0$、$w\in T_p\partial D$。
+把它们分别放在切基的第一位作顶次形式求值，$w$ 项与其余切基线性相关，故为零；只留下正系数 $a$，不改变符号。
+在局部取 $\nu=-\partial_n$，则
+$dx^1\wedge\cdots\wedge dx^n(-\partial_n,\partial_1,\ldots,\partial_{n-1})=(-1)^n$，得到式子。
+正坐标变换与外向横截方向相容，因此局部选取一致，并随基点光滑变化。
+\end{proof}
+
+\begin{theorem}[Stokes' theorem II, outward-first convention]\label{ch10-sec08-thm-stokes}
+Let $D$ be a regular domain in an oriented $n$-manifold $M$, and let $\omega\in\Omega_c^{n-1}(M)$.
+With the outward-first orientation on the boundary,
+\begin{equation}\label{ch10-sec08-eq-stokes}
+\int_Dd\omega=\int_{\partial D}\iota^*\omega.
+\end{equation}
+The same formula holds for a smooth $(n-1)$-form of compact support on an oriented manifold with boundary, using smooth local extensions.
+\end{theorem}
+\begin{proof}
+这是教材自读部分的补充证明。先对 $n\ge2$ 证明。
+取与边界相容的坐标邻域及内部坐标邻域，必要时反射一个切向坐标使环境坐标为正。
+用单位分解 $\{\rho_i\}$ 将 $\omega$ 分成紧支集局部项。
+只需检查每一局部项：因为 $\sum_i\rho_i=1$，
+$\sum_i d(\rho_i\omega)=d\omega$，展开中的 $\sum_i d\rho_i\wedge\omega$ 相消，不能逐项漏去这些导数项。
+积分可在各坐标内计算，其定义与覆盖无关的双重单位分解证明同 \cref{ch10-sec04-thm-independent}，只需把区域限制到 $D$。
+
+在内部坐标中，把局部项的系数零延拓到 $\R^n$。
+写成 $\eta=\sum_j(-1)^{j-1}b_j\,dx^1\wedge\cdots\wedge\widehat{dx^j}\wedge\cdots\wedge dx^n$，
+则 $\int d\eta=\sum_j\int\partial_jb_j\,d^nx=0$：沿 $x^j$ 先积分，紧支集使两端函数值均为零。
+此类局部项在 $\partial D$ 上也为零。
+
+在边界坐标中，积分区域是 $x^n\ge0$。
+切向导数项 $j<n$ 沿整条实线积分仍为零；法向项由一元基本定理给
+\begin{equation}\label{ch10-sec08-eq-halfspace}
+\int_{H^n}d\eta
+=\int_{\R^{n-1}}\int_0^\infty\partial_nb_n\,dx^n\,d^{n-1}x
+=-\int_{\R^{n-1}}b_n(x',0)\,d^{n-1}x.
+\end{equation}
+边界拉回仅留第 $n$ 项，系数为 $(-1)^{n-1}b_n$。
+边界的外向优先定向相对 $x'$ 坐标再给出 $(-1)^n$，两符号相乘为 $-1$，正好与上式相同。
+局部项求和即得公式。
+
+若 $n=1$，内部局部项积分仍为零；每个边界邻域是半区间。
+按区间正方向，一元基本定理给起点负、终点正的函数值，恰为带符号零维边界积分。
+这一处理避免要求一维的每个边界点都同时有保定向的 $x^1\ge0$ 坐标。
+有边流形的一般版本逐坐标使用同样证明，邻域延拓使所有微分与局部积分合法。
+\end{proof}
+
+\Needspace{15\baselineskip}
+\begin{proposition}[Comparison with the restricted-coordinate convention]\label{ch10-sec08-prop-mei}
+For $n\ge2$, let the boundary carry the orientation obtained by restricting positive half-space coordinates $(x^1,\ldots,x^n)$ to $(x^1,\ldots,x^{n-1})$.
+Denote it by $\partial D_{\mathrm{res}}$.
+Then
+\begin{equation}\label{ch10-sec08-eq-mei}
+\int_Dd\omega=(-1)^n\int_{\partial D_{\mathrm{res}}}\iota^*\omega.
+\end{equation}
+This restricted orientation agrees with the outward-first orientation for even $n$ and is opposite for odd $n$.
+\end{proposition}
+\begin{proof}
+在两组正半空间坐标的边界交叠处，转移 Jacobian 为分块上三角矩阵；法向导数正，环境行列式正，故切向块行列式正。
+所以坐标限制确实定义边界定向。
+由 \cref{ch10-sec08-eq-boundary-sign}，外向优先的边界定向与它相差 $(-1)^n$，积分随定向变号，代入 Stokes II 即得结论。
+\end{proof}
+
+\noindent\textbf{教材记号对读。}
+Warner 4.8--4.9 使用外向量在前的定向，公式没有额外符号。
+梅加强 §2.6 的限制定向及 §2.7 定理 2.7.3 先给带 $(-1)^n$ 的公式，随后说明改用诱导定向便可去掉这个符号。
+两书的半空间都取末坐标非负；差别来自边界定向，不能把公式符号当作印刷错误。
+零维边界按带符号点理解，不直接套用“限制空坐标即为正”的写法。
+
+\begin{corollary}[No boundary term on a closed manifold]\label{ch10-sec08-cor-closed}
+If $M$ is a compact oriented manifold without boundary and $\omega\in\Omega^{n-1}(M)$, then $\int_Md\omega=0$.
+\end{corollary}
+\begin{proof}
+紧流形上光滑形式自动紧支集。取 $D=M$，边界为空，Stokes II 的右边为零。
+也可直接用上面内部坐标与单位分解的证明得到，不需要假设 $M$ 是欧氏空间的一个区域。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Classroom Exercises and Questions}
+\label{ch10-sec09-exercises}
+
+\begin{exercise}[The face relation and the chain complex]\label{ch10-sec09-ex-faces}
+Verify \cref{ch10-sec05-eq-face-identity} from the face maps and use it to prove $\partial^2=0$.
+For $p=2$, check all three cases $0\le i<j\le2$ separately.
+\end{exercise}
+\begin{proof}
+这是末段课堂明确布置的验证。一般证明见 \cref{ch10-sec05-lem-faces,ch10-sec05-thm-square}。
+对 $p=2$，$(i,j)=(0,1),(0,2),(1,2)$ 时，两边的值分别为 $v_2,v_1,v_0$：
+例如 $\delta_1^2\delta_0^1=\delta_1^2(1)=v_2=\delta_0^2(1)=\delta_0^2\delta_0^1$。
+其余两项分别是 $\delta_2^2(1)=\delta_0^2(0)=v_1$ 与 $\delta_2^2(0)=\delta_1^2(0)=v_0$。
+按两次删点的相反符号配对后，所有零面项抵消。
+\end{proof}
+
+\begin{exercise}[Reversing a parameter simplex]\label{ch10-sec09-ex-sign}
+For $h(t)=1-t$ on $\Delta^1$, verify both the sign change of a path integral and the endpoint signs in Stokes' theorem I.
+\end{exercise}
+\begin{proof}
+这是整理补充的核算题，不冒充未取得的课堂定向作业原题。
+$h'(t)=-1$，故 $\int_{\gamma\circ h}\alpha=-\int_\gamma\alpha$。
+同时 $\partial(\gamma\circ h)=[\gamma(0)]-[\gamma(1)]$，两端点符号也反向。
+若 $\alpha=df$，两边分别给 $f(\gamma(0))-f(\gamma(1))$，与一元基本定理一致。
+\end{proof}
+
+\begin{problem}[Intrinsic orientation and parameterized integration]\label{ch10-sec09-problem-intrinsic}
+Why is a normal vector not needed to define orientation on an abstract manifold?
+Why can a chain integral be defined even when the ambient manifold is not orientable?
+\end{problem}
+\begin{proof}
+前一问是课堂引入定向时强调的动机：抽象流形未必放在更大的欧氏空间中，法向量无从先行定义；
+顶次余切外幂和正有序基则由流形自身的切空间给出。
+后一问中，每个单形从已经定向的 $\Delta^p$ 出发，将形式拉回后在参数空间积分，符号由参数方向和链系数控制。
+两种积分问题的区别见 \cref{ch10-sec04-rem-two-integrals}。
+\end{proof}
+
+\todo{待核对：11 月 27 日课末提及的“与前面定向有关”的作业原题、题号及具体要求。现有手写末页和转写未保存原题，不能用补充核算题冒充。}
+
+\todo{跨章待听辨：定向长记录开头约 1--4 分钟的 Cartan 课间答疑多处转写失真，具体措辞待音频核对。可核实的局部有限和与导子推广已在第九章完整处理，不据失真词句额外改写数学结论。}
+
+\Needspace{18\baselineskip}
+\section{Summary, Essential Formulas and Terminology}
+\label{ch10-sec10-review}
+
+\noindent\textbf{本章小结。}
+定向是在顶次外幂中连贯地选择正半线；正坐标覆盖与处处非零顶次形式刻画同一性质。
+单位分解构造非零形式时依靠非负、同向与至少一项正；构造积分时依靠局部有限、紧支集和正换元保证无关选择。
+链记录带参数的有限形式和，边缘的交错符号使余维二面两两抵消。
+Stokes I 由拉回自然性化到标准单形，再由一元基本定理逐系数证明，是本课主线的收束。
+Stokes II 另需边界模型与边界定向；两本教材的符号比较要先核对约定。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Essential formulas and hypotheses.}\label{ch10-sec10-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+对象 & 必记公式与条件\\\midrule
+基变换 & $w_1\wedge\cdots\wedge w_n=(\det A)v_1\wedge\cdots\wedge v_n$。\\
+正坐标转移 & $dx^1\wedge\cdots\wedge dx^n=\det(\partial x/\partial y)\,dy^1\wedge\cdots\wedge dy^n$。\\
+可定向 & 连贯正半线 $\Longleftrightarrow$ 正坐标覆盖 $\Longleftrightarrow$ 处处非零顶次形式。\\
+单位分解构造 & $\omega=\sum_i\rho_i\,dx_i^1\wedge\cdots\wedge dx_i^n$；逐项零延拓，和局部有限。\\
+去零截面判据 & 连通底流形上，顶次丛去零恰有两分支当且仅当可定向。\\
+形式换元 & $F^*\omega=(f\circ F)\det DF\,dx^1\wedge\cdots\wedge dx^n$，不取绝对值。\\
+全局顶次积分 & $\int_M\omega=\sum_i\int_{x_i(U_i)}(x_i^{-1})^*(\rho_i\omega)$，$\omega$ 紧支集。\\
+反定向 & $\int_{-M}\omega=-\int_M\omega$。\\
+单形与零次 & $\int_\sigma\omega=\int_{\Delta^p}\sigma^*\omega$；$\int_{[q]}f=f(q)$。\\
+链与边缘 & $\partial\sigma=\sum_{i=0}^p(-1)^i\sigma\circ\delta_i^p$，$\partial^2=0$。\\
+删面关系 & $\delta_j^p\delta_i^{p-1}=\delta_i^p\delta_{j-1}^{p-1}$，$i<j$。\\
+Stokes I & $\int_Cd\omega=\int_{\partial C}\omega$，$C$ 为 $p$ 链，$\omega$ 为 $(p-1)$ 形式。\\
+闭／恰当后果 & 恰当形式对闭链积分为零；闭形式对边缘链积分为零。\\
+Stokes II & $\int_Dd\omega=\int_{\partial D}\iota^*\omega$，边界用外向优先定向。\\
+梅书限制定向 & $\int_Dd\omega=(-1)^n\int_{\partial D_{\mathrm{res}}}\iota^*\omega$（$n\ge2$）。\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{15\baselineskip}
+\subsection{Common mistakes}
+\label{ch10-sec10-subsec-mistakes}
+\begin{enumerate}
+\item 定向是半线的选择，不是选定某一个长度或某一张全局坐标系。
+\item 有序基不一定是正有序基，须相对已给定向判断。
+\item 抽象流形的定向不依赖外部法向量，也不要求先给度量。
+\item 每条纤维各有两条半线，不代表整个丛总空间一定分成两个连通分支。
+\item 去零截面恰有两分支的判据须先假设底流形连通。
+\item 单位分解要求局部有限；逐点有限不能直接保证和光滑。
+\item 局部形式零延拓的光滑性要用支集包含于坐标开集，不能仅说在外面为零。
+\item 非负权重可能为零；必须用和为一找到至少一个正权重，才能证明拼成的形式非零。
+\item 系数积分换元有绝对值，形式拉回的 Jacobian 没有绝对值。
+\item 不连通域上微分同胚可能在不同分支有不同定向符号。
+\item 形式次数与参数单形维数须相同，$d$ 与 $\partial$ 分别升次和降次。
+\item 奇异单形是映射，不要求单射、浸入或像无重叠。
+\item $i=0$ 面是斜面；不能把所有面都写成在欧氏坐标中插零。
+\item 两次删点时第二个指标会移位；配对符号差一是 $\partial^2=0$ 的关键。
+\item 链是形式和；同一几何像并不决定链，反向参数也未在自由链空间中与负链直接等同。
+\item 零单形积分是点值；零维边界积分需要保留点的正负系数。
+\item Stokes I 不要求环境定向，也不要求形式全局紧支集；有限链像附近光滑已足够。
+\item 闭形式不一定恰当，闭链也不一定是某个链的边缘。
+\item Stokes II 的边界要拉回形式并核对定向；梅书的限制定向与 Warner 的外向优先定向在奇数维相反。
+\item “自读”“未在课堂展开”不是“不考”，未取得的定向作业不能猜原题。
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Terminology used in this chapter.}\label{ch10-sec10-tab-terms}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+English & 中文（课堂叫法优先）\\\midrule
+orientation; orientable; oriented & 定向；可定向；已定向\\
+positively oriented basis & 正有序基（课堂简称“有序基”）\\
+orientation-preserving / reversing & 保定向／反定向\\
+top exterior power; zero section & 顶次外幂；零截面\\
+nowhere-vanishing top form & 处处非零顶次形式\\
+partition of unity; zero extension & 单位分解；零延拓\\
+compact support; change of variables & 紧支集；变量替换（换元）\\
+standard simplex; ordered vertices & 标准单形；按顺序排列的顶点\\
+smooth singular simplex & 光滑奇异单形（课堂常简称“单形”）\\
+face; face map; barycentric coordinates & 面；面映射；重心坐标（整理辅助用语）\\
+chain; chain complex & 链；链复形\\
+boundary operator; cycle & 边缘算子；闭链\\
+boundary chain; closed / exact form & 边缘链；闭形式／恰当形式\\
+reparameterization; pullback & 参数替换；拉回\\
+regular domain; manifold with boundary & 正则区域；有边流形（梅书称“带边流形”）\\
+outward-first / restricted orientation & 外向优先定向／限制定向（自读对读）\\
+Stokes' theorem I / II & Stokes 第一／第二形式\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{18\baselineskip}
+\section{Textbook Correspondence and Switching Notes}
+\label{ch10-sec11-textbooks}
+
+\noindent\textbf{教材对应与切换说明。}
+本章主线依据 Warner 第 4 章 \emph{Orientation} 和 \emph{Integration on Manifolds}。
+Definition 4.1 给线性空间、流形定向与保定向映射；Proposition 4.2 给三条件等价及单位分解构造；Examples 4.3 含球面等例。
+条目 4.4--4.5 是欧氏换元与顶次形式积分，4.6 是光滑奇异单形、实系数链、面与边缘及积分，Theorem 4.7 是 Stokes I。
+4.8 给正则区域、边界定向及全局积分，Theorem 4.9 是自读的 Stokes II。
+这些是教材条目编号，不伪写成节号或未核实页码。
+
+梅加强第二版 §1.1 的定义 1.1.4--1.1.5 和引理 1.1.2 对读正坐标覆盖、定向及连通可定向流形的两种定向；
+§2.6 对读半空间、有边流形与边界定向；§2.7 对读紧支集顶次积分、单位分解、定理 2.7.1、2.7.3 及 Stokes 公式。
+梅书定理 2.7.3 初用限制定向而带 $(-1)^n$，随后改为诱导定向；正文已解释与 Warner 无额外符号的形式如何一致。
+
+课堂材料为手写第 135--136 页、11 月 27 日李导数记录末段、定向长记录及边缘／Stokes 短记录。
+现有 PPT 止于 W10，未提供独立定向与积分课件；前置单位分解、外幂和拉回可回看前章材料，不虚构后续 PPT 页。
+课堂定向三条件及链上的 Stokes I 明显沿 Warner 的编排；没有新的明确全面换书宣告，因此不猜测又一次切换日期。
+
+\noindent\textbf{证明范围与未决事项。}
+课堂的三条件证明、单位分解零延拓与非零性、换元符号解释均保留并补足必要前提；面恒等式及 $\partial^2=0$ 留证题已完整解答。
+Stokes I 按 Warner 4.7 补全，Stokes II 明确列为自读并保留完整局部证明，不把自读等同不考。
+全局积分良定义、球面／莫比乌斯带证明与闭而不恰当反例标明教材／整理补充。
+本章两项内容 TODO 是补充证明和自读的掌握要求，以及未保存的定向作业原题；另登记一项跨章课间答疑的转写待听辨，不以猜测抹去疑点。
+本书按已确认的十章大纲至此完成当前材料范围；教材后续的黎曼积分、李群积分、de Rham 理论等不冒充本课已讲内容。

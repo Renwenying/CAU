@@ -1,0 +1,735 @@
+﻿\chapter[Tangent Spaces, Differentials and Bundles]{Tangent Spaces,\\Differentials and Bundles}
+\label{ch04-tangent}
+
+\subsection*{本章导读}
+在欧氏空间，一个向量由它对所有光滑函数的方向导数决定。抽象流形上仍可保留这种作用：先固定基点，只记录函数在该点附近的信息，再用线性性与乘积法则刻画切向量。
+切映射比较不同流形上的切向量。切丛把各点的切空间集合起来，用局部坐标同时记录基点和向量分量。
+
+\begin{keyidea}{知识地图}
+方向导数 $\longrightarrow$ 函数芽与消失理想 $\longrightarrow$ 点处导子
+
+积分余项 $\longrightarrow$ 一阶芽商空间 $\longrightarrow$ 坐标基与余切对偶基
+
+复合函数 $\longrightarrow$ 切映射、Jacobian、拉回与曲线速度
+
+基点与分量 $\longrightarrow$ 局部平凡化 $\longrightarrow$ 切丛与余切丛
+\end{keyidea}
+
+\subsection*{课堂顺序说明}
+10 月 9 日末由方向导数引入切向量，14 日讲函数芽、消失理想和导子，16 日证明维数结论并讨论坐标基、换基与全微分。
+21 日讲切映射、推前拉回、曲线速度和丛的集合定义；23 日完成切丛的拓扑、微分结构及诱导映射。
+本章把同一天反复出现的两种 Jacobian 推法并列，并提前在坐标基一节说明余切空间。
+手写第 74 页上半的诱导映射收在本章，下半浸入等内容按大纲归入第 5 章。
+
+\section{Germs and Derivations}
+\label{ch04-sec01-germs}
+
+\subsection{From directional derivatives to germs}
+\label{ch04-sec01-subsec-direction}
+\begin{example}[A Euclidean vector as an operator]
+\label{ch04-sec01-ex-eucl}
+For $p\in\R^d$ and $a=(a_1,\ldots,a_d)$, the directional derivative operator is
+\begin{equation}
+ v_a(f)=\left.\frac{d}{dt}f(p+ta)\right|_{t=0}
+       =\sum_{i=1}^d a_i\,\partial_i f(p).
+ \label{ch04-sec01-eq-direction}
+\end{equation}
+It is linear and satisfies $v_a(fg)=v_a(f)g(p)+f(p)v_a(g)$.
+\end{example}
+一元链式法则给出展开式，一元乘积法则给出后一等式。取 $f(r)=r_i$ 就能取回 $a_i$，
+所以这些作用完全决定向量。若两个函数在点附近相等，方向导数当然相同。这是课堂引入函数芽的动机。
+
+\begin{definition}[Germs of smooth functions]
+\label{ch04-sec01-def-germ}
+Let $p\in M$. Two smooth functions on open neighborhoods of $p$ represent the same germ at $p$
+if they agree on a common open neighborhood of $p$. Write $[f]_p$ for the germ of $f$ and
+$\mathcal E_p$ for the set of all such germs.
+\end{definition}
+germ（函数芽）是等价类。自反性、对称性来自函数相等；传递性要取两处相等的邻域之交。
+课堂也记 $\widetilde F_p$ 或 $\widetilde{\mathcal F}_p$。固定基点时可简写 $[f]$。
+同一点取值相等并不足以确定函数芽。例如在 $\R$ 的原点，$r$ 和 $r^2$ 取值都为零，
+但在任何邻域内都不恒等。
+
+\begin{proposition}[Algebra structure and evaluation]
+\label{ch04-sec01-prop-algebra}
+The rules $[f]+[g]=[f+g]$, $\lambda[f]=[\lambda f]$, and $[f][g]=[fg]$
+make $\mathcal E_p$ a unital real algebra. The evaluation map
+$\varepsilon_p:\mathcal E_p\to\R$, $[f]\mapsto f(p)$, is a surjective algebra homomorphism.
+\end{proposition}
+\begin{proof}
+计算前先把代表限制到共同定义域。若更换代表，再取两组代表分别相等的邻域之交，
+其上的和、数乘及积分别相等，所以运算与代表选择无关。
+代数公理由函数运算逐点继承，单位元为 $[1]$。同一芽在 $p$ 取值相同，点值保持这三种运算，常数芽给出满射。
+\end{proof}
+
+\begin{proposition}[Global representatives and locality]
+\label{ch04-sec01-prop-global}
+Every smooth germ at $p$ has a global smooth representative.
+Every linear map $D:C^\infty(M)\to\R$ satisfying the Leibniz rule at $p$
+depends only on the germ of its argument.
+\end{proposition}
+\begin{proof}
+若 $f$ 定义在开邻域 $U$，取较小开邻域 $V$ 使 $\cl V\subset U$，再由
+\cref{ch03-sec06-cor-separation} 取光滑函数 $\chi$，在 $\cl V$ 上等于 $1$ 且支集包含于 $U$。
+由 \cref{ch03-sec04-lem-zero}，$\chi f$ 零延拓后与 $f$ 代表同一芽。
+若全局函数 $h$ 在 $p$ 的邻域中为零，取这样的 $\chi$ 支撑在该邻域，且 $\chi(p)=1$。
+由 $\chi h=0$、$h(p)=0$ 及乘积法则得到 $0=D(\chi h)=D(h)$。
+所以任意两个同芽的全局代表得到相同的作用。
+\end{proof}
+\teacherdifference 手写第 43 页从全局光滑函数定义芽，课件由局部函数出发。
+这两种写法由上述结论接通，局部代表在参与复合之前只需在基点附近有定义。
+
+\subsection{The vanishing ideal and the tangent space}
+\label{ch04-sec01-subsec-ideal}
+\begin{definition}[The vanishing ideal and its powers]
+\label{ch04-sec01-def-ideal}
+Let $\mathfrak m_p=\ker\varepsilon_p$. For $k\ge1$, let $\mathfrak m_p^k$
+be the set of finite real linear combinations of products of exactly $k$ elements of $\mathfrak m_p$.
+\end{definition}
+vanishing ideal（消失理想）在课件记为 $F_p$。零点值在加法和数乘下保留，
+乘上任一芽仍为零点值，所以它是理想；商代数是域 $\R$，故它是极大理想。
+不在 $\mathfrak m_p$ 的芽在较小邻域无零点，可用倒数取逆，因此这是唯一极大理想。
+$\mathfrak m_p^k$ 仍为理想：把任一乘子并入一个因子即可。
+\teacheremphasis 每项乘积有恰好 $k$ 个消失芽因子，外面是有限和。由两个消失芽的积仍消失，
+得到 $\mathcal E_p\supseteq\mathfrak m_p\supseteq\mathfrak m_p^2\supseteq\cdots$。
+
+\begin{definition}[Point derivations and the tangent space]
+\label{ch04-sec01-def-tangent}
+A tangent vector at $p$ is a real-linear map $v:\mathcal E_p\to\R$
+satisfying the Leibniz rule
+\begin{equation}
+ v([fg])=v([f])g(p)+f(p)v([g]).
+ \label{ch04-sec01-eq-leibniz}
+\end{equation}
+The set of these derivations is the tangent space $T_pM$.
+\end{definition}
+derivation at a point（点处导子）以 $\varepsilon_p$ 评价两个因子。tangent vector（切向量）
+固定了 $p$，对一个芽返回实数；课堂简记 $v(f):=v([f]_p)$。写 $v(f)(p)$ 时末尾的 $p$ 只提示基点。
+若改为切向量场作用于 $f$，逐点组成的结果才是函数。11 月 4 日课后答疑特别澄清了这一点。
+零映射满足条件，逐项使用线性与乘积法则可见 $\lambda v+\mu w$ 也满足，所以 $T_pM$ 是实线性空间。
+定义只用基点和函数芽，因而是 intrinsic（内在的）。
+
+\begin{lemma}[Constants and quadratic products]
+\label{ch04-sec01-lem-kill}
+Each $v\in T_pM$ vanishes on constant germs and on $\mathfrak m_p^2$.
+\end{lemma}
+\begin{proof}
+$v([1])=v([1][1])=2v([1])$，故常数芽由线性性消去。
+若 $[f],[g]\in\mathfrak m_p$，则 \cref{ch04-sec01-eq-leibniz} 右端两项都为零。
+由线性性，二次理想中每个有限和也被消去。
+\end{proof}
+
+\section{The First-Order Quotient and the Coordinate Basis}
+\label{ch04-sec02-quotient}
+
+\subsection{From derivations to the dual quotient}
+\label{ch04-sec02-subsec-dual}
+\begin{lemma}[Derivations as linear forms on the first-order quotient]
+\label{ch04-sec02-lem-dual}
+There is a canonical linear isomorphism
+\begin{equation}
+ T_pM\longrightarrow(\mathfrak m_p/\mathfrak m_p^2)^*,\qquad
+ v\longmapsto\bigl(a+\mathfrak m_p^2\mapsto v(a)\bigr).
+ \label{ch04-sec02-eq-dual}
+\end{equation}
+\end{lemma}
+\begin{proof}
+$V/W$ 中两代表给同一陪集（coset）当且仅当它们之差属于 $W$。
+据 \cref{ch04-sec01-lem-kill}，$v$ 在 $\mathfrak m_p/\mathfrak m_p^2$ 上给出良定义的线性泛函。
+反过来，给定 $\ell$，令 $a_f=[f]-f(p)[1]$，定义
+$v_\ell([f])=\ell(a_f+\mathfrak m_p^2)$。
+$a_{\lambda f+\mu g}=\lambda a_f+\mu a_g$ 保证线性。又有
+\[
+ a_{fg}=a_fa_g+f(p)a_g+g(p)a_f,
+\]
+第一项在 $\mathfrak m_p^2$ 中，取陪集后由实线性得到 Leibniz 法则。
+在消失芽上 $a_f=[f]$，从 $\ell$ 出发复合回去得到 $\ell$；
+从 $v$ 出发时 $v(a_f)=v([f])$，复合回去也得到 $v$。
+\end{proof}
+如果 $(b_i)$ 是有限维实空间的一组基，满足 $b^j(b_i)=\delta_{ij}$ 的泛函 $(b^j)$ 是对偶基（dual basis）。
+下面先求出商空间的基，再用这一配对求切空间的基。
+
+
+\subsection{Taylor expansion with integral remainder}
+\label{ch04-sec02-subsec-taylor}
+\begin{lemma}[Taylor formula along a segment]
+\label{ch04-sec02-lem-taylor}
+Let $g\in C^k(O)$, $k\ge2$, where $O\subseteq\R^d$ is open and convex.
+For $u_0,u\in O$ and $h=u-u_0$,
+\begin{equation}
+ g(u)-g(u_0)=\sum_i h_i\,\partial_i g(u_0)+\sum_{i,j}h_i h_j R_{ij}(u),
+ \quad R_{ij}(u)=\int_0^1(1-t)\partial_j\partial_i g(u_0+th)\,dt.
+ \label{ch04-sec02-eq-taylor}
+\end{equation}
+The coefficients $R_{ij}$ are $C^{k-2}$, and are smooth when $g$ is smooth.
+\end{lemma}
+\begin{proof}
+凸性保证整条线段在 $O$ 中。沿线段积分一次，有
+$g(u)-g(u_0)=\sum_i h_i\int_0^1 \partial_i g(u_0+th)\,dt$。
+对第 $i$ 个偏导再用微积分基本定理，
+\[
+ \partial_i g(u_0+th)=\partial_i g(u_0)+
+   \sum_j h_j\int_0^t\partial_j\partial_i g(u_0+sh)\,ds .
+\]
+交换三角区 $0\le s\le t\le1$ 上的积分次序后，外层对 $t$ 积分给出 $1-s$。
+这就是 \cref{ch04-sec02-eq-taylor}。对 $u$ 在一点附近取闭小球，
+这些线段的并是 $O$ 的紧子集，故到 $k-2$ 阶可逐次在积分号下求导。
+光滑时可对任意阶重复这一论证。
+\end{proof}
+
+\begin{definition}[Coordinate tangent vectors]
+\label{ch04-sec02-def-coordinate}
+For a local coordinate system $(U,\varphi)$ with coordinate functions $x_i$, define
+\begin{equation}
+ E_{x,i}|_p=\left.\frac{\partial}{\partial x_i}\right|_p,\qquad
+ E_{x,i}|_p(f)=\partial_i(f\circ\varphi^{-1})(\varphi(p)).
+ \label{ch04-sec02-eq-coordinate}
+\end{equation}
+\end{definition}
+$E_{x,i}|_p$ 是从整个坐标系构造出来的。若 $f,g$ 在 $p$ 附近相等，则在 $\varphi(p)$ 附近的坐标表达相等，
+故这一定义在芽上良定义。欧氏偏导的线性性和乘积法则保证它是点处导子。
+
+\begin{theorem}[Dimension and dual coordinate bases]
+\label{ch04-sec02-thm-basis}
+On a smooth $d$-manifold, the classes of $x_i-x_i(p)$ form a basis of
+$\mathfrak m_p/\mathfrak m_p^2$. The operators $E_{x,i}|_p$ form the dual basis of $T_pM$.
+In particular $\dim T_pM=d$, and
+\begin{equation}
+ v=\sum_{i=1}^d v(x_i)\,E_{x,i}|_p.
+ \label{ch04-sec02-eq-expansion}
+\end{equation}
+\end{theorem}
+\begin{proof}
+把坐标像缩到含 $u_0=\varphi(p)$ 的凸开球，取 $g=f\circ\varphi^{-1}$。
+在 \cref{ch04-sec02-eq-taylor} 中代入 $u=\varphi(q)$，得到
+\[
+ f(q)-f(p)=\sum_i \partial_i g(u_0)\bigl(x_i(q)-x_i(p)\bigr)
+  +\sum_{i,j}\bigl(x_i(q)-x_i(p)\bigr)\bigl(x_j(q)-x_j(p)\bigr)R_{ij}(\varphi(q)).
+\]
+余项的每一项是两个消失芽与一个光滑芽之积，故在 $\mathfrak m_p^2$ 内。这证明生成性。
+对于落在 $\mathfrak m_p^2$ 中的线性组合 $\sum_i a_i[x_i-x_i(p)]$，
+用 $E_{x,j}|_p$ 作用，由 \cref{ch04-sec01-lem-kill} 得 $0=a_j$。
+同时这说明 $E_{x,j}|_p(x_i-x_i(p))=\delta_{ij}$，结合 \cref{ch04-sec02-lem-dual}
+即得对偶基与系数公式。
+\end{proof}
+
+\begin{remark}[Finite differentiability]
+\label{ch04-sec02-rem-finite}
+For $1\le k<\infty$, first-order coordinate operators still define a $d$-dimensional
+tangent space on a $C^k$ manifold. The dual of the analogous germ quotient can be larger.
+\end{remark}
+\teacherdifference 课件提醒有限阶情形不能直接沿用光滑芽的维数证明。用上述二阶积分系数时一般只有 $C^{k-2}$；
+若写成 $\sum_i h_i\int_0^1 \partial_i g(u_0+th)\,dt$，则一阶积分系数一般只有 $C^{k-1}$。
+因此不能把光滑情形的二次理想论证照搬到 $C^k$ 芽代数。
+在正维时，该商甚至为无穷维：取不同的 $0<\alpha<1$，考虑 $|x_1-x_1(p)|^{k+\alpha}$ 的芽。
+沿第一坐标轴限制，每个 $C^k$ 消失芽有 $k$ 阶 Peano 展开，其两两乘积因各有一次零点，
+便有 $k+1$ 阶多项式展开及 $o(|t|^{k+1})$ 余项。任一非零有限线性组合的 $|t|^{k+\alpha}$
+以最小指数为首项，不能有这样的多项式展开，故其陪集线性无关。
+坐标算子定义只需一阶导数，转移仍由一阶链式法则给出。零维时切空间为零空间。
+
+\section{Change of Basis and Cotangent Spaces}
+\label{ch04-sec03-cotangent}
+
+\begin{proposition}[Change of tangent basis]
+\label{ch04-sec03-prop-change}
+For two local coordinate systems $x,y$ about $p$,
+\begin{equation}
+ E_{y,j}|_p=\sum_i\frac{\partial x_i}{\partial y_j}(p)\,E_{x,i}|_p .
+ \label{ch04-sec03-eq-change}
+\end{equation}
+\end{proposition}
+\begin{proof}
+对 $E_{y,j}|_p$ 用 \cref{ch04-sec02-eq-expansion} 展开，其第 $i$ 个系数等于
+$E_{y,j}|_p(x_i)$，即坐标转移映射相应的偏导。
+也可先写 $f$ 的 $y$ 坐标表达为其 $x$ 坐标表达与转移映射的复合，
+对第 $j$ 个坐标求导便得到同一个公式。
+\end{proof}
+\begin{example}[One coordinate function does not fix its basis vector]
+\label{ch04-sec03-ex-shared}
+For $y_1=x_1$, $y_2=x_1+x_2$ on $\R^2$,
+$\partial/\partial y_1=\partial/\partial x_1-\partial/\partial x_2$.
+\end{example}
+由 $x_2=y_2-y_1$ 可见，沿 $y_1$ 改变时保持不变的是 $y_2$；
+沿 $x_1$ 改变时保持不变的是 $x_2$。这就是二者不同的原因。
+
+\begin{definition}[Cotangent space and the differential of a function]
+\label{ch04-sec03-def-cotangent}
+The cotangent space is $T_p^*M=(T_pM)^*$.
+For a smooth function $f$ near $p$, its differential at $p$ is the covector
+$(df)_p(v)=v(f)$.
+\end{definition}
+cotangent vector（余切向量）是固定在 $p$ 的线性泛函。课堂把实值函数的这一表达称作全微分。
+注意 $df_p(v)$ 是实数。以基变换核对其身份如下。
+
+\begin{corollary}[Coordinate covectors and first-order germs]
+\label{ch04-sec03-cor-cobasis}
+The covectors $(dx_i)_p$ are dual to $E_{x,i}|_p$, and
+\begin{equation}
+ (df)_p=\sum_i \frac{\partial f}{\partial x_i}(p)(dx_i)_p,\qquad
+ (dy_j)_p=\sum_i \frac{\partial y_j}{\partial x_i}(p)(dx_i)_p .
+ \label{ch04-sec03-eq-cobasis}
+\end{equation}
+Under $T_p^*M\simeq\mathfrak m_p/\mathfrak m_p^2$, $(df)_p$ corresponds to
+$[f-f(p)]_p+\mathfrak m_p^2$.
+\end{corollary}
+\begin{proof}
+将 $(dx_i)_p$ 作用于 $E_{x,j}|_p$ 得 $\delta_{ij}$。将 $(df)_p$ 作用于同一组基，
+由 \cref{ch04-sec02-eq-coordinate} 得到其坐标系数，两式随之成立。
+由有限维双对偶同构，陪集 $[f-f(p)]_p+\mathfrak m_p^2$ 通过与 $v$ 配对
+得到 $v(f-f(p))=v(f)$。这给出所述对应。
+\end{proof}
+
+
+\section{Differentials, Curves and Vanishing Derivatives}
+\label{ch04-sec04-differential}
+
+\subsection{Pushforward and the chain rule}
+\label{ch04-sec04-subsec-push}
+\begin{definition}[Differential of a smooth map]
+\label{ch04-sec04-def-map}
+Let $F:M\to N$ be smooth and $q=F(p)$. The differential or tangent map is
+\begin{equation}
+ dF_p=F_{*,p}:T_pM\to T_qN,\qquad (dF_pv)(g)=v(g\circ F).
+ \label{ch04-sec04-eq-push}
+\end{equation}
+The map $F$ is non-singular at $p$ if $\ker dF_p=\{0\}$.
+\end{definition}
+differential（微分、切映射）也称 pushforward（推前）。若 $g$ 仅在 $q$ 的开邻域上定义，
+则 $g\circ F$ 定义在该邻域的原像上。更换 $g$ 的芽代表后，两个复合在相等邻域的原像上相等,
+所以公式良定义。对 $g$ 的线性性由复合与 $v$ 的线性性继承。把 $g_1g_2$ 拉回后应用乘积法则，
+其点值为 $g_i(F(p))$，故 $dF_pv$ 是 $q$ 处导子。
+对 $\lambda v+\mu w$ 逐项代入式中，可见 $dF_p$ 本身也线性。
+课堂的 non-singular（非奇异）在这里指单射，只能推出 $\dim M\le\dim N$；
+当维数相同，才等价于 $dF_p$ 可逆。
+
+\begin{proposition}[Chain rule and identities]
+\label{ch04-sec04-prop-chain}
+For smooth $F:M\to N$ and $G:N\to P$,
+\begin{equation}
+ d(G\circ F)_p=dG_{F(p)}\circ dF_p,\qquad d(\mathrm{id}_M)_p=\mathrm{id}_{T_pM}.
+ \label{ch04-sec04-eq-chain}
+\end{equation}
+\end{proposition}
+\begin{proof}
+对 $h$ 在 $G(F(p))$ 附近的芽，等式两边作用于 $h$ 都为 $v(h\circ G\circ F)$。
+对恒等映射有 $(d(\mathrm{id}_M)_pv)(g)=v(g)$。两个式子均由芽上的作用确定。
+\end{proof}
+若 $F$ 是微分同胚，分别对 $F^{-1}\circ F$ 和 $F\circ F^{-1}$ 用此式，得到两个微分互逆。
+
+\subsection{The Jacobian in local coordinates}
+\label{ch04-sec04-subsec-jacobian}
+\Needspace{10\baselineskip}
+\begin{proposition}[The Jacobian matrix of the differential]
+\label{ch04-sec04-prop-jacobian}
+Let $x$ be source coordinates at $p$, $y$ target coordinates at $q=F(p)$,
+and $\widehat F=\psi\circ F\circ\varphi^{-1}$ the coordinate representative.
+If $\dim M=m$ and $\dim N=n$, then
+\begin{equation}
+ dF_p(E_{x,i}|_p)=\sum_{j=1}^n J_{ji}\,E_{y,j}|_q,\qquad
+ J_{ji}=\partial_i\widehat F_j(\varphi(p))
+       =\frac{\partial(y_j\circ F)}{\partial x_i}(p).
+ \label{ch04-sec04-eq-jacobian}
+\end{equation}
+\end{proposition}
+\begin{proof}
+第一种方法用欧氏链式法则。令 $\widehat g=g\circ\psi^{-1}$，把 $g\circ F$ 的坐标表达写成
+$\widehat g\circ\widehat F$，先缩小源坐标域使相应像在靶坐标域内。于是
+\[
+ dF_p(E_{x,i}|_p)(g)
+ =\partial_i(\widehat g\circ\widehat F)(\varphi(p))
+ =\sum_j \partial_j\widehat g(\psi(q))\,\partial_i\widehat F_j(\varphi(p)).
+\]
+第一个因子就是 $E_{y,j}|_q(g)$。对任意 $g$ 成立，便得到公式。
+
+第二种方法用待定系数。先设 $dF_p(E_{x,i}|_p)=\sum_j b_jE_{y,j}|_q$，
+将其作用在 $y_\ell$ 上，右端为 $b_\ell$，左端为 $E_{x,i}|_p(y_\ell\circ F)$。
+这就逐项取出第 $i$ 列的系数。
+\end{proof}
+\teacheremphasis Jacobian（雅可比矩阵）有 $n$ 行 $m$ 列，第 $i$ 列是第 $i$ 个源基向量的像。
+课堂记号有时省略坐标映射与基点，写矩阵时仍须区分 $\varphi(p)$ 与 $p$。
+换源基与靶基会改变矩阵，切映射本身由 \cref{ch04-sec04-eq-push} 内在定义。
+
+\subsection{Pullback and the differential of a real function}
+\label{ch04-sec04-subsec-pull}
+\begin{definition}[Pullback of a covector]
+\label{ch04-sec04-def-pull}
+For $F:M\to N$ and $q=F(p)$, the pullback at $p$ is
+\begin{equation}
+ (dF_p)^*:T_q^*N\to T_p^*M,\qquad
+ ((dF_p)^*\omega)(v)=\omega(dF_pv).
+ \label{ch04-sec04-eq-pull}
+\end{equation}
+\end{definition}
+pullback（拉回）是 $dF_p$ 的对偶线性映射。若余切分量写成列，矩阵为 $J^{\mathsf T}$：
+在第 $i$ 个源基向量上求值，就是 $\sum_j J_{ji}\omega_j$。
+\Cref{ch04-fig-pairing} 同时标示两种方向和各自的基点。
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=.7\linewidth]{figures/tangent-pullback.pdf}
+ \caption{The differential and its dual act in opposite directions over corresponding points.}
+ \label{ch04-fig-pairing}
+\end{figure}
+\begin{corollary}[Pullback of an exact differential]
+\label{ch04-sec04-cor-pull}
+For $g$ smooth near $q=F(p)$,
+$(dF_p)^*((dg)_q)=d(g\circ F)_p$.
+\end{corollary}
+\begin{proof}
+左边在 $v$ 上的值为 $(dg)_q(dF_pv)=(dF_pv)(g)=v(g\circ F)$，即右边的值。
+同样逐点配对可验证复合的拉回按相反次序复合。
+\end{proof}
+
+\begin{example}[A real-valued map]
+\label{ch04-sec04-ex-real}
+For $f:M\to\R$ and $s=f(p)$, the tangent map sends
+$v$ to $v(f)\,d/dr|_s\in T_s\R$, where $r$ is the standard coordinate.
+\end{example}
+对任意 $h$ 在 $s$ 附近的芽，先用坐标基展开 $v$，再对 $h\circ f$ 用欧氏链式法则，
+得 $v(h\circ f)=h'(s)v(f)$。也可把 $d f_p(v)$ 写成实线基的倍数，再作用在 $r$ 上取出系数。
+因此 $T_s\R\simeq\R$ 下，切映射正好给出 \cref{ch04-sec03-def-cotangent} 的余切向量。
+
+\subsection{Velocities and local constancy}
+\label{ch04-sec04-subsec-curves}
+\begin{definition}[Smooth curves and their velocities]
+\label{ch04-sec04-def-curve}
+For a smooth curve $\gamma:I\to M$ on an open interval $I$, set
+\begin{equation}
+ \dot\gamma(t)=d\gamma_t\left(\left.\frac{d}{dt}\right|_t\right)
+ =\sum_i (x_i\circ\gamma)'(t)E_{x,i}|_{\gamma(t)}.
+ \label{ch04-sec04-eq-velocity}
+\end{equation}
+\end{definition}
+在一维参数空间，$d/dt|_t$ 是欧氏导子。坐标式来自 \cref{ch04-sec04-eq-jacobian}，
+也可通过作用于 $x_i$ 求第 $i$ 个系数。在 $\R^d$ 中，它就是普通分量逐项求导。
+两曲线同基点且速度相等，当且仅当对所有在该点附近定义的 $g$，
+$(g\circ\gamma)'$ 在相应参数值相等；只检验一组 $x_i$ 也够，由坐标基唯一展开得到。
+对光滑 $F$，由链式法则有 $(F\circ\gamma)'(t)=dF_{\gamma(t)}\dot\gamma(t)$，
+这里左端表示流形中的速度。
+
+\begin{proposition}[Realization by a curve]
+\label{ch04-sec04-prop-realize}
+Each $v\in T_pM$ is the velocity at $0$ of a smooth curve through $p$.
+\end{proposition}
+\begin{proof}
+写 $v=\sum_i a_i E_{x,i}|_p$。在以 $p$ 为中心的坐标系内，令 $\gamma(t)=\varphi^{-1}(ta)$，
+取足够小的开区间使 $ta$ 留在坐标像中。\Cref{ch04-sec04-eq-velocity} 给出初速度 $v$。
+若想把非零 $v$ 写成第一坐标基向量，先在欧氏空间中取以 $a$ 作首列的可逆线性变换，
+再相应改写坐标。零向量用常值曲线实现。
+\end{proof}
+
+\begin{theorem}[Zero differential implies local constancy]
+\label{ch04-sec04-thm-constant}
+If a smooth map $F:M\to N$ has $dF_p=0$ at every point, then it is locally constant.
+If $M$ is connected and nonempty, then $F$ is constant.
+\end{theorem}
+\begin{proof}
+在 $p$ 附近选择像落在一个靶坐标域内的源坐标系，并把源坐标像缩成凸球。
+由 \cref{ch04-sec04-prop-jacobian}，每个分量的一阶偏导均为零，沿任意线段积分得到每个分量恒定，
+所以 $F$ 在该邻域恒定。取 $q\in F(M)$，$F^{-1}(\{q\})$ 由上述结论为开，
+由 $N$ 的 Hausdorff 性及 $F$ 的连续性为闭。连通时就是整个 $M$。
+\end{proof}
+在不连通的流形上只可推出各连通分支内分别恒定。
+例如在 $(-2,-1)\cup(1,2)$ 的两部分分别取 $0$ 与 $1$，微分处处零而全局不常值。
+
+
+\section{Tangent and Cotangent Bundles}
+\label{ch04-sec05-bundles}
+
+\subsection{The total spaces and local trivializations}
+\label{ch04-sec05-subsec-trivial}
+\begin{definition}[Tangent and cotangent total spaces]
+\label{ch04-sec05-def-bundles}
+As sets, $TM=\bigsqcup_{p\in M}T_pM$ and $T^*M=\bigsqcup_{p\in M}T_p^*M$.
+Their natural projections are $\pi(p,v)=p$ and $\pi^*(p,\omega)=p$, respectively.
+The corresponding inverse images of $\{p\}$ are the fibers at $p$.
+\end{definition}
+tangent bundle（切丛）与 cotangent bundle（余切丛）中的每个元素都带有基点。
+纤维（fiber）是一个线性空间；总空间随后将成为流形。不同纤维中的向量一般没有直接的加法。
+
+\begin{definition}[Local trivializations]
+\label{ch04-sec05-def-trivial}
+For a local coordinate system $(U,\varphi)$, write
+$v=\sum_i a_i E_{x,i}|_p$ and $\omega=\sum_i b_i(dx_i)_p$. Define
+\begin{equation}
+ \widetilde\varphi(p,v)=(\varphi(p),a),\qquad
+ \widetilde\varphi^*(p,\omega)=(\varphi(p),b).
+ \label{ch04-sec05-eq-trivial}
+\end{equation}
+These are bijections onto $\varphi(U)\times\R^d$ from the parts of the two total spaces over $U$.
+\end{definition}
+局部平凡化（local trivialization）用前 $d$ 项记录基点，后 $d$ 项记录纤维分量。
+从 $(u,a)$ 先用 $\varphi^{-1}$ 恢复基点，再按坐标基恢复向量，说明第一个映射可逆。
+余切情形改用对偶基。也可用 $(p,a)\in U\times\R^d$ 记局部平凡化；换成 $(\varphi(p),a)$
+才得到取值在欧氏开集的总空间局部坐标映射。
+
+\begin{proposition}[Transition maps of the total spaces]
+\label{ch04-sec05-prop-transition}
+If $H=\psi\circ\varphi^{-1}$, the tangent and cotangent coordinate transitions are, respectively,
+\begin{equation}
+ (u,a)\longmapsto(H(u),DH(u)a),\qquad
+ (u,b)\longmapsto(H(u),DH(u)^{-\mathsf T}b).
+ \label{ch04-sec05-eq-transition}
+\end{equation}
+Their domains are $\varphi(U\cap V)\times\R^d$. Both maps and their inverses are smooth.
+\end{proposition}
+\begin{proof}
+对同一个向量 $v$，它在新坐标系的第 $j$ 个分量是
+$v(y_j)=\sum_i a_iE_{x,i}|_p(y_j)$，故新列为 $DH(u)a$。
+同一个余切向量与 $v$ 配对给出的实数与坐标无关。若新余切分量为 $b'$，则
+$b^{\mathsf T}a=(b')^{\mathsf T}DH(u)a$ 对所有 $a$ 成立，因此 $b'=DH(u)^{-\mathsf T}b$。
+$DH$ 光滑且处处可逆，逆矩阵的条目由余子式除以非零行列式给出。
+将 $H$ 替换为 $H^{-1}$ 得到反向公式及其光滑性。
+\end{proof}
+
+\subsection{Topology and smooth structure}
+\label{ch04-sec05-subsec-topology}
+\begin{theorem}[Smooth structures on the tangent and cotangent bundles]
+\label{ch04-sec05-thm-topology}
+If $M$ is a smooth $d$-manifold, both total spaces have a natural smooth
+$2d$-manifold structure with the local coordinates in \cref{ch04-sec05-eq-trivial}.
+\end{theorem}
+\begin{proof}
+先做切丛。在每组坐标像 $\varphi(U)\times\R^d$ 内取任意非空开集 $W$，
+令 $\mathcal B$ 为所有 $\widetilde\varphi^{-1}(W)$ 的集合。
+这些集合覆盖 $TM$。若两项相交，将交集限制在基点重叠的部分。
+在第一组坐标中，该部分是两个开集与转移映射对第二个开集的原像之交，
+由 \cref{ch04-sec05-prop-transition} 为开，因此交集本身可写为第一组坐标下的基元素。
+这就核验了课堂要求的覆盖与交集两条拓扑基条件。
+
+对任一 $U$，$\pi^{-1}(U)$ 是开集。其子空间拓扑恰由 $\widetilde\varphi$ 搬自欧氏开集：
+一方面欧氏开集的原像属于基，另一方面任一基元素与 $\pi^{-1}(U)$ 的交，
+由刚才的重叠计算在这组坐标中开。因此 \(\widetilde\varphi\) 是同胚。
+局部欧氏性随之成立，投影在局部坐标中舍去最后 $d$ 项，故连续。
+
+Hausdorff 性分两种情况。基点不同，可取两个基点的不交开邻域并取投影原像。
+基点相同而向量不同，放在同一个平凡化中，用欧氏开集分离。
+第二可数则须先从 $M$ 的坐标覆盖中取可数子覆盖。为此，对一组可数拓扑基中每个包含于
+某个坐标域的基元素，选一个这样的坐标域。每个点都落在至少一个被选域内。
+在每个相应的总空间欧氏坐标像中取有理球基，所有这些基的并是可数基。
+局部紧性可在任一欧氏坐标像中用闭小球得到。
+
+最后由 \cref{ch04-sec05-eq-transition}，这些局部坐标系相容。
+对连通的坐标域 $U$，其总空间坐标像也是连通的；用
+\cref{ch02-sec02-thm-maximal} 得唯一极大扩张。
+余切丛采用同样的拓扑基、分离和可数性论证，转移映射改用第二个公式。
+\end{proof}
+\teacheremphasis 手写第 73 页在第二可数、局部欧氏及相容性处标出待验证。
+在所有局部坐标系下取有理球，并不能直接保证整个族可数；需要先选可数个基底坐标域。
+
+\subsection{Natural maps and changes of base point}
+\label{ch04-sec05-subsec-maps}
+\Needspace{7\baselineskip}
+\begin{corollary}[Projections and zero sections]
+\label{ch04-sec05-cor-zero}
+The projection of each bundle and its zero section $p\mapsto(p,0)$ are smooth.
+Each projection composed with its zero section is $\mathrm{id}_M$.
+\end{corollary}
+\begin{proof}
+在 \cref{ch04-sec05-eq-trivial} 的坐标中，它们分别写为 $(u,a)\mapsto u$ 与 $u\mapsto(u,0)$。
+复合为恒等，因而零截面（zero section）确实是投影的截面。
+\end{proof}
+欧氏空间的标准坐标给出 $T\R^d\simeq\R^d\times\R^d$，余切丛也整体平凡。
+在一般流形上，这些乘积描述来自局部平凡化。
+
+\begin{proposition}[The induced map of tangent bundles]
+\label{ch04-sec05-prop-TF}
+A smooth $F:M\to N$ induces a smooth map
+\begin{equation}
+ TF:TM\to TN,\qquad (p,v)\mapsto(F(p),dF_pv).
+ \label{ch04-sec05-eq-TF}
+\end{equation}
+It satisfies $\pi_N\circ TF=F\circ\pi_M$.
+\end{proposition}
+\begin{proof}
+在源坐标内缩小到映入靶坐标域的一块。按 \cref{ch04-sec04-eq-jacobian}，总空间的坐标表达为
+$(u,a)\mapsto(\widehat F(u),D\widehat F(u)a)$。
+各输出分量是光滑函数的有限和积，所以映射光滑。投影等式由定义直接得到。
+链式法则还给出 $T(G\circ F)=TG\circ TF$。
+\end{proof}
+
+\begin{remark}[The cotangent pullback and its base points]
+\label{ch04-sec05-rem-pull}
+The fiberwise duals of $dF_p$ assemble to a smooth map $F^*T^*N\to T^*M$ over $M$.
+\end{remark}
+这里 $F^*T^*N=\{(p,\omega):p\in M,\ \omega\in T_{F(p)}^*N\}$。
+给定 $(p,\omega)$，输出 $(p,(dF_p)^*\omega)$，在坐标中为 $(u,b)\mapsto(u,D\widehat F(u)^{\mathsf T}b)$，故光滑。
+若只给 $\omega\in T^*N$，一般无法唯一确定该用哪个 $p$，所以对偶纤维映射不自动组成 $T^*N\to T^*M$。
+这里的转置是拉回；\cref{ch04-sec05-eq-transition} 的逆转置是同一余切向量更换坐标后的分量。
+
+\teacherdifference 10 月 21 日答疑由坐标标架谈到主丛与联络。固定一组基后，其余有序基由唯一的
+可逆矩阵给出，所以每个标架纤维带有自由且传递的 $\mathrm{GL}(d,\R)$ 作用；坐标标架只给出局部识别。
+联络的直觉是沿一个方向求切向量场的变化。固定 $v\in T_pM$ 时，$\nabla_v X$ 的值在 $T_pM$；
+若方向改为一个切向量场才逐点得到新场。转写在固定点与场的值域之间有混写。
+答疑中还说李群对正规子群取商后的切空间超出本课程范围。
+
+
+\section{Course Exercises and Reading}
+\label{ch04-sec06-exercises}
+\sourcehint{W5 第 1–3 题、W6 第 1–4 题按答案讲义顺序保留。W6 第 4 题原标为选作；
+W5 第 4 题及第 5 题的嵌入部分在后续局部标准形章节展开。}
+
+\subsection{Germs, differentials and curve velocities}
+\label{ch04-sec06-subsec-w5}
+\Needspace{7\baselineskip}
+\begin{exercise}[W5.1: Moving a scalar out of a quotient pairing]
+\label{ch04-sec06-exer-w51}
+Let $\ell\in(\mathfrak m_p/\mathfrak m_p^2)^*$. Show that
+\[
+ \ell([f]([g]-[g(p)])+\mathfrak m_p^2)
+ =f(p)\ell([g]-[g(p)]+\mathfrak m_p^2).
+\]
+\end{exercise}
+将 $[f]$ 分成 $[f]-[f(p)]$ 与 $f(p)[1]$。第一项乘上 $[g]-[g(p)]$ 属于二次理想；
+另一项由商空间的实线性提出标量。这也补齐了课件中隐含的常数乘法一步。
+课件另要求检验芽运算的良定义性，证明见 \cref{ch04-sec01-prop-algebra}。
+
+\Needspace{7\baselineskip}
+\begin{exercise}[W5.2: The differential to the real line]
+\label{ch04-sec06-exer-w52}
+For a smooth $f:M\to\R$, show that $df_p(E_{x,i}|_p)$ has coefficient
+$\partial f/\partial x_i(p)$ in the standard basis of $T_{f(p)}\R$.
+\end{exercise}
+作用于实线的标准坐标 $r$。因为 $r\circ f=f$，该系数就是 $E_{x,i}|_p(f)$，
+见 \cref{ch04-sec04-ex-real}。
+
+\Needspace{7\baselineskip}
+\begin{exercise}[W5.3: Coordinate formula for curve velocity]
+\label{ch04-sec06-exer-w53}
+For $\gamma:\R\to M$ smooth, derive the expression of
+$\gamma_{*,t_0}(d/dt|_{t_0})$ in the coordinate basis at $\gamma(t_0)$.
+\end{exercise}
+作用于 $x_i$ 即取出第 $i$ 个系数 $(x_i\circ\gamma)'(t_0)$，得到
+\cref{ch04-sec04-eq-velocity}。
+
+\subsection{Curve realization, bundle transitions and the bundle basis}
+\label{ch04-sec06-subsec-w6}
+\Needspace{7\baselineskip}
+\begin{exercise}[W6.1: Realizing a prescribed velocity]
+\label{ch04-sec06-exer-w61}
+Given a local coordinate system at $p$ and $v\in T_pM$, construct a smooth
+curve $\gamma:(-\epsilon,\epsilon)\to M$ with $\gamma(0)=p$ and $\dot\gamma(0)=v$.
+\end{exercise}
+若坐标未中心化，取 $\gamma(t)=\varphi^{-1}(\varphi(p)+ta)$，
+其中 $a_i=v(x_i)$。取 $\epsilon$ 足够小，再用 \cref{ch04-sec04-eq-velocity}。
+
+\Needspace{7\baselineskip}
+\begin{exercise}[W6.2: Smoothness of tangent transitions]
+\label{ch04-sec06-exer-w62}
+Compute $\widetilde\psi\circ\widetilde\varphi^{-1}$ on the overlap of the two induced tangent coordinate systems and prove it smooth.
+\end{exercise}
+令 $H=\psi\circ\varphi^{-1}$，改变基点坐标为 $H(u)$，
+纤维列为 $DH(u)a$，完整推导见 \cref{ch04-sec05-prop-transition}。
+
+\Needspace{7\baselineskip}
+\begin{exercise}[W6.3: Smoothness of the total differential]
+\label{ch04-sec06-exer-w63}
+For smooth $F:M\to N$, prove that the induced map $TF:TM\to TN$ is smooth.
+\end{exercise}
+计算源与靶两次平凡化之间的表达，得到 \cref{ch04-sec05-prop-TF} 中的
+$(\widehat F(u),D\widehat F(u)a)$。
+
+\Needspace{8\baselineskip}
+\begin{problem}[W6.4: A basis for the topology of the tangent bundle]
+\label{ch04-sec06-prob-w64}
+Show that the inverse images of all nonempty Euclidean open sets under the induced tangent coordinate maps form a basis for a topology on $TM$.
+\end{problem}
+覆盖来自底空间坐标覆盖。对于相交的两个基元素，若第一坐标下它们的交含 $(u,a)$，
+就在第一坐标像内取 $W_1\cap(\varphi(U\cap V)\times\R^d)\cap
+(\widetilde\psi\circ\widetilde\varphi^{-1})^{-1}(W_2)$。
+它是含 $(u,a)$ 的开集，原像包含于所需交中。连续性在
+\cref{ch04-sec05-prop-transition} 已验证，不预先假设切丛上的拓扑。
+
+\section{Chapter Review}
+\label{ch04-sec07-review}
+
+\subsection{本章小结}
+\label{ch04-sec07-subsec-summary}
+把方向导数写成函数芽上的实值导子，切空间就可在没有环境欧氏空间的情况下定义。
+导子消去常数和两个消失芽的乘积，故由一阶芽的线性部分决定。积分型 Taylor 公式给出生成性，
+坐标偏导给出线性无关性。切映射可由复合检验，其坐标矩阵是 Jacobian。
+切丛与余切丛的拓扑、微分结构则由局部平凡化及其相容性决定。
+
+\Needspace{18\baselineskip}
+\subsection{必记结论与公式}
+\label{ch04-sec07-subsec-formulas}
+\begin{table}[H]
+\centering
+\caption{本章必记结论与公式}
+\label{ch04-tab-formulas}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+概念 & 核心公式或条件\\
+\midrule
+切与余切 & $T_pM\simeq(\mathfrak m_p/\mathfrak m_p^2)^*$，
+$T_p^*M\simeq\mathfrak m_p/\mathfrak m_p^2$。\\
+坐标基 & $v=\sum_i v(x_i) E_{x,i}|_p$，$(dx_i)_p(E_{x,j}|_p)=\delta_{ij}$。\\
+全微分 & $(df)_p(v)=v(f)$，其一阶芽为 $[f-f(p)]_p+\mathfrak m_p^2$。\\
+切映射 & $(dF_pv)(g)=v(g\circ F)$，坐标分量用 $J a$。\\
+拉回 & $((dF_p)^*\omega)(v)=\omega(dF_pv)$，坐标分量用 $J^{\mathsf T} b$。\\
+曲线速度 & $\dot\gamma(t)=\sum_i (x_i\circ\gamma)'(t)E_{x,i}|_{\gamma(t)}$。\\
+丛坐标转移 & 对 $H=\psi\circ\varphi^{-1}$，切分量用 $DH(u)$，余切分量用 $DH(u)^{-\mathsf T}$。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{13\baselineskip}
+\subsection{易错点与常见误区}
+\label{ch04-sec07-subsec-pitfalls}
+\begin{noteattention}
+\begin{itemize}
+ \item \textbf{芽与点值。} $f(p)=g(p)$ 不推出同芽，消失的乘积需在共同邻域形成。
+ \item \textbf{导子的值域。} 固定点的 $v(f)$ 是实数。变量基点的切向量场才能逐点产生一个函数。
+ \item \textbf{有限阶。} 二阶积分余项的系数通常失两阶光滑性。不能在 $C^k$ 的芽代数中直接使用商空间维数结论。
+ \item \textbf{矩阵方向。} 推前矩阵的列对应源基，逐纤维拉回用转置，同一余切向量更换坐标用逆转置。
+ \item \textbf{连通条件。} 微分处处为零推出局部常值。推出全局常值须使用连通性。
+ \item \textbf{丛的第二可数。} 先在基底取可数坐标子覆盖，再取各局部平凡化的可数基。
+\end{itemize}
+\end{noteattention}
+
+\Needspace{20\baselineskip}
+\subsection{术语表}
+\label{ch04-sec07-subsec-glossary}
+\begin{table}[H]
+\centering
+\caption{本章英文术语与课堂中文叫法}
+\label{ch04-tab-glossary}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+English & 中文 & English & 中文\\
+\midrule
+directional derivative & 方向导数 & germ of a function & 函数芽\\
+vanishing ideal & 消失理想 & coset & 陪集\\
+point derivation & 点处导子 & Leibniz rule & 乘积法则\\
+tangent space & 切空间 & cotangent space & 余切空间\\
+dual basis & 对偶基 & integral remainder & 积分型余项\\
+differential / tangent map & 微分／切映射 & Jacobian matrix & 雅可比矩阵\\
+pushforward & 推前 & pullback & 拉回\\
+non-singular & 非奇异 & velocity & 速度／曲线切向量\\
+tangent bundle & 切丛 & cotangent bundle & 余切丛\\
+local trivialization & 局部平凡化 & fiber & 纤维\\
+total space & 总空间 & zero section & 零截面\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{教材对应与切换说明}
+\label{ch04-sec08-textbook}
+\noindent\textbf{Warner。}
+第 1 章 \textit{Tangent Vectors and Differentials} 1.12–1.25：1.12–1.17 对应方向导数、芽、导子和切空间维数，
+1.18–1.21 对应坐标基及有限阶提醒，1.22–1.25 对应切映射、余切、曲线和丛。
+1.25 的待证步骤在本章及 W6 习题中补证；1.26 的高阶切向量超出本章大纲。
+
+\noindent\textbf{梅加强。}
+《流形与几何初步》第二版 \S1.4「切空间和切映射」对读切空间、曲线及微分，
+\S2.1「切丛和切向量场」用于丛与截面的对读入口。
+
+\noindent\textbf{课堂采用情况。}
+手写第 42–74 页上半、W5/W6 和 R09–R16 的本章内容沿 Warner 组织，R24 补充符号答疑。
+10 月 23 日手写第 74 页转入浸入、淹没和正则子流形时已注明梅加强，该切换点在本笔记第 5 章开头。
+

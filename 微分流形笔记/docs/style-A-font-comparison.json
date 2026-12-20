@@ -1,0 +1,28 @@
+{
+  "color": [
+    "FandolHei-Bold-Identity-H",
+    "FandolKai-Regular-Identity-H",
+    "FandolSong-Bold-Identity-H",
+    "FandolSong-Regular-Identity-H",
+    "STIXTwoMath-Regular-Identity-H",
+    "TeXGyreHeros-Bold-Identity-H",
+    "TeXGyreHeros-Regular-Identity-H",
+    "TeXGyrePagella-Bold-Identity-H",
+    "TeXGyrePagella-Italic-Identity-H",
+    "TeXGyrePagella-Regular-Identity-H",
+    "TeXGyrePagellaMath-Regular-Identity-H"
+  ],
+  "print": [
+    "FandolHei-Bold-Identity-H",
+    "FandolKai-Regular-Identity-H",
+    "FandolSong-Bold-Identity-H",
+    "FandolSong-Regular-Identity-H",
+    "STIXTwoMath-Regular-Identity-H",
+    "TeXGyreHeros-Bold-Identity-H",
+    "TeXGyreHeros-Regular-Identity-H",
+    "TeXGyrePagella-Bold-Identity-H",
+    "TeXGyrePagella-Italic-Identity-H",
+    "TeXGyrePagella-Regular-Identity-H",
+    "TeXGyrePagellaMath-Regular-Identity-H"
+  ]
+}

@@ -1,0 +1,745 @@
+\chapter{Elementary Point-Set Topology}
+\label{ch01-topology}
+
+\subsection*{本章导读}
+本章从欧氏空间的连续性出发，用开集定义一般拓扑空间上的连续映射，
+再用拓扑基说明怎样组织局部邻域。Hausdorff 性与第二可数性将用于定义微分流形。
+构造实射影空间时会用到 \cref{ch01-sec07-quotient} 的商拓扑。
+单位分解的证明则从 \cref{ch01-sec05-subsec-local-compactness} 的相对紧开邻域出发。
+
+\begin{keyidea}{知识地图}
+\textbf{开集}\ $\longrightarrow$\ 连续性与同胚\ $\longrightarrow$\ 用坐标描述局部结构
+
+\textbf{拓扑基}\ $\longrightarrow$\ 可数性与有限积\ $\longrightarrow$\ 组织局部坐标
+
+\textbf{Hausdorff 性与紧性}\ $\longrightarrow$\ 判定同胚与缩小邻域
+
+\textbf{连通性、闭包与商拓扑}\ $\longrightarrow$\ 判断局部形状、描述邻近点与识别等价点
+\end{keyidea}
+
+\subsection*{课堂顺序说明}
+9 月 16 日从欧氏连续性讲到拓扑、Zariski 例子、同胚、子空间和拓扑基。
+9 月 18 日的手写记录接着整理可数性、分离性、积、紧性、连通性和闭包，
+末页标出了商拓扑和仿紧性。本章沿用这条主线，把相对紧邻域放在紧性一节，
+把标星的商拓扑单列，便于后面引用。
+
+\section{Topologies and Open Sets}
+\label{ch01-sec01-topologies}
+
+设 $f\colon\R^n\to\R^m$。在分析中，$f$ 连续要求每个 $x$ 都满足
+$\lim_{y\to x}f(y)=f(x)$。这种 continuity（连续性）也可以用 open set（开集）表述。
+设 $f$ 连续，$V\subseteq\R^m$ 开。对每个 $x\in f^{-1}(V)$，先取
+$B(f(x),\varepsilon)\subseteq V$，再由连续性取 $B(x,\delta)$，使它的像落在前一个球中。
+于是 $f^{-1}(V)$ 开。反过来，若每个目标开集的原像都开，对任意 $x$ 和 $\varepsilon>0$，
+在开集 $f^{-1}(B(f(x),\varepsilon))$ 中取以 $x$ 为中心的球，便得到连续性所需的 $\delta$。
+这个判据只用到了开集，因此可以推广到一般点集。
+
+用 topology（拓扑）指定哪些子集是开集，closed set（闭集）则用补集描述。
+\begin{definition}[Topology, open and closed sets]
+\label{ch01-sec01-def-topology}
+A topology on a set $X$ is a family $\Topo\subseteq\mathcal P(X)$ satisfying
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\varnothing,X\in\Topo$,
+  \item arbitrary unions of members of $\Topo$ belong to $\Topo$,
+  \item finite intersections of members of $\Topo$ belong to $\Topo$.
+\end{enumerate}
+The pair $(X,\Topo)$ is a topological space. Its open sets are the members of
+$\Topo$. A subset is closed if its complement in $X$ is open.
+\end{definition}
+
+由 De Morgan 法则，任意交的闭集和有限并的闭集仍闭。
+课堂从非空底集讲起。这里也允许空底集，以统一处理空子空间。
+$\varnothing$ 与 $X$ 在每个拓扑中都既开又闭。
+
+三种基本例子是 indiscrete topology（平凡拓扑）、discrete topology（离散拓扑）
+和 Euclidean topology（欧氏拓扑）。
+\begin{example}[Three basic topologies]
+\label{ch01-sec01-ex-basic-topologies}
+The indiscrete (trivial) topology on $X$ is $\{\varnothing,X\}$.
+The discrete topology is $\mathcal P(X)$.
+In the Euclidean topology on $\R^n$, a set $U$ is open if for every $x\in U$
+there is an $r>0$ with $B(x,r)\subseteq U$.
+\end{example}
+
+同一底集上的拓扑可按包含关系比较。$\Topo_1\subseteq\Topo_2$ 时，称 $\Topo_1$ 较粗、
+$\Topo_2$ 较细。平凡拓扑最粗，离散拓扑最细。每个单点都开时，任意子集是单点的并，
+故拓扑必为离散拓扑。
+
+对欧氏拓扑，任意并中的点可从包含它的某个开集中取得小球。
+在有限交中，对每个开集都取一个半径，再用其中的最小值验证交仍是开集。
+无限交可失去这一性质，例如 $\bigcap_{k\ge1}(-1/k,1/k)=\{0\}$ 在 $\R$ 中不开放。
+
+课堂将代数方程的解集用作 Zariski topology（扎维斯基拓扑）的闭集。
+\begin{example}[Zariski topology on affine space]
+\label{ch01-sec01-ex-zariski}
+For a family $\mathcal F\subseteq\C[z_1,\dots,z_n]$, set
+\[
+  Z(\mathcal F)=\{z\in\C^n:p(z)=0\text{ for every }p\in\mathcal F\}.
+\]
+The sets $Z(\mathcal F)$ are exactly the closed sets of a topology on
+$\C^n$, called the Zariski topology.
+\end{example}
+\begin{proof}
+先有 $Z(\{0\})=\C^n$、$Z(\{1\})=\varnothing$。
+也可按课堂的两方程思路取 $z_1=0$ 与 $z_1-1=0$（$n\ge1$），两者无公共解。
+对任意族，把所有方程并在一起就得到
+\[
+  \bigcap_i Z(\mathcal F_i)=Z\!\left(\bigcup_i\mathcal F_i\right).
+\]
+再令 $\mathcal F\mathcal G=\{pq:p\in\mathcal F,\ q\in\mathcal G\}$，则
+\begin{equation}
+  Z(\mathcal F)\cup Z(\mathcal G)=Z(\mathcal F\mathcal G).
+  \label{ch01-sec01-eq-zariski-union}
+\end{equation}
+属于左侧的点使每个乘积为零。若一个点不在左侧，可找到 $p,q$ 在该点都不为零，
+它们的乘积也不为零，故该点不在右侧。
+由此得到闭集对有限并封闭。根据 De Morgan 法则，开集的任意并对应闭集的任意交，
+开集的有限交对应闭集的有限并。这就验证了三个开集公理。
+\end{proof}
+R01 先用有限组方程。若 $\mathcal F$ 是任意多项式族，令 $I=(\mathcal F)$。
+在 $\mathcal F$ 中每个多项式都取零值的点，$I$ 的每个元素也取零值，
+因为后者是前者的有限多项式线性组合。又因 $\mathcal F\subseteq I$，
+故 $Z(\mathcal F)=Z(I)$。由 Hilbert 基定理可取有限生成元 $g_1,\dots,g_r$，
+同理 $Z(I)=Z(\{g_1,\dots,g_r\})$。课堂仅引用基定理，未展开其证明。
+
+\section{Continuous Maps and Homeomorphisms}
+\label{ch01-sec02-continuity}
+
+对 continuous map（连续映射）检查原像。open map（开映射）和 closed map（闭映射）
+检查的是定义域中相应集合的像。
+\begin{definition}[Continuous, open and closed maps]
+\label{ch01-sec02-def-maps}
+A map $f\colon X\to Y$ of topological spaces is continuous if $f^{-1}(V)$
+is open in $X$ for every open $V\subseteq Y$.
+It is open if $f(U)$ is open in $Y$ for every open $U\subseteq X$,
+and closed if $f(F)$ is closed in $Y$ for every closed $F\subseteq X$.
+\end{definition}
+
+\begin{proposition}[Closed-set criterion and composition]
+\label{ch01-sec02-prop-continuity}
+A map is continuous if and only if the preimage of every closed set is
+closed. If $f\colon X\to Y$ and $g\colon Y\to Z$ are continuous,
+then $g\circ f$ is continuous.
+\end{proposition}
+\begin{proof}
+对任意 $F\subseteq Y$，有 $f^{-1}(Y\setminus F)=X\setminus f^{-1}(F)$。
+分别使用开集、闭集互为补集，即得充要条件。
+若 $W\subseteq Z$ 开，则 $(g\circ f)^{-1}(W)=f^{-1}(g^{-1}(W))$，
+先在 $Y$ 中得到开集，再在 $X$ 中得到开集。
+\end{proof}
+
+从离散空间出发的任意映射都连续。到平凡拓扑空间的任意映射也连续，
+因为只需取目标空间的空集和全集的原像。
+
+\begin{example}[A continuous closed map]
+\label{ch01-sec02-ex-constant-map}
+A constant map $\R\to\R$ is continuous and closed, but is not open.
+\end{example}
+空集的像为空。其他集合的像是一个单点，在欧氏拓扑中闭而非开。
+
+\Needspace{5\baselineskip}
+homeomorphism（同胚）要求映射和逆映射双向连续。
+\begin{definition}[Homeomorphism]
+\label{ch01-sec02-def-homeomorphism}
+A bijection $f\colon X\to Y$ is a homeomorphism if both $f$ and its inverse
+map are continuous. Two spaces related by such a map are homeomorphic.
+\end{definition}
+
+\begin{proposition}[Criterion for a continuous bijection]
+\label{ch01-sec02-prop-bijection}
+A continuous bijection is a homeomorphism if and only if it is open.
+Equivalently, it is a homeomorphism if and only if it is closed.
+\end{proposition}
+\begin{proof}
+设 $f\colon X\to Y$ 为连续双射，$g=f^{-1}$。对任意 $A\subseteq X$，有
+$g^{-1}(A)=f(A)$。
+用开集判据，$g$ 连续等价于 $f$ 开。用闭集判据，$g$ 连续等价于 $f$ 闭。
+\end{proof}
+
+\begin{example}[The real line and a bounded interval]
+\label{ch01-sec02-ex-arctan}
+For $a<b$, the map
+\[
+  t\longmapsto \frac{a+b}{2}+\frac{b-a}{\pi}\arctan(t)
+\]
+is a homeomorphism from $\R$ onto $(a,b)$.
+\end{example}
+$\arctan$ 的值域是 $(-\pi/2,\pi/2)$。仿射变换将两个端点的极限分别送到 $a,b$，
+逆映射为 $x\mapsto\tan\bigl(\pi(x-(a+b)/2)/(b-a)\bigr)$，两向都连续。
+
+\section{Subspaces, Bases and Countability}
+\label{ch01-sec03-bases}
+
+\subsection{Subspaces}
+\label{ch01-sec03-subsec-subspaces}
+subspace topology（子空间拓扑）把环境中的开集限制到子集。
+\begin{definition}[Subspace topology]
+\label{ch01-sec03-def-subspace}
+For $A\subseteq X$, the subspace topology on $A$ is
+\[
+  \Topo_A=\{A\cap U:U\in\Topo\}.
+\]
+\end{definition}
+空集和 $A$ 分别是 $A\cap\varnothing$ 与 $A\cap X$。
+任意多个 $A\cap U_i$ 的并为 $A\cap\bigcup_i U_i$，
+有限多个 $A\cap U_i$ 的交为 $A\cap\bigcap_i U_i$。两式给出余下两条拓扑公理。
+若 $c<\alpha<d$，则 $[c,\alpha)$ 在 $A=[c,d]$ 中开，
+因为它是 $A\cap(-\infty,\alpha)$，见 \cref{ch01-fig-relative-open}。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.68\linewidth]{figures/subspace-interval.pdf}
+  \caption{An open set in the subspace $[c,d]$.}
+  \label{ch01-fig-relative-open}
+\end{figure}
+
+\begin{proposition}[Property of the subspace topology]
+\label{ch01-sec03-prop-subspace}
+For a map $h\colon Z\to A$, $h$ is continuous if and only if
+$i\circ h\colon Z\to X$ is continuous, where $i\colon A\hookrightarrow X$
+is the inclusion. The subspace topology is the coarsest topology on $A$
+making $i$ continuous.
+\end{proposition}
+\begin{proof}
+$h^{-1}(U\cap A)=(i\circ h)^{-1}(U)$，故两种连续性等价。
+若某个拓扑使 $i$ 连续，它必须包含所有 $i^{-1}(U)=U\cap A$。
+\end{proof}
+\begin{remark}[The inclusion condition]
+\label{ch01-sec03-rem-inclusion}
+Continuity of the inclusion alone does not determine the topology on $A$.
+\end{remark}
+例如，赋予通常实线中的 $A=[0,1]$ 离散拓扑时，包含映射仍然连续。
+因此 W1 的题目需要补上「使包含映射连续的最粗拓扑」这一条件。
+
+\subsection{Bases and countability}
+\label{ch01-sec03-subsec-bases}
+课堂把 basis（拓扑基）的元素比作组成开集的基本材料。
+检验一个集合是否开，只需在其每一点找到含该点且包含在该集合内的基元素。
+\begin{definition}[Basis of a topology]
+\label{ch01-sec03-def-basis}
+A family $\Basis\subseteq\Topo$ is a basis if for every $U\in\Topo$ and
+$x\in U$ there exists $B\in\Basis$ with $x\in B\subseteq U$.
+\end{definition}
+若 $\Basis$ 是拓扑基，取出所有包含在开集 $U$ 内的基元素，它们的并正好是 $U$。
+反过来，若每个开集都能写成这样的并，那么其中每个点都至少落在一个相应的基元素内。
+欧氏拓扑的一组基由全部开球给出。若从一族集合出发生成拓扑，则用下面的判据。
+
+\begin{theorem}[Basis criterion]
+\label{ch01-sec03-thm-basis}
+A family $\Basis\subseteq\mathcal P(X)$ is a basis for a topology on $X$
+if and only if it covers $X$ and, for $B_1,B_2\in\Basis$ and
+$x\in B_1\cap B_2$, there exists $B\in\Basis$ with
+$x\in B\subseteq B_1\cap B_2$. The topology is unique and consists of
+all unions of members of $\Basis$.
+\end{theorem}
+\begin{proof}
+若已有以 $\Basis$ 为基的拓扑，对开集 $X$ 和 $B_1\cap B_2$ 使用基的定义。
+反过来，令开集由所有基元素的并组成。空并给出 $\varnothing$，
+覆盖条件给出 $X$。将任意多个这样的开集取并，结果仍可写成基元素的并。
+若 $x\in U\cap V$，先在 $U$ 和 $V$ 中各取一个含 $x$ 的基元素，再应用交叠条件。
+因此 $U\cap V$ 是若干基元素的并，归纳即得有限交封闭。
+在任何由 $\Basis$ 作基的拓扑中，开集都必须恰为这些并，故唯一。
+\end{proof}
+
+\begin{proposition}[Bases of subspaces]
+\label{ch01-sec03-prop-subspace-base}
+If $\Basis$ is a basis of $X$ and $A\subseteq X$, then
+$\{A\cap B:B\in\Basis\}$ is a basis of $A$ with the subspace topology.
+\end{proposition}
+\begin{proof}
+对任意 $x\in A\cap U$，在 $X$ 中选 $x\in B\subseteq U$，
+于是 $x\in A\cap B\subseteq A\cap U$。
+\end{proof}
+
+neighborhood（邻域）只需包含一个含该点的开集。neighborhood basis（邻域基）能在一点处提供足够小的邻域。
+first countability（第一可数性）逐点考察邻域基，second countability（第二可数性）考察全空间的拓扑基。
+\begin{definition}[Neighborhoods and countability]
+\label{ch01-sec03-def-countability}
+A neighborhood of $x$ is a subset containing an open set that contains $x$.
+A neighborhood basis at $x$ is a family of neighborhoods of $x$
+such that every neighborhood of $x$ contains a member of the family.
+A space is first countable if each point has a countable neighborhood basis.
+It is second countable if its topology has a countable basis.
+\end{definition}
+这里的「可数」包括有限。Warner 在 \textit{Preliminaries} 中默认 neighborhood
+指开邻域。检验邻域基时，从基的每个成员中选一个含 $x$ 的开集即可得到开邻域基，
+因而第一可数性在两种约定下相同。
+
+\begin{proposition}[Rational balls and the countability implications]
+\label{ch01-sec03-prop-rational-balls}
+The balls $B(q,r)$ with $q\in\Q^n$ and $r\in\Q$, $r>0$, form a countable
+basis of $\R^n$. Every second-countable space is first countable, and every
+subspace of a second-countable space is second countable.
+\end{proposition}
+\begin{proof}
+若 $x\in U$ 且 $U$ 开，先取 $B(x,\varepsilon)\subseteq U$。
+由稠密性取 $q\in\Q^n$ 使 $\|x-q\|<\varepsilon/3$，
+再取有理 $r$ 使 $\|x-q\|<r<\varepsilon-\|x-q\|$。第一个不等式给出 $x\in B(q,r)$，
+第二个与三角不等式合用，给出 $B(q,r)\subseteq B(x,\varepsilon)$。
+所有这样的 $(q,r)$ 构成可数集。
+任意可数拓扑基中所有含 $x$ 的元素构成 $x$ 的可数邻域基。
+把可数基与子空间相交，则得到子空间上的可数基。
+\end{proof}
+
+不可数的离散空间在每点都有单元素邻域基 $\{\{x\}\}$，所以是第一可数的。
+其任意拓扑基都必须包含每一个单点开集，故无法第二可数。第一可数逐点使用，
+第二可数提供可同时处理整个空间的一族基。
+
+\section{Separation and Finite Products}
+\label{ch01-sec04-products}
+
+\subsection{Separation}
+\label{ch01-sec04-subsec-separation}
+Hausdorff space（Hausdorff 空间）用开集把不同的点分开。normal space（正规空间）
+按 W1 的约定另外要求能用开集分开不交闭集。
+\begin{definition}[Hausdorff and normal spaces]
+\label{ch01-sec04-def-separation}
+A space $X$ is Hausdorff if any two distinct points have disjoint open
+neighborhoods. In the convention of W1, a Hausdorff space is normal if
+any two disjoint closed subsets are contained in disjoint open sets.
+\end{definition}
+
+\begin{keyidea}{【老师强调】}
+手写笔记在 Hausdorff 定义旁标星。检验时先固定两个不同点，再分别选取两个互不相交的开邻域。
+后面证明紧子集闭时，会先对每个点分离，再用紧性把选择化为有限次。
+\end{keyidea}
+欧氏空间中可取半径小于两点距离一半的开球。
+离散空间可取两个单点集。含至少两个点的平凡拓扑空间中，任意两点唯一的开邻域都是全集。
+$\C^n$ 的 Zariski 拓扑在 $n\ge 1$ 时也不满足 Hausdorff 性。
+事实上，任取非空开集 $U=\C^n\setminus Z(\mathcal F)$ 与
+$V=\C^n\setminus Z(\mathcal G)$，可选非零多项式 $p\in\mathcal F$、
+$q\in\mathcal G$。$pq$ 非零，并且非零复多项式在 $\C^n$ 上不可能恒取零值。
+后一事实可按变量个数归纳。先选前 $n-1$ 个变量，使关于最后一个变量的某个非零系数取非零值，
+再用一元非零多项式只有有限多个根。
+于是 $\{z:p(z)q(z)\ne0\}$ 是含在 $U\cap V$ 内的非空集。
+
+\begin{proposition}[Singletons and subspaces]
+\label{ch01-sec04-prop-hausdorff-subspace}
+Every singleton in a Hausdorff space is closed. Every subspace of
+a Hausdorff space is Hausdorff.
+\end{proposition}
+\begin{proof}
+固定 $p$。对每个 $q\ne p$，取与某个 $p$ 的开邻域不交的 $q$ 的开邻域 $U_q$。
+有 $X\setminus\{p\}=\bigcup_{q\ne p}U_q$，故 $\{p\}$ 闭。
+对于子空间，取环境空间中的两个不交开邻域，再分别与子空间相交。
+\end{proof}
+
+\Needspace{8\baselineskip}
+\subsection{Finite products}
+\label{ch01-sec04-subsec-products}
+product topology（乘积拓扑）以各因子的开集作矩形。
+\begin{definition}[Product topology]
+\label{ch01-sec04-def-product}
+For topological spaces $X$ and $Y$, the product topology on $X\times Y$
+has basis $\{U\times V:U\subseteq X,\ V\subseteq Y\text{ open}\}$.
+Finite products use open rectangles in all factors.
+\end{definition}
+这些矩形覆盖 $X\times Y$。两个矩形的交可逐坐标计算，因此满足基判据，见 \cref{ch01-fig-product-rectangles}。
+\begin{equation}
+  (U_1\times V_1)\cap(U_2\times V_2)=(U_1\cap U_2)\times(V_1\cap V_2).
+  \label{ch01-sec04-eq-rectangle-intersection}
+\end{equation}
+乘积空间中的开集由这些矩形取并得到。后续构造乘积流形时，可在每一点附近选取
+$U\times V$，其中 $U,V$ 分别含在两个流形的局部坐标系的坐标域中。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.62\linewidth]{figures/product-basis.pdf}
+  \caption{The intersection of two basic open rectangles is a rectangle.}
+  \label{ch01-fig-product-rectangles}
+\end{figure}
+
+\Needspace{6\baselineskip}
+\begin{proposition}[Projections and finite product properties]
+\label{ch01-sec04-prop-product}
+If $\Basis_X$ and $\Basis_Y$ are bases in the factors, then
+$\{B\times C:B\in\Basis_X,\ C\in\Basis_Y\}$ is a basis of the product.
+The coordinate projections are continuous and open. A map
+$h\colon Z\to X\times Y$ is continuous if and only if both coordinate
+maps are continuous. A finite product of second-countable spaces
+is second countable. A finite product of Hausdorff spaces is Hausdorff.
+\end{proposition}
+\begin{proof}
+$\pi_X^{-1}(U)=U\times Y$。基矩形的投影为空集或一个开因子，
+取并可见投影开。复合得到两个分量映射的连续性，
+反过来 $h^{-1}(U\times V)=(\pi_X\circ h)^{-1}(U)\cap(\pi_Y\circ h)^{-1}(V)$，
+检查矩形基即够。
+若 $\Basis_X,\Basis_Y$ 分别是两因子的基，每个含 $(x,y)$ 的开矩形内可选
+含 $x$、$y$ 的因子基元素。由此得乘积基，可数基之积仍可数。
+若乘积空间中的两个点不同，选一个坐标不同的因子，在该因子作 Hausdorff 分离，
+再取投影的原像。有限多个因子可同样处理。
+\end{proof}
+
+\section{Compactness and Local Compactness}
+\label{ch01-sec05-compactness}
+
+\subsection{Open covers and compact spaces}
+\label{ch01-sec05-subsec-compactness}
+open cover（开覆盖）允许任意多个开集。compactness（紧性，也称紧致性）要求从任意这样一个开覆盖
+中选出有限个成员，得到 finite subcover（有限子覆盖）。
+\begin{definition}[Open covers and compactness]
+\label{ch01-sec05-def-compactness}
+An open cover of a space $X$ is a family of open sets whose union is $X$.
+A subcover is a subfamily that still covers $X$. A space is compact if
+every open cover has a finite subcover. A subset is compact when it is
+compact with its subspace topology.
+\end{definition}
+
+也常用环境空间 $X$ 中的开集覆盖子集 $K$，此时只要求
+$K\subseteq\bigcup_i U_i$。将每个 $U_i$ 与 $K$ 相交，就得到 $K$ 的相对开覆盖。
+反过来，每个相对开覆盖都由这种方式得到，所以可用这两种开覆盖等价地检验 $K$ 的紧性。
+在 $\R^n$ 中，Heine--Borel 定理将紧性刻画为闭且有界。
+例如 $\{(-k,k):k=1,2,\ldots\}$ 覆盖 $\R$，任取有限个只覆盖某个有界区间，
+所以 $\R$ 不紧。紧性定义中的量词是「每个开覆盖」。
+
+\begin{lemma}[Closed subsets, compact subsets and continuous images]
+\label{ch01-sec05-lem-compact-properties}
+A closed subset of a compact space is compact. A compact subset of a
+Hausdorff space is closed. A continuous image of a compact space is compact.
+\end{lemma}
+\begin{proof}
+设 $F\subseteq X$ 闭，且 $X$ 紧。把 $F$ 的相对开覆盖写成 $\{F\cap U_i\}_i$。
+在 $X$ 中用 $\{U_i\}_i$ 加上 $X\setminus F$ 覆盖 $X$。
+取出有限子覆盖后限制到 $F$，即得有限子覆盖。
+
+设 $K\subseteq X$ 紧，$X$ 为 Hausdorff。对给定 $p\notin K$，
+每个 $x\in K$ 都有开邻域 $U_x$，另有 $p$ 的开邻域 $V_x$ 与 $U_x$ 不交。
+选有限个 $U_{x_1},\dots,U_{x_k}$ 覆盖 $K$，则
+$\bigcap_{j=1}^k V_{x_j}$ 是 $p$ 的开邻域，且与 $K$ 不交。
+所以 $X\setminus K$ 开，空集情形直接成立。
+
+对连续 $f\colon X\to Y$，将它的靶限制到 $f(X)$。
+$f(X)$ 的任意相对开覆盖经 $f$ 取原像给出 $X$ 的开覆盖。
+$X$ 紧，取有限子覆盖，再用 $f\colon X\to f(X)$ 的满射性推出
+对应的有限多个相对开集覆盖整个像。对子集的像可先限制定义域。
+\end{proof}
+
+\begin{theorem}[Maps from compact to Hausdorff spaces]
+\label{ch01-sec05-thm-compact-closed}
+A continuous map from a compact space into a Hausdorff space is closed.
+\end{theorem}
+\begin{proof}
+由 \cref{ch01-sec05-lem-compact-properties}，源空间的每个闭集紧，其连续像也紧。
+目标为 Hausdorff，因此该像闭。
+\end{proof}
+
+\begin{corollary}[Compact-to-Hausdorff homeomorphism criterion]
+\label{ch01-sec05-cor-compact-homeo}
+A continuous bijection from a compact space onto a Hausdorff space is a
+homeomorphism.
+\end{corollary}
+\begin{proof}
+由 \cref{ch01-sec05-thm-compact-closed}，该连续双射是闭映射，再用
+\cref{ch01-sec02-prop-bijection} 得到逆映射连续。
+\end{proof}
+
+\subsection{Local compactness}
+\label{ch01-sec05-subsec-local-compactness}
+locally compact（局部紧）描述每一点周围能否找到紧邻域。
+\begin{definition}[Local compactness]
+\label{ch01-sec05-def-local-compactness}
+In this course we use local compactness for Hausdorff spaces.
+Such a space is locally compact if each point has a compact neighborhood.
+\end{definition}
+
+\begin{proposition}[Relatively compact neighborhoods]
+\label{ch01-sec05-prop-relative-compactness}
+If $X$ is locally compact and Hausdorff, for every open $U\subseteq X$
+and $x\in U$ there is an open $V\subseteq X$ containing $x$ such that
+$\cl V$ is compact and $\cl V\subseteq U$.
+\end{proposition}
+\begin{proof}
+取 $x$ 的紧邻域 $K$，并选 $x\in W\subseteq K$，其中 $W$ 在 $X$ 中开。
+$F=K\setminus U$ 是 $K$ 的闭集，故紧。
+若 $F$ 为空，取 $V=W$ 即可。否则对每个 $y\in F$ 选不交开集
+$O_y\ni x$、$P_y\ni y$，从 $\{P_y\}$ 中取出覆盖 $F$ 的有限族 $P_{y_1},\dots,P_{y_k}$。
+令 $O=\bigcap_j O_{y_j}$、$P=\bigcup_j P_{y_j}$，则 $O$ 和 $P$ 开且不交。
+取 $V=W\cap O$。由于 $V\subseteq K\setminus P$，而 $K$ 闭、$P$ 开，
+所以 $\cl V\subseteq K\setminus P\subseteq U$。此时 $\cl V$ 是 $K$ 的闭子集，故紧。
+\end{proof}
+
+欧氏空间的每点都有包含在给定邻域内的闭小球，故局部紧。
+在 Hausdorff 的局部欧氏空间中，可将局部坐标系内的闭小球拉回，得到紧邻域。
+第 3 章将把这样的邻域与第二可数性结合，用于开覆盖的细化及单位分解。
+\sourcehint{相对紧邻域的证明补足了 Warner Lemma 1.9 构造相对紧开集基时用到的结论。}
+
+\section{Connectedness and Closure}
+\label{ch01-sec06-closure}
+
+\subsection{Connectedness and components}
+\label{ch01-sec06-subsec-components}
+connectedness（连通性）排除由两个开集造成的分离。connected component（连通分支）是能包含给定点的最大连通子集。
+\begin{definition}[Connectedness and connected components]
+\label{ch01-sec06-def-connectedness}
+A space is connected if it cannot be expressed as the union of two
+disjoint nonempty open sets. A subset is connected if it is connected
+with the subspace topology. The connected component $C_x$ of $x$ is the union
+of all connected subsets that contain $x$.
+\end{definition}
+
+相对开且相对闭的真非空子集与其补集给出分离。欧氏实线中的区间连通，
+可用分析课的介值定理证明。例如若有分离，则在两块分别取一点，
+两点之间的闭区间上取值 $0,1$ 的分段常值函数连续，与介值定理冲突。
+在 $[-1,1]\setminus\{0\}$ 中，两半区间提供一个分离，
+也恰好给出两个连通分支。
+
+\begin{proposition}[Images and components]
+\label{ch01-sec06-prop-components}
+Continuous images of connected spaces are connected. The connected
+component of $x$ is the largest connected subset containing $x$.
+The connected components partition the space.
+\end{proposition}
+\begin{proof}
+把连续映射的靶限制到其像。像的分离若存在，取原像便得到源空间的两个
+非空不交开集，非空性来自对像的满射性，产生矛盾。
+对连通分支，若 $C_x$ 有一个分离，
+其中每个子集因连通都落在含 $x$ 的同一块，另一块便为空。
+故该并连通，也是含 $x$ 的最大连通集。
+如果两个分支相交，它们的并因有公共点而连通，由最大性二者相等。
+\end{proof}
+
+同胚及其逆映射都保持连通性，因此它在连通分支之间诱导双射。
+这条结论可用于判断删去一点后的邻域是否同胚。
+
+\subsection{Closure}
+\label{ch01-sec06-subsec-closure}
+closure（闭包）既可以由包含原集合的闭集描述，也可以在每个点的邻域中判定。
+\begin{definition}[Closure]
+\label{ch01-sec06-def-closure}
+For $A\subseteq X$, its closure $\cl A$ is the intersection of all closed
+subsets of $X$ that contain $A$.
+\end{definition}
+\begin{proposition}[Neighborhood criterion for closure]
+\label{ch01-sec06-prop-closure}
+A point $x$ belongs to $\cl A$ if and only if every neighborhood $U$
+of $x$ satisfies $U\cap A\ne\varnothing$. Furthermore $A$ is closed
+if and only if $A=\cl A$, and $A\subseteq B$ implies $\cl A\subseteq\cl B$.
+\end{proposition}
+\begin{proof}
+若 $x\notin\cl A$，则 $X\setminus\cl A$ 是一个与 $A$ 不交的开邻域。
+反过来，若某个邻域与 $A$ 不交，在其中选含 $x$ 的开集 $V$。
+则 $X\setminus V$ 是包含 $A$ 的闭集，故 $x\notin\cl A$。
+后两条来自 $\cl A$ 是包含 $A$ 的最小闭集。
+\end{proof}
+
+\begin{example}[Closure depends on the ambient space]
+\label{ch01-sec06-ex-relative-closure}
+For $A=(0,1)$, its closure in $\R$ is $[0,1]$. Its closure in the
+subspace $(0,2)$ is $(0,1]$.
+\end{example}
+两个结果的区别来自可作为闭包元素的点所在的空间。
+一般地，若 $A\subseteq Y\subseteq X$，且 $Y$ 取子空间拓扑，则
+\begin{equation}
+  \cl A^{\,Y}=Y\cap\cl A^{\,X}.
+  \label{ch01-sec06-eq-relative-closure}
+\end{equation}
+上标表示取闭包的环境。对 $y\in Y$，其相对开邻域形如 $Y\cap U$，其中 $U$ 是 $X$ 中的开集。
+而 $A\subseteq Y$，故 $(Y\cap U)\cap A=U\cap A$。两侧的邻域判据等价。
+
+\Needspace{12\baselineskip}
+\section{Quotient Topology}
+\label{ch01-sec07-quotient}
+
+quotient topology（商拓扑）用商投影的原像判断哪些集合开。
+\begin{keyidea}{【老师强调】}
+第 14 页在商拓扑旁写了「自己回去看，重要」。本节补写定义和连续性判据，
+供后面理解实射影空间 $\mathbb{RP}^n$ 的标准坐标。
+\end{keyidea}
+
+\begin{definition}[Quotient topology]
+\label{ch01-sec07-def-quotient}
+Let $q\colon X\to Y$ be a surjection from a topological space to a set.
+The quotient topology on $Y$ is given by
+\[
+  U\subseteq Y\text{ is open}\quad\Longleftrightarrow\quad q^{-1}(U)
+  \text{ is open in }X.
+\]
+With this topology on $Y$, $q$ is a quotient map.
+\end{definition}
+空集、全集的原像分别是 $\varnothing$ 和 $X$，且原像保任意并和有限交。
+因此这些开集构成一个拓扑。凡使 $q$ 连续的拓扑都只能选用定义中所列的开集，
+故商拓扑是其中最细的。若 $Y=X/{\sim}$，则 $q$ 将 $x$ 送到等价类 $[x]$。
+取原像意味着将所选等价类中的所有点都取回来。
+
+\begin{proposition}[Testing continuity out of a quotient]
+\label{ch01-sec07-prop-quotient}
+If $q\colon X\to Y$ is a quotient map, then $g\colon Y\to Z$ is
+continuous if and only if $g\circ q$ is continuous. In particular,
+a continuous $h\colon X\to Z$ constant on each fiber of $q$ descends
+to a unique continuous map $g\colon Y\to Z$.
+\end{proposition}
+\begin{proof}
+对 $Z$ 中的开集 $V$，$(g\circ q)^{-1}(V)=q^{-1}(g^{-1}(V))$。
+按商拓扑定义，右式在 $X$ 中开当且仅当 $g^{-1}(V)$ 在 $Y$ 中开。
+若 $h$ 在每条纤维上常值，定义 $g(q(x))=h(x)$，得到良定义且唯一的 $g$，
+其连续性由前一结论给出。
+\end{proof}
+
+\begin{example}[Identifying two endpoints]
+\label{ch01-sec07-ex-endpoint-quotient}
+The quotient of $[0,1]$ obtained by identifying $0$ and $1$ is
+homeomorphic to the unit circle $S^1$.
+\end{example}
+连续映射 $t\mapsto(\cos(2\pi t),\sin(2\pi t))$ 在 $[0,1]$ 上恰把两个端点映到同一点，
+其余不同的参数对应不同的像点。
+它诱导从商空间到 $S^1$ 的连续双射，商空间是紧空间 $[0,1]$ 的连续像，
+且 $S^1$ 为 Hausdorff，故由 \cref{ch01-sec05-cor-compact-homeo} 得到同胚。
+
+\Needspace{10\baselineskip}
+\section{Course Exercises and Reading}
+\label{ch01-sec08-exercises}
+
+下列题目来自 W1 课件。前七题可对照本章的证明，末两项是原课件的延伸阅读。
+包含映射题的条件已按 \cref{ch01-sec03-rem-inclusion} 订正。
+\sourcehint{来源为 W1 \textit{Elementary Topology} 的相关专题及最后一页 \textit{Exercises and further reading}。}
+
+\begin{exercise}[Subspace topology]
+\label{ch01-sec08-exer-subspace}
+Verify the topology axioms for $\Topo_A$.
+\end{exercise}
+\begin{exercise}[The inclusion map]
+\label{ch01-sec08-exer-inclusion}
+Show that $\Topo_A$ is the coarsest topology on $A$ making $i\colon A\hookrightarrow X$
+continuous.
+\end{exercise}
+\begin{exercise}[Hausdorff subspaces]
+\label{ch01-sec08-exer-hausdorff-subspace}
+Prove that every subspace of a Hausdorff space is Hausdorff.
+\end{exercise}
+\begin{exercise}[Hausdorff products]
+\label{ch01-sec08-exer-hausdorff-product}
+Prove that the product of two Hausdorff spaces is Hausdorff.
+\end{exercise}
+\begin{exercise}[Closed subsets of compact spaces]
+\label{ch01-sec08-exer-closed-compact}
+Prove that a closed subset of a compact space is compact.
+\end{exercise}
+\begin{exercise}[Compact subsets of Hausdorff spaces]
+\label{ch01-sec08-exer-compact-closed}
+Prove that a compact subset of a Hausdorff space is closed.
+\end{exercise}
+\begin{exercise}[A homeomorphism criterion]
+\label{ch01-sec08-exer-homeomorphism}
+Prove that a continuous bijection from a compact space to a Hausdorff space
+is a homeomorphism.
+\end{exercise}
+\Needspace{5\baselineskip}
+\begin{problem}[Paracompactness]
+\label{ch01-sec08-prob-paracompactness}
+Find the definition of a paracompact space in the course reference.
+\end{problem}
+\begin{problem}[Quotient topology]
+\label{ch01-sec08-prob-quotient}
+Read the definition of the quotient topology and the continuity criterion.
+\end{problem}
+
+\section{Chapter Review}
+\label{ch01-sec09-review}
+
+\subsection{本章小结}
+\label{ch01-sec09-subsec-summary}
+用开集的原像定义连续性后，同胚就成为比较空间局部形状的工具。
+拓扑基减少了要检查的开集，第二可数性进一步把它们收进一个可数族。
+在乘积空间中，这些基元素可以取成矩形。
+Hausdorff 性提供分离，紧性则使逐点选出的开集只需用有限个。
+连通分支说明一个空间怎样分块，闭包描述每个邻域内都能遇到的点，
+商拓扑说明把等价点视为一点以后怎样判断连续性。
+
+\Needspace{18\baselineskip}
+\subsection{必记结论与公式}
+\label{ch01-sec09-subsec-formulas}
+\Cref{ch01-tab-key-results} 汇总后续各章最常用的判据。使用时先检查右列中的条件。
+
+\begin{table}[H]
+\centering
+\caption{本章必记结论与公式}
+\label{ch01-tab-key-results}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+概念 & 判据与条件 \\
+\midrule
+连续性 & $f\colon X\to Y$ 连续 $\iff$ 每个 $Y$ 中开集的原像在 $X$ 中开。\\
+Zariski 零点集 & $Z(\mathcal F)\cup Z(\mathcal G)=Z(\mathcal F\mathcal G)$，见 \cref{ch01-sec01-eq-zariski-union}。\\
+子空间与积 & 子空间开集为 $A\cap U$。开矩形交的计算见 \cref{ch01-sec04-eq-rectangle-intersection}。\\
+可数性 & 第二可数推出第一可数。实欧氏空间用有理球基。有限积的基用各因子的基作积。\\
+紧到 Hausdorff & 紧空间到 Hausdorff 空间的连续双射是同胚，见 \cref{ch01-sec05-cor-compact-homeo}。\\
+相对紧开邻域 & 局部紧 Hausdorff 空间中，$x\in U$ 且 $U$ 开时，可取开集 $V$ 使 $x\in V\subseteq\cl V\subseteq U$ 且 $\cl V$ 紧。\\
+连续像 & 紧性和连通性经连续映射传到像空间，像带子空间拓扑。\\
+闭包 & $x\in\cl A$ 当且仅当每个 $x$ 的邻域都与 $A$ 相交。相对闭包见 \cref{ch01-sec06-eq-relative-closure}。\\
+商拓扑 & $q\colon X\to Y$ 为商映射时，$g\colon Y\to Z$ 连续 $\iff$ $g\circ q$ 连续。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{12\baselineskip}
+\subsection{易错点与常见误区}
+\label{ch01-sec09-subsec-pitfalls}
+\begin{noteattention}
+\begin{itemize}
+\item \textbf{连续与开映射。} 前者从目标端取开集的原像，后者从定义域取开集的像。
+\item \textbf{可数性的量词。} 第一可数为每个点各选一个可数邻域基。第二可数要为所有点选同一族可数拓扑基。
+\item \textbf{紧集何时闭。} 证明使用环境的 Hausdorff 性。含至少两点的平凡拓扑空间中，单点紧而不闭。
+\item \textbf{闭包与环境。} 邻域与原集的交必须非空。写闭包前先明确在哪个空间取邻域。
+\item \textbf{商映射的方向。} 用商定义检验从商空间出发的映射，先与商投影复合，再检验连续性。
+\end{itemize}
+\end{noteattention}
+
+\Needspace{18\baselineskip}
+\subsection{术语表}
+\label{ch01-sec09-subsec-glossary}
+\begin{table}[H]
+\centering
+\caption{本章英文术语与课堂中文叫法}
+\label{ch01-tab-glossary}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+English & 中文 & English & 中文 \\
+\midrule
+topology & 拓扑 & open / closed set & 开集／闭集 \\
+indiscrete / trivial topology & 平凡拓扑 & discrete topology & 离散拓扑 \\
+Euclidean topology & 欧氏拓扑 & Zariski topology & 扎维斯基拓扑 \\
+continuous map & 连续映射 & open / closed map & 开／闭映射 \\
+homeomorphism & 同胚 & subspace topology & 子空间拓扑 \\
+basis & 拓扑基 & neighborhood & 邻域 \\
+neighborhood basis & 邻域基 & product topology & 乘积拓扑 \\
+first countability & 第一可数性 & second countability & 第二可数性 \\
+Hausdorff space & Hausdorff 空间 & normal space & 正规空间 \\
+open cover & 开覆盖 & finite subcover & 有限子覆盖 \\
+compactness & 紧性（紧致性） & locally compact & 局部紧 \\
+connectedness & 连通性 & connected component & 连通分支 \\
+closure & 闭包 & quotient topology & 商拓扑 \\
+quotient map & 商映射 & paracompactness & 仿紧性 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\Cref{ch01-tab-glossary} 保留课堂上使用的「拓扑基」「连通分支」及「商拓扑」等说法。
+
+\section{教材对应与切换说明}
+\label{ch01-sec10-textbook}
+
+\noindent\textbf{Warner。}
+Frank W. Warner, \textit{Foundations of Differentiable Manifolds and Lie Groups},
+GTM 94。本地 PDF 扉页标为 \textit{Revised study reprint}，日期为
+2026 年 9 月 16 日，属于供学习使用的排印本。本章与 Warner 正文第 1 章
+\textit{Preliminaries} 对读，主要用于邻域约定和局部欧氏空间的拓扑前提。
+局部紧性与相对紧开集基的衔接见同章 \textit{The Second Axiom of Countability} 的 Lemma 1.9。
+本地排印本的编辑附录 A.1--A.8、A.10 按主题覆盖本章基础拓扑及商拓扑。
+
+\noindent\textbf{梅加强。}
+《流形与几何初步》第二版第 1 章 \S1.1「流形的定义和例子」
+可对照本章在流形定义中用到的拓扑条件。
+\S1.3「单位分解」是局部紧、仿紧性及开覆盖在后面章节的应用入口。
+这两处为本章的前后衔接参考。
+
+\noindent\textbf{授课用书。}
+本章没有发生教材切换。9 月 16 日开课录音转写 R02 说明课程以前段的 Warner
+为骨架，点集拓扑作为预备知识。拓扑专题及练习主要由 W1 课件组织，
+课堂例子和先后依据 R01、R02 与课堂笔记第 1--14 页。后续子流形部分的用书调整在相应章说明。
+
+\todo{手写笔记第 13 页的连通像命题之后有问号，尚缺 9 月 18 日录音或转写以核对老师是否完整讲过此证明。正文保留完整证明。}

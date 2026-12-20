@@ -1,0 +1,22 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{fonts.tex}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Latex, font=\small, line width=.55pt]
+  \fill[black!8,even odd rule] (0,0) circle (2.20) (0,0) circle (.63);
+  \fill[black!23,even odd rule] (0,0) circle (1.67) (0,0) circle (1.10);
+  \draw[dashed] (0,0) circle (2.20) (0,0) circle (.63);
+  \draw (0,0) circle (1.67) (0,0) circle (1.10);
+  \draw[thin] (35:2.20) -- (2.13,1.53) -- (2.49,1.53)
+    node[right] {$\partial G_{i+1}$};
+  \draw[thin] (15:1.67) -- (2.16,.52) -- (2.49,.52)
+    node[right] {$\partial G_i$};
+  \draw[thin] (-17:1.10) -- (2.06,-.50) -- (2.49,-.50)
+    node[right] {$\partial G_{i-1}$};
+  \draw[thin] (-49:.63) -- (1.70,-1.50) -- (2.49,-1.50)
+    node[right] {$\partial G_{i-2}$};
+  \draw[<-] (152:1.40) -- (-2.15,1.55) node[left] {$K_i$};
+  \draw[<-] (200:1.97) -- (-2.23,-1.42) node[left] {$S_i$};
+\end{tikzpicture}
+\end{document}
+

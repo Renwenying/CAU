@@ -1,0 +1,64 @@
+% !TeX program = xelatex
+% Shared entry. Compiling this file directly selects the color edition.
+\ifcsname ifprintmode\endcsname\else
+  \expandafter\newif\csname ifprintmode\endcsname
+  \printmodefalse
+\fi
+\documentclass[UTF8,a4paper,11pt,twoside,openany,fontset=fandol]{ctexbook}
+\input{preamble.tex}
+
+\begin{document}
+\frontmatter
+\thispagestyle{plain}
+{\noindent\sffamily\bfseries\color{NoteAccent}\large DIFFERENTIAL MANIFOLDS\par}
+\vspace{0.4em}
+{\noindent\bfseries\fontsize{32}{42}\selectfont 微分流形课程笔记\par}
+\vspace{0.5em}
+{\noindent\color{NoteMuted} 2026 年秋季学期\hfill 授课教师\quad 刘晓军\par}
+\vspace{0.6em}
+{\noindent\color{NoteAccent}\rule{\linewidth}{0.8pt}\par}
+\vspace{0.9em}
+
+本讲义整理中国农业大学 2026 年秋季学期的微分流形课程，由刘晓军老师授课。
+第一章整理 9 月 16 日与 9 月 18 日的点集拓扑基础，第二章整理 9 月 23 日与
+9 月 30 日的微分流形与光滑映射。第三章整理 9 月 30 日和 10 月 9 日的仿紧性与单位分解。
+第四章整理 10 月 9 日至 10 月 23 日的切空间、切映射与切丛。
+第五章整理 10 月 23 日至 11 月 4 日的局部标准形、子流形及横截相交。
+第六章整理 11 月 4 日至 11 月 11 日的向量场、李括号、积分曲线与流。
+第七章整理 11 月 11 日至 11 月 18 日的张量积与外代数。
+第八章整理 11 月 18 日至 11 月 20 日的张量场、微分形式与外微分，并收录 11 月 27 日的外微分展开式作业。
+第九章整理 11 月 25 日和 11 月 27 日的李导数与内乘。
+第十章整理 11 月 27 日的定向、积分与链上的 Stokes 定理。课堂讲解整理为中文，定义、命题、例和课件题保留英文陈述。
+
+\clearpage
+\begingroup
+\makeatletter
+\section*{Contents}
+\pdfbookmark[0]{Contents}{contents}
+% The body paragraph gap must not become an extra gap between TOC entries.
+\setlength{\parskip}{0pt}
+\@starttoc{toc}
+\makeatother
+\endgroup
+
+\mainmatter
+\input{chapters/ch01-topology.tex}
+\input{chapters/ch02-manifolds.tex}
+\clearpage
+\input{chapters/ch03-partitions.tex}
+\clearpage
+\input{chapters/ch04-tangent.tex}
+\clearpage
+\input{chapters/ch05-submanifolds.tex}
+\clearpage
+\input{chapters/ch06-vector-fields.tex}
+\clearpage
+\input{chapters/ch07-tensor-exterior.tex}
+\clearpage
+\input{chapters/ch08-forms.tex}
+\clearpage
+\input{chapters/ch09-lie-derivative.tex}
+\clearpage
+\input{chapters/ch10-orientation-stokes.tex}
+\end{document}
+

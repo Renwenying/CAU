@@ -1,0 +1,21 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{fonts.tex}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Latex,line width=.65pt,font=\small]
+  \def\radius{1.55}
+  \coordinate (north) at (0,\radius);
+  \coordinate (south) at (0,-\radius);
+  \coordinate (point) at (48:\radius);
+  \pgfmathsetmacro{\projected}{\radius*cos(48)/(1-sin(48))}
+  \coordinate (foot) at (\projected,0);
+  \draw[->,black!75] (-1.95,0) -- (4.6,0) node[below] {$t=0$};
+  \draw[densely dashed,black!65] (south) -- (north);
+  \draw (0,0) circle (\radius);
+  \draw (north) -- (foot);
+  \fill (north) circle (1.45pt) node[above] {$N$};
+  \fill (south) circle (1.45pt) node[below] {$S$};
+  \fill (point) circle (1.45pt) node[above right=2pt] {$x=(\xi,t)$};
+  \fill (foot) circle (1.45pt) node[below=2pt] {$(\pi_N(x),0)$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,200 @@
+\usepackage[inner=27mm,outer=23mm,top=23mm,bottom=25mm,bindingoffset=5mm,headheight=15pt]{geometry}
+\input{fonts.tex}
+\usepackage{amsthm}
+\usepackage{graphicx,float}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr,emptypage,needspace}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{thmtools}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% Keep cross-references numeric independent of ctex's heading captions.
+\makeatletter
+\let\p@chapter\@empty
+\let\p@section\@empty
+\let\p@subsection\@empty
+\let\p@subsubsection\@empty
+\makeatother
+
+% Keep the document compatible with the standalone XeLaTeX figure PDFs.
+\AtBeginDocument{\special{pdf:minorversion 7}}
+
+\definecolor{BookBlue}{HTML}{244A5F}
+\definecolor{DefinitionBlue}{HTML}{2F5B78}
+\definecolor{DefinitionWash}{HTML}{F0F6FA}
+\definecolor{ResultGreen}{HTML}{38624D}
+\definecolor{ResultWash}{HTML}{F1F7F2}
+\definecolor{ExamplePurple}{HTML}{654C78}
+\definecolor{ExampleWash}{HTML}{F6F2F8}
+\definecolor{AttentionOrange}{HTML}{87501F}
+\definecolor{AttentionWash}{HTML}{FCF4E9}
+\definecolor{FocusRed}{HTML}{8E4144}
+\definecolor{FocusWash}{HTML}{FBF0EF}
+\definecolor{SourceGray}{HTML}{565F66}
+
+\ifprintmode
+  \colorlet{NoteAccent}{black}
+  \colorlet{NoteSecondary}{black}
+  \colorlet{NoteMuted}{black!82}
+  \colorlet{NoteDefinition}{black}
+  \colorlet{NoteResult}{black}
+  \colorlet{NoteExample}{black!78}
+  \colorlet{NoteAttention}{black}
+  \colorlet{NoteFocus}{black}
+  \colorlet{NoteDefinitionBack}{white}
+  \colorlet{NoteResultBack}{white}
+  \colorlet{NoteExampleBack}{white}
+  \colorlet{NoteAttentionBack}{white}
+  \colorlet{NoteFocusBack}{white}
+  \hypersetup{hidelinks,pdfsubject={Differential Manifolds, print edition}}
+\else
+  \colorlet{NoteAccent}{BookBlue}
+  \colorlet{NoteSecondary}{BookBlue}
+  \colorlet{NoteMuted}{SourceGray}
+  \colorlet{NoteDefinition}{DefinitionBlue}
+  \colorlet{NoteResult}{ResultGreen}
+  \colorlet{NoteExample}{ExamplePurple}
+  \colorlet{NoteAttention}{AttentionOrange}
+  \colorlet{NoteFocus}{FocusRed}
+  \colorlet{NoteDefinitionBack}{DefinitionWash}
+  \colorlet{NoteResultBack}{ResultWash}
+  \colorlet{NoteExampleBack}{ExampleWash}
+  \colorlet{NoteAttentionBack}{AttentionWash}
+  \colorlet{NoteFocusBack}{FocusWash}
+  \hypersetup{colorlinks=true,linkcolor=NoteAccent,urlcolor=NoteDefinition,
+    pdfsubject={Differential Manifolds, color edition}}
+\fi
+\hypersetup{pdftitle={微分流形课程笔记},bookmarksnumbered=true}
+
+\ctexset{
+  chapter = {name={,},number=\arabic{chapter},aftername=\quad,
+    format=\raggedright\sffamily\bfseries\huge\color{NoteAccent},
+    beforeskip=0pt,afterskip=17pt},
+  section = {format=\raggedright\sffamily\bfseries\Large\color{NoteAccent},
+    beforeskip=2.5ex plus .4ex minus .2ex,afterskip=1ex},
+  subsection = {format=\raggedright\sffamily\bfseries\large\color{NoteSecondary},
+    beforeskip=1.7ex plus .3ex minus .1ex,afterskip=.7ex}
+}
+\setcounter{tocdepth}{1}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlist{nosep,leftmargin=*,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.11}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=5000
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\sffamily\small\color{NoteMuted}Differential Manifolds}
+\fancyhead[LO,RE]{\sffamily\small\color{NoteMuted}\nouppercase{\leftmark}}
+\fancyfoot[LE,RO]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[LE,RO]{\sffamily\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\enspace #1}{}}
+\renewcommand{\proofname}{Proof}
+\renewcommand{\figurename}{Figure}
+
+% Different counters may display identical numbers. Their names and link targets
+% remain distinct, and amsthm's shared result sequence keeps the result type.
+\theoremstyle{definition}
+\declaretheoremstyle[
+  spaceabove=4pt,spacebelow=4pt,headfont=\sffamily\bfseries\color{NoteDefinition},
+  bodyfont=\normalfont,headpunct={.},postheadspace=.6em]{notesdefinition}
+\declaretheoremstyle[
+  spaceabove=4pt,spacebelow=4pt,headfont=\sffamily\bfseries\color{NoteResult},
+  bodyfont=\normalfont,headpunct={.},postheadspace=.6em]{notesresult}
+\declaretheoremstyle[
+  spaceabove=4pt,spacebelow=4pt,headfont=\sffamily\bfseries\color{NoteExample},
+  bodyfont=\normalfont\itshape,headpunct={.},postheadspace=.6em]{notesexample}
+\declaretheoremstyle[
+  spaceabove=5pt,spacebelow=5pt,headfont=\sffamily\bfseries,
+  bodyfont=\normalfont,headpunct={.},postheadspace=.6em]{notesordinary}
+
+\declaretheorem[style=notesdefinition,numberwithin=section,name=Definition]{definition}
+\declaretheorem[style=notesresult,numberwithin=section,name=Theorem]{theorem}
+\declaretheorem[style=notesresult,sibling=theorem,name=Lemma]{lemma}
+\declaretheorem[style=notesresult,sibling=theorem,name=Proposition]{proposition}
+\declaretheorem[style=notesresult,sibling=theorem,name=Corollary]{corollary}
+\declaretheorem[style=notesexample,numberwithin=section,name=Example]{example}
+\declaretheorem[style=notesordinary,numberwithin=section,name=Remark]{remark}
+\declaretheorem[style=notesordinary,numberwithin=section,name=Problem]{problem}
+\declaretheorem[style=notesordinary,numberwithin=section,name=Exercise]{exercise}
+
+\numberwithin{equation}{section}
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+% Include the section in PDF destinations, even when a counter restarts.
+\renewcommand*{\theHdefinition}{\theHsection.\arabic{definition}}
+\renewcommand*{\theHtheorem}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHlemma}{\theHtheorem}
+\renewcommand*{\theHproposition}{\theHtheorem}
+\renewcommand*{\theHcorollary}{\theHtheorem}
+\renewcommand*{\theHexample}{\theHsection.\arabic{example}}
+\renewcommand*{\theHremark}{\theHsection.\arabic{remark}}
+\renewcommand*{\theHproblem}{\theHsection.\arabic{problem}}
+\renewcommand*{\theHexercise}{\theHsection.\arabic{exercise}}
+\renewcommand*{\theHequation}{\theHsection.\arabic{equation}}
+\crefname{definition}{Definition}{Definitions}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{example}{Example}{Examples}
+\crefname{remark}{Remark}{Remarks}
+\crefname{problem}{Problem}{Problems}
+\crefname{exercise}{Exercise}{Exercises}
+\crefname{equation}{Equation}{Equations}
+\crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+\crefname{chapter}{Chapter}{Chapters}
+
+\tcbset{
+  notebox/.style={enhanced,breakable,sharp corners,
+    boxrule=0pt,frame hidden,colback=#1,
+    left=8pt,right=8pt,top=3pt,bottom=3pt,before skip=7pt,after skip=7pt}
+}
+\ifprintmode
+  \tcbset{
+    noteborder/.style={borderline={0.4pt}{0pt}{NoteResult}},
+    noteleftline/.style={borderline west={0.55pt}{0pt}{NoteAttention}}
+  }
+\else
+  \tcbset{noteborder/.style={},noteleftline/.style={}}
+\fi
+\tcolorboxenvironment{definition}{notebox=NoteDefinitionBack,noteborder}
+\tcolorboxenvironment{theorem}{notebox=NoteResultBack,noteborder}
+\tcolorboxenvironment{lemma}{notebox=NoteResultBack,noteborder}
+\tcolorboxenvironment{proposition}{notebox=NoteResultBack,noteborder}
+\tcolorboxenvironment{corollary}{notebox=NoteResultBack,noteborder}
+\tcolorboxenvironment{example}{notebox=NoteExampleBack}
+\newtcolorbox{keyidea}[1]{notebox=NoteFocusBack,
+  before upper={\noindent\bfseries\color{NoteFocus}#1\par\smallskip\normalfont\color{black}}}
+\newtcolorbox{noteattention}{notebox=NoteAttentionBack,noteleftline,
+  before upper={\noindent\bfseries\color{NoteAttention}注意\par\smallskip\normalfont\color{black}}}
+
+\newcommand{\teacheremphasis}{\par\noindent{\bfseries\color{NoteFocus}【老师强调】}\enspace\ignorespaces}
+\newcommand{\teacherdifference}{\par\noindent{\bfseries\color{NoteAttention}【老师补充/差异】}\enspace\ignorespaces}
+\newcommand{\sourcehint}[1]{\par\noindent{\small\color{NoteMuted}#1}\par}
+\newcommand{\todo}[1]{\par\noindent{\small\color{NoteFocus}\textbf{TODO}\quad #1}\par}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Topo}{\mathcal{T}}
+\newcommand{\Basis}{\mathcal{B}}
+\newcommand{\cl}[1]{\overline{#1}}
+
+% Print-only monograph refinements; shared content and counters are unchanged.
+\ifprintmode\input{print-style.tex}\fi

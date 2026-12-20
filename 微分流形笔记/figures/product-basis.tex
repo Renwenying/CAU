@@ -1,0 +1,14 @@
+\documentclass[tikz,border=7pt]{standalone}
+\input{fonts.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \draw[->] (0,0) -- (7.55,0) node[right] {$X$};
+  \draw[->] (0,0) -- (0,3.0) node[above] {$Y$};
+  \fill[black!12] (3,0.95) rectangle (5.3,1.95);
+  \draw[dashed,thick] (0.8,0.42) rectangle (5.3,1.95);
+  \draw[densely dotted,thick] (3,0.95) rectangle (7,2.52);
+  \node[above] at (1.85,1.95) {$U_1\times V_1$};
+  \node[above] at (5.7,2.52) {$U_2\times V_2$};
+  \node at (4.15,1.46) {intersection};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,23 @@
+% !TeX program = xelatex
+\documentclass[border=8pt]{standalone}
+\input{fonts.tex}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\small]
+\draw[thick,->] (0,0)--(5.2,0) node[right] {$U\subset M$};
+\foreach \x in {0.6,1.6,2.6,3.6,4.6}{\draw[gray] (\x,-.45)--(\x,2.25);}
+\draw[thick] plot[smooth] coordinates {(.4,.65) (1.6,1.3) (2.6,1.05) (3.6,1.15) (4.8,1.8)};
+\node[above] at (2.6,2.5) {$\sigma(p)=\sum_a c^a(p)e_a^x(p)$};
+\fill (1.6,0) circle (1.5pt) node[below=3pt] {$p$};
+\fill (1.6,1.3) circle (1.5pt);
+\draw[->,thick] (1.6,.08)--(1.6,1.24);
+\node[left] at (1.5,.68) {$\sigma$};
+\node[right] at (4.8,1.8) {section};
+\draw[->] (3.6,1.55)--(3.6,.1) node[midway,right] {$\pi$};
+\node at (2.6,-.85) {fibers are drawn as lines schematically};
+\draw[->,thick] (5.5,1.1)--(7,1.1) node[midway,above] {$\Psi_x$};
+\node[align=center] at (8.5,1.15) {$x(U)\times\mathbb R^q$\\[7pt] $(x(p),c(p))$};
+\node at (8.5,-.15) {$\pi\circ\sigma=\operatorname{id}_U$};
+\end{tikzpicture}
+\end{document}

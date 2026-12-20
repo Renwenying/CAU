@@ -1,0 +1,749 @@
+\chapter{Local Normal Forms and Submanifolds}\label{ch05-submanifolds}
+
+\noindent\textbf{本章导读。}
+上一章把光滑映射在一点附近的一阶信息写成切映射。本章进一步问：能否选择合适的局部坐标系，使映射本身具有简单形式？
+答案依赖于秩。浸入保留源空间的全部方向，淹没覆盖靶空间的全部方向，常秩映射则在局部只保留固定数目的独立方向。
+由此可以判断一个方程组的解集何时是流形，并计算它的维数和切空间。
+本章将 rank（秩）与 local normal form（局部标准形）联系起来，并用 level set（水平集）构造子流形。
+
+\noindent\textbf{课堂顺序说明。}
+10 月 23 日从切丛转入浸入、淹没和嵌入，并开始参照梅加强；10 月 28 日用圆周、有理曲线和环面比较这些概念，再讲局部标准形与正则子流形判据；
+10 月 30 日讲常秩水平集、矩阵群和正则值；11 月 4 日先订正秩的扰动说法，再讲水平集切空间与横截相交。
+正文将逆函数、隐函数定理作为标准形的前置工具，将矩阵与曲面例子集中在正则值之后。第 95 页下半开始的向量场留到下一章。
+
+\begin{keyidea}{知识地图}
+切映射的秩 $\longrightarrow$ 逆函数定理 $\longrightarrow$ 浸入／淹没的局部标准形
+$\longrightarrow$ 正则子流形的局部坐标判据 $\longrightarrow$ 常秩水平集与正则值。
+切空间由微分的核给出；把一个点换成一般正则子流形，就得到横截原像定理。
+最后用有限坐标覆盖与鼓包函数，把紧流形嵌入欧氏空间。
+\end{keyidea}
+
+\section{Immersions, Submersions and Embeddings}\label{ch05-sec01-maps}
+\subsection{Rank conditions and the topology of the image}\label{ch05-sec01-subsec-topology}
+首次出现的术语采用课堂叫法：immersion（浸入）、submersion（淹没，梅加强教材作“浸没”）、embedding（嵌入）。
+本章均讨论无边界光滑流形；源流形维数记为 $m$，靶流形维数记为 $n$。
+
+\Needspace{10\baselineskip}
+\begin{definition}[Rank and distinguished smooth maps]\label{ch05-sec01-def-maps}
+Let $f:M^m\to N^n$ be smooth. The rank of $f$ at $p$ is $\operatorname{rank}df_p$.
+The map $f$ is an \emph{immersion} if $df_p$ is injective for every $p$, and a \emph{submersion} if $df_p$ is surjective for every $p$.
+It is an \emph{embedding} if it is an injective immersion and
+$f:M\to f(M)$ is a homeomorphism, where $f(M)$ has the subspace topology from $N$.
+A \emph{local diffeomorphism} is a smooth map whose restriction near every point is a diffeomorphism onto an open subset of $N$.
+\end{definition}
+
+浸入要求 $m\leq n$，淹没要求 $m\geq n$。这里的单射、满射首先是对\emph{每一点的切映射}而言，不能直接变成对 $f$ 本身的断言。
+课堂所谓 non-singular（非奇异）仍指切映射单射；等维时才等价于可逆。
+
+\Needspace{10\baselineskip}
+\begin{definition}[Immersed and regular submanifolds]\label{ch05-sec01-def-submanifold}
+Let $S$ be a subset of a smooth manifold $N$, equipped with a smooth manifold structure.
+It is an \emph{immersed submanifold} if the inclusion $i:S\hookrightarrow N$ is an immersion.
+It is a \emph{regular submanifold} if $i$ is an embedding.
+\end{definition}
+regular submanifold（正则子流形）在本章指 embedded submanifold（嵌入子流形）。
+浸入子流形已经带有自己的拓扑与微分结构；其拓扑不必等于环境空间诱导的子空间拓扑。
+这里的“正则”是子流形的性质，不是说必须预先给出一个正则值方程。
+
+\Needspace{10\baselineskip}
+\begin{lemma}[Transporting a manifold structure to an injective image]\label{ch05-sec01-lem-transport}
+If $f:M\to N$ is an injective immersion, give $f(M)$ the topology
+$\{f(U):U\subset M\text{ open}\}$ and the smooth coordinates transported from $M$.
+Then $f:M\to f(M)$ is a diffeomorphism and $f(M)$ is an immersed submanifold of $N$.
+If $f$ is an embedding, this topology is the subspace topology from $N$.
+\end{lemma}
+\begin{proof}
+由单射性，$f:M\to f(M)$ 是双射，规定的拓扑恰使它成为同胚。
+将 $M$ 上的局部坐标系 $(U,\varphi)$ 搬成 $(f(U),\varphi\circ f^{-1})$，转移映射与原来完全相同，所以光滑相容；Hausdorff 性和第二可数性也由同胚传递。
+在分解 $f=i\circ\bar f$ 中，$\bar f:M\to f(M)$ 是上述微分同胚，故 $i=f\circ\bar f^{-1}$ 光滑，且
+$di=df\circ d\bar f^{-1}$ 单射。最后一项正是嵌入的同胚条件。
+\end{proof}
+
+\teacheremphasis 比较像集上的两种拓扑，是区分单浸入和嵌入的关键。由 $f$ 连续可知子空间拓扑包含在搬运拓扑中；两者可能严格不同。
+
+\subsection{The classroom examples}\label{ch05-sec01-subsec-examples}
+\Needspace{10\baselineskip}
+\begin{example}[The circle and its periodic parametrization]\label{ch05-sec01-ex-circle}
+The inclusion $i:S^1\hookrightarrow\R^2$ is an embedding. The map
+$\alpha:\R\to\R^2$, $\alpha(t)=(\cos t,\sin t)$, is an immersion but is not injective.
+\end{example}
+\begin{proof}
+依课堂用两组角坐标：去掉 $(1,0)$ 后取 $\theta\in(0,2\pi)$，去掉 $(-1,0)$ 后取 $\theta\in(-\pi,\pi)$。
+重叠处转移映射在各分支上为 $\theta\mapsto\theta$ 或 $\theta\mapsto\theta\pm2\pi$，与圆周的标准光滑结构相容。
+若环境坐标为 $(y_1,y_2)$，则
+\begin{equation}\label{ch05-sec01-eq-circle}
+ di_p\left(\left.\frac{\partial}{\partial\theta}\right|_p\right)
+ =-\sin\theta\left.\frac{\partial}{\partial y_1}\right|_p
+ +\cos\theta\left.\frac{\partial}{\partial y_2}\right|_p\ne0.
+\end{equation}
+因此 $i$ 是浸入，且圆周原本就取子空间拓扑，所以是嵌入。
+同样的计算给出 $\alpha'(t)\ne0$；但是 $\alpha(t+2\pi)=\alpha(t)$，故 $\alpha$ 不是嵌入。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[An injective immersion which is not an embedding]\label{ch05-sec01-ex-eight}
+The smooth map
+\begin{equation}\label{ch05-sec01-eq-eight}
+ f:\R\longrightarrow\R^2,\qquad
+ f(t)=\left(\frac{t^3+t}{t^4+1},\frac{t^3-t}{t^4+1}\right)
+\end{equation}
+is an injective immersion, but is not an embedding.
+Its image has the transported smooth structure of $\R$, while its subspace topology is different.
+\end{example}
+\begin{proof}
+设两分量为 $a(t),b(t)$，则 $A(t)=a(t)+b(t)=2t^3/(t^4+1)$，$B(t)=a(t)-b(t)=2t/(t^4+1)$。
+只有 $t=0$ 时 $B(t)=0$。当 $t\ne0$，比值 $A(t)/B(t)=t^2$ 决定 $|t|$，$B(t)$ 的符号决定 $t$ 的符号，因此 $f$ 单射。
+在 $t=0$ 有 $f'(0)=(1,-1)$。若在 $t\ne0$ 有 $f'(t)=0$，则 $A'(t)=B'(t)=0$，从而 $(A/B)'(t)=0$，
+但 $(t^2)'=2t\ne0$，矛盾。所以 $f$ 是浸入。
+
+取 $t_j=j$，则 $f(t_j)\to(0,0)=f(0)$，而 $t_j$ 不趋于 $0$。若以子空间拓扑看待 $f(\R)$，$f^{-1}$ 在原点不连续，故 $f$ 不是嵌入。
+补齐课件的紧性说法：$f(t)\to0$ 当 $|t|\to\infty$，所以像有界；任一收敛的像点序列可对应到有界参数子列，或 $|t_j|\to\infty$ 的子列。
+前者的极限为某个 $f(t)$，后者的极限为 $f(0)$，故像闭。因此像确实是紧集，也可由 $\R$ 不紧再次排除同胚。
+\end{proof}
+
+\teacherdifference 课堂把两端描述为“趋于原点但达不到”：这仅说明沿 $t\to\pm\infty$ 的尾部行为，不能理解为整个像集不含原点，因为 $f(0)=0$。
+课件关于像集紧的结论成立，上面的论证补上了理由。原点附近的四条局部分支属于两种不同的参数来源：$t\approx0$ 和 $|t|$ 很大。
+子空间中的小邻域会同时遇到这些分支；搬运拓扑允许只保留 $f((-\varepsilon,\varepsilon))$，这正是课堂图示要说明的区别。
+课堂用“删去交点后的分支数”进一步说明它在子空间拓扑下不是一维流形，细节可这样补齐：
+中心参数的曲线 $f(t)$ 在 $0$ 的导数为 $(1,-1)$；尾部改用 $s=1/t$，其光滑延拓为
+\[
+ \gamma(s)=\left(\frac{s+s^3}{1+s^4},\frac{s-s^3}{1+s^4}\right),\qquad
+ \gamma(0)=0,\quad\gamma'(0)=(1,1).
+\]
+两条局部正则弧的切向量线性无关，且离开原点后不相交；在小邻域中它们形成四个分支。
+中间那段远离 $0$ 和无穷远的紧参数集，其像不含原点，故缩小邻域可把它排除。
+若原点有一维局部开区间坐标，可把该坐标邻域再缩到上述小邻域内；删去原点后应恰有两个分支，却不得不同时遇到上述四支，矛盾。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.78\textwidth]{figures/immersion-eight.pdf}
+\caption{The rational immersion: finite parameters and the two tails approach the same image point.}
+\label{ch05-fig-eight}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\begin{remark}[Limits and repeated parametrizations]\label{ch05-sec01-rem-images}
+An accumulation point outside the image does not by itself prevent an embedding: $t\mapsto(e^t,0)$ is an embedding.
+A noninjective parametrization can have an embedded image, as the periodic parametrization of $S^1$ shows.
+\end{remark}
+因此讨论课上的三幅曲线图时，应分别检查映射的单射性、浸入性，以及像上究竟取哪一种拓扑；不能只靠“有极限点”或“参数重复”判断像集。
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Compact injective immersions]\label{ch05-sec01-prop-compact}
+Every injective immersion from a compact manifold into a smooth manifold is an embedding.
+\end{proposition}
+\begin{proof}
+流形 Hausdorff，故连续双射 $M\to f(M)$ 从紧空间映到 Hausdorff 空间，是同胚，见\cref{ch01-sec05-cor-compact-homeo}。
+再结合已知的浸入性即得嵌入。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[The standard torus]\label{ch05-sec01-ex-torus}
+Let $a>b>0$. The map $F:S^1\times S^1\to\R^3$ defined by
+\begin{equation}\label{ch05-sec01-eq-torus}
+ F(e^{i\theta},e^{i\phi})=
+ ((a+b\cos\phi)\cos\theta,(a+b\cos\phi)\sin\theta,b\sin\phi)
+\end{equation}
+is a smooth embedding.
+\end{example}
+\begin{proof}
+公式对两个角的 $2\pi$ 周期均不变，因而良定义。在乘积角坐标下光滑。
+设 $\rho=\sqrt{x^2+y^2}=a+b\cos\phi>0$。像点给出
+$e^{i\theta}=(x+iy)/\rho$ 以及 $e^{i\phi}=((\rho-a)+iz)/b$，所以 $F$ 单射。
+两个偏导向量为
+\[
+ F_\theta=(-(a+b\cos\phi)\sin\theta,(a+b\cos\phi)\cos\theta,0),\quad
+ F_\phi=(-b\sin\phi\cos\theta,-b\sin\phi\sin\theta,b\cos\phi).
+\]
+它们正交，长度分别为 $a+b\cos\phi>0$ 和 $b>0$，故线性无关，$F$ 是浸入。
+源空间紧，由\cref{ch05-sec01-prop-compact} 得到嵌入。
+\end{proof}
+半径条件不可删除：$a=b$ 时内侧出现退化，$a<b$ 时也不能照搬上述单射性和满秩论证。
+课堂的几何解释是：在 $xz$ 平面先画圆心为 $(a,0)$、半径为 $b$ 的圆，再绕 $z$ 轴旋转得到环面。
+小片上的 $(\theta,\phi)$ 正是两个圆周的乘积角坐标；上面的显式逆公式也直接说明了老师讨论的逆映射连续性。
+
+\Needspace{10\baselineskip}
+\begin{example}[The two linear models]\label{ch05-sec01-ex-models}
+For $m\le n$, $j:\R^m\to\R^n$, $j(u)=(u,0)$, is an embedding.
+For $m\ge n$, $\pi:\R^m\to\R^n$, $\pi(u_1,\ldots,u_m)=(u_1,\ldots,u_n)$, is a submersion.
+\end{example}
+两者微分分别是包含矩阵和投影矩阵。下面的标准形定理表明，一般的浸入和淹没在\emph{适当选择}的局部坐标系下就是这两个模型。
+
+\Needspace{10\baselineskip}
+\begin{remark}[Diffeomorphisms and smooth structures]\label{ch05-sec01-rem-structures}
+Being diffeomorphic is an equivalence relation. A topological manifold need not admit a smooth structure, and a fixed topological manifold may admit inequivalent smooth structures.
+In particular, there are smooth structures on $S^7$ not diffeomorphic to the standard one.
+\end{remark}
+微分同胚关系的自反性由恒等映射给出，对称性由光滑逆给出，传递性由复合给出。
+后两项是 W6 与 Warner 的背景旁注，说明拓扑结构与光滑结构不能混为一谈；课堂未展开存在性证明，本章不引入相关分类理论。
+
+\section{Inverse and Implicit Function Theorems}\label{ch05-sec02-inverse}
+逆函数定理（inverse function theorem）是本章的分析工具。Warner 将欧氏版本作为高等微积分前置结果；梅加强给出压缩映射证明。
+以下补全该证明以便日后复习，不把教材补充误记为课堂逐步讲授。
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Inverse function theorem]\label{ch05-sec02-thm-inverse}
+Let $f:U\to\R^d$ be smooth, where $U\subset\R^d$ is open.
+If $Df(a)$ is invertible, there are open neighborhoods $U_0$ of $a$ and $V_0$ of $f(a)$ such that
+$f:U_0\to V_0$ is a diffeomorphism. Its inverse $h$ satisfies
+\begin{equation}\label{ch05-sec02-eq-inverse}
+ Dh(y)=\bigl(Df(h(y))\bigr)^{-1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+平移源靶并在靶复合 $Df(a)^{-1}$，可设 $a=f(a)=0$、$Df(0)=I$。
+写 $g(x)=x-f(x)$。由 $Dg(0)=0$，可取闭球 $\overline B_r(0)\subset U$，使其上 $\|Dg\|\le1/2$。
+沿线段积分可得 $\|g(x)-g(x')\|\le\frac12\|x-x'\|$，且 $g(0)=0$。
+对于 $\|y\|<r/2$，映射 $T_y(x)=y+g(x)$ 将闭球映入自身，并以常数 $1/2$ 压缩。
+从任一点反复迭代 $T_y$，相邻项距离至多按 $2^{-k}$ 衰减，故迭代列为 Cauchy 列，收敛于唯一不动点 $h(y)$。
+这既证明这里使用的压缩映射结论，也给出 $f(h(y))=y$。
+由 $\|h(y)\|\le2\|y\|<r$，不动点在球内；比较两个不动点方程又得
+$\|h(y)-h(y')\|\le2\|y-y'\|$。
+令 $V_0=B_{r/2}(0)$、$U_0=B_r(0)\cap f^{-1}(V_0)$，则二者开，$f:U_0\to V_0$ 双射，$h$ 连续。
+
+由于 $\|I-Df\|\le1/2$，$Df$ 在球内可逆：若 $Df\,v=0$，则 $\|v\|\le\frac12\|v\|$，故 $v=0$。
+设 $\Delta=h(y+k)-h(y)$，有 $\Delta=O(\|k\|)$。在 $h(y)$ 处展开 $f$ 得
+$k=Df(h(y))\Delta+o(\|\Delta\|)$，于是
+$\Delta=Df(h(y))^{-1}k+o(\|k\|)$，证明了\cref{ch05-sec02-eq-inverse}。
+矩阵求逆在可逆矩阵集合上光滑，所以此式先给出 $h\in C^1$，再逐阶给出 $h\in C^k$，最终 $h\in C^\infty$。
+还原平移和线性变换即得原命题。
+\end{proof}
+\todo{待核对：逆函数定理的分析证明是否要求掌握？现有课堂记录主要将其作为工具使用；以上证明据梅加强补入。}
+
+\Needspace{10\baselineskip}
+\begin{corollary}[The manifold version]\label{ch05-sec02-cor-manifold}
+If $f:M^m\to N^m$ is smooth and $df_p$ is an isomorphism, then $f$ restricts near $p$ to a diffeomorphism onto an open neighborhood of $f(p)$.
+\end{corollary}
+\begin{proof}
+取局部坐标系 $(U,x)$、$(V,y)$ 并缩小 $U$ 使 $f(U)\subset V$。
+$D(y\circ f\circ x^{-1})_{x(p)}$ 是可逆矩阵，由\cref{ch05-sec02-thm-inverse} 得局部光滑逆，再复合坐标映射和其逆即得结论。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Implicit function theorem]\label{ch05-sec02-thm-implicit}
+Let $H$ be smooth near $(a,b)\in\R^r\times\R^s$, with values in $\R^s$.
+Suppose $H(a,b)=0$ and $D_vH(a,b)$ is invertible.
+There are open neighborhoods $A,B$ of $a,b$ and a unique smooth $g:A\to B$ such that
+\begin{equation}\label{ch05-sec02-eq-implicit}
+ \begin{gathered}
+ H(u,v)=0\ \Longleftrightarrow\ v=g(u)\quad ((u,v)\in A\times B),\\
+ Dg(u)=-\bigl(D_vH(u,g(u))\bigr)^{-1}D_uH(u,g(u)).
+ \end{gathered}
+\end{equation}
+\end{theorem}
+\begin{proof}
+构造 $\Phi(u,v)=(u,H(u,v))$，其微分为
+$\left(\begin{smallmatrix}I&0\\D_uH&D_vH\end{smallmatrix}\right)$，在 $(a,b)$ 可逆。
+逆函数定理给出 $\Phi$ 在某个邻域 $O$ 上的光滑逆。先取积邻域 $A_1\times B\subset O$，再缩小 $A\subset A_1$，
+使 $(u,0)$ 都属于 $\Phi(O)$，且 $\Phi^{-1}(u,0)$ 的后 $s$ 个分量落入 $B$；这可由逆映射在 $(a,0)$ 的连续性实现。
+定义这后 $s$ 个分量为 $g(u)$。$\Phi$ 的前分量不变，故 $H(u,g(u))=0$。
+若 $(u,v)\in A\times B$ 且 $H(u,v)=0$，则 $\Phi(u,v)=(u,0)$，由单射性 $v=g(u)$。
+最后对 $H(u,g(u))=0$ 求导，解出 $Dg$ 即得公式。
+\end{proof}
+
+\section{Local Normal Forms}\label{ch05-sec03-normal}
+\subsection{Immersions and submersions}\label{ch05-sec03-subsec-forms}
+\Needspace{10\baselineskip}
+\begin{theorem}[Local normal form for immersions]\label{ch05-sec03-thm-immersion}
+Let $f:M^m\to N^n$ be smooth and let $df_p$ be injective.
+There are centered local coordinate systems $(U,x)$ at $p$ and $(V,y)$ at $f(p)$, with $f(U)\subset V$, such that
+\begin{equation}\label{ch05-sec03-eq-immersion}
+ (y\circ f\circ x^{-1})(u_1,\ldots,u_m)=(u_1,\ldots,u_m,0,\ldots,0).
+\end{equation}
+Conversely, such a coordinate expression implies that $df_p$ is injective.
+\end{theorem}
+\begin{proof}
+先取中心化的任意局部坐标，记对应的欧氏映射为 $F$，$F(0)=0$。
+$DF(0)$ 是 $n\times m$ 的秩 $m$ 矩阵，重排靶坐标后可令前 $m$ 行构成的方阵可逆。
+在 $\R^m\times\R^{n-m}$ 的原点附近定义扩维映射
+\begin{equation}\label{ch05-sec03-eq-extend}
+ \Phi(u,z)=\bigl(F_1(u),\ldots,F_m(u),F_{m+1}(u)+z_1,\ldots,F_n(u)+z_{n-m}\bigr),
+ \quad D\Phi(0)=\begin{pmatrix}A&0\\ *&I_{n-m}\end{pmatrix}.
+\end{equation}
+这里 $A$ 可逆，所以 $\Phi$ 在原点附近是微分同胚。
+取它的一个可逆邻域，再缩小 $u$ 的邻域，使 $(u,0)$ 始终在此邻域内；于是 $\Phi(u,0)=F(u)$，从而
+$\Phi^{-1}(F(u))=(u,0)$。将原靶坐标复合 $\Phi^{-1}$，就得到所需的 $y$；源坐标限制到上述邻域即可。
+反向对\cref{ch05-sec03-eq-immersion} 求导，并用坐标映射的微分可逆，得到 $df_p$ 单射。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Local normal form for submersions]\label{ch05-sec03-thm-submersion}
+Let $f:M^m\to N^n$ be smooth and let $df_p$ be surjective.
+There are centered local coordinate systems $(U,x)$ and $(V,y)$ at $p,f(p)$ such that
+\begin{equation}\label{ch05-sec03-eq-submersion}
+ (y\circ f\circ x^{-1})(u_1,\ldots,u_m)=(u_1,\ldots,u_n).
+\end{equation}
+Conversely, this expression implies surjectivity of $df_p$.
+\end{theorem}
+\begin{proof}
+本证明依 W6 现版课件补齐：手写第 82 页记“未给证明”，不能据此认定不要求掌握。
+任意坐标表示 $F$ 的微分在原点秩为 $n$。重排源坐标使前 $n$ 列组成可逆方阵 $A$，定义
+\[
+ \Phi(u)=(F_1(u),\ldots,F_n(u),u_{n+1},\ldots,u_m),\qquad
+ D\Phi(0)=\begin{pmatrix}A&*\\0&I_{m-n}\end{pmatrix}.
+\]
+逆函数定理使 $\Phi$ 在小邻域上成为微分同胚。以 $\Phi\circ\widetilde x$ 为新源坐标、保留原靶坐标，则
+$F\circ\Phi^{-1}(v)=(v_1,\ldots,v_n)$，得到标准形。
+反向对投影求导即可；等维情形允许 $m=n$，空的单位块无需另加条件。
+\end{proof}
+
+\teacherdifference 10 月 28 日课后问答最终确认：对\emph{已有光滑结构中的局部坐标系}，上述标准形可反推浸入／淹没性质。
+不需要另造一个极大坐标系族；若只给未经验证相容性的集合双射，则不能把它当成光滑局部坐标系使用。
+
+\Needspace{10\baselineskip}
+\begin{corollary}[Local embeddings and open submersions]\label{ch05-sec03-cor-local}
+Every immersion is locally an embedding. Every submersion is an open map and admits a local smooth section through each point of its domain.
+\end{corollary}
+\begin{proof}
+包含模型 $u\mapsto(u,0)$ 在像的子空间拓扑下有连续逆——取前 $m$ 个坐标，所以浸入局部是嵌入。
+投影将欧氏开集映为开集，再利用局部坐标覆盖即知淹没是开映射。
+在淹没的源坐标域中取原点附近的积邻域，令后 $m-n$ 个变量为零，就定义了经过原点的局部截面；复合坐标逆映射得到经过给定点的截面。
+\end{proof}
+
+\subsection{Completing independent functions to coordinates}\label{ch05-sec03-subsec-independent}
+\Needspace{10\baselineskip}
+\begin{definition}[Independent functions]\label{ch05-sec03-def-independent}
+Smooth functions $h_1,\ldots,h_\ell$ near $p\in M$ are \emph{independent at $p$} if
+$(dh_1)_p,\ldots,(dh_\ell)_p$ are linearly independent in $T_p^*M$.
+\end{definition}
+\Needspace{10\baselineskip}
+\begin{proposition}[Coordinate completion]\label{ch05-sec03-prop-completion}
+Independent smooth functions near $p\in M^m$ can be completed to a local coordinate system.
+If their differentials span $T_p^*M$, a subset forms a local coordinate system near $p$.
+In particular, components of a submersion can be completed to source coordinates; components of an immersion contain a source coordinate system.
+\end{proposition}
+\begin{proof}
+这是 Warner 1.30 各推论的统一写法。
+取原局部坐标 $x_1,\ldots,x_m$，从 $dx_1,\ldots,dx_m$ 中选出 $m-\ell$ 个，补足 $dh_1,\ldots,dh_\ell$ 为余切基。
+这些函数组成的 $m$ 维映射微分可逆，由\cref{ch05-sec02-cor-manifold} 得局部坐标系。
+若微分已张成余切空间，先选一个基再应用同样结论。
+淹没的对偶微分单射，拉回靶坐标微分保持独立；浸入的对偶微分满射，拉回靶坐标微分张成源余切空间，分别得到最后两项。
+\end{proof}
+
+\section{The Local Criterion for Regular Submanifolds}\label{ch05-sec04-slices}
+\Needspace{10\baselineskip}
+\begin{theorem}[Local coordinate criterion]\label{ch05-sec04-thm-criterion}
+Let $S\subset N^n$ be a subset. It admits an $s$-dimensional regular submanifold structure if and only if
+for every $p\in S$ there is a local coordinate system $(V,y)$ of $N$ such that
+\begin{equation}\label{ch05-sec04-eq-slice}
+ y(S\cap V)=y(V)\cap\bigl(\R^s\times\{0\}\bigr).
+\end{equation}
+The structure in this statement uses the subspace topology and the first $s$ restricted coordinates, and is unique among regular submanifold structures on $S$.
+\end{theorem}
+\begin{proof}
+\textbf{正向。}设包含映射为嵌入。在 $p$ 附近应用\cref{ch05-sec03-thm-immersion}，得 $S$ 上的 $(U_1,x)$ 和 $N$ 上的 $(V_1,y)$，
+使 $y\circ i\circ x^{-1}(u)=(u,0)$，且 $U_1\subset S\cap V_1$。
+因为 $U_1$ 在 $S$ 的子空间拓扑中开，存在 $N$ 的开集 $O$，使 $S\cap O=U_1$。
+进一步令
+$V=V_1\cap O\cap y^{-1}(x(U_1)\times\R^{n-s})$。
+这是含 $p$ 的环境开邻域，而且 $S\cap V\subset U_1$。因此 $q\in S\cap V$ 的后 $n-s$ 个坐标全为零，得到一个包含关系。
+
+反过来，设 $q\in V$ 且 $y(q)=(u,0)$。由 $V$ 的定义有 $u\in x(U_1)$，故可在 $S$ 中取 $q'=x^{-1}(u)$。
+标准形给出 $y(q')=(u,0)=y(q)$。$q,q'$ 都在 $V_1$，$y$ 单射，所以 $q=q'\in S$，得到反向包含。
+这就是课堂答疑中构造 $q'$ 的作用。
+
+\textbf{反向。}给 $S$ 子空间拓扑，取 $S\cap V$ 上的前 $s$ 个限制坐标。
+其像是 $y(V)$ 与坐标平面的交，视为 $\R^s$ 中的开集，因而构成局部欧氏坐标。
+重叠处的转移映射为 $u\mapsto\operatorname{pr}_{1,\ldots,s}\circ\widetilde y\circ y^{-1}(u,0)$，光滑且有光滑逆。
+Hausdorff 性及第二可数性由 $N$ 的子空间性质传递。包含映射的局部形式为 $(u,0)$，是浸入，且已取子空间拓扑，故为嵌入。
+唯一性也由同一局部公式得到：任意另一正则子流形结构下，$\operatorname{pr}\circ y\circ i$ 都是局部坐标，因而与上述结构相容。
+\end{proof}
+
+\teacheremphasis 浸入标准形只控制 $i(U_1)$，不自动控制整个 $S\cap V_1$。
+必须利用子空间拓扑缩小环境邻域，排除从源空间远处返回的分支；有理曲线反例正好说明这一点。
+环境坐标的后几个函数只在 $S\cap V$ 上为零，并非在环境开集 $V$ 的每一点为零。
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Smooth maps with values in a regular submanifold]\label{ch05-sec04-prop-factor}
+Let $S\subset N$ be a regular submanifold and $g:P\to N$ a smooth map with $g(P)\subset S$.
+Then the induced map $g_0:P\to S$ is smooth. For an injectively immersed submanifold, the same conclusion holds provided $g_0$ is continuous in its manifold topology.
+\end{proposition}
+\begin{proof}
+正则情形下 $g_0$ 对子空间拓扑自动连续，在适配坐标中，它由 $g$ 的前 $s$ 个坐标分量给出，故光滑。
+一般单浸入情形，在目标源流形上的一点附近选取\cref{ch05-sec03-prop-completion} 的源坐标；它们来自若干环境坐标函数的限制。
+连续性保证 $g_0$ 的此坐标邻域原像开，局部复合仍是环境光滑分量，故结论成立。
+\end{proof}
+此处保留 Warner 的相关区别，避免把“像落在某个浸入子流形中”直接当成“到该子流形的映射光滑”。
+
+\section{Constant Rank and Level Sets}\label{ch05-sec05-rank}
+\Needspace{10\baselineskip}
+\begin{lemma}[Persistence of a nonzero minor]\label{ch05-sec05-lem-minor}
+If a continuous matrix-valued map $A(x)$ has rank at least $\ell$ at $x_0$, then it has rank at least $\ell$ near $x_0$.
+In particular, full row rank or full column rank persists near $x_0$.
+\end{lemma}
+\begin{proof}
+选定在 $x_0$ 非零的 $\ell$ 阶子式。它由矩阵元素的有限和与乘积组成，是连续函数，故在小邻域内仍非零。
+这给出秩的下界；若该秩已经达到矩阵行数与列数的较小值，上界又不能增加，因而秩不变。
+\end{proof}
+\Needspace{10\baselineskip}
+\begin{example}[Rank need not remain constant]\label{ch05-sec05-ex-perturbation}
+The matrices $A(t)=\operatorname{diag}(1,t)$ tend to $A(0)$ as $t\to0$, while
+$\operatorname{rank}A(0)=1$ and $\operatorname{rank}A(t)=2$ for $t\ne0$.
+\end{example}
+\teacherdifference 11 月 4 日老师订正了前一课关于秩的说法：能由小扰动直接保证\emph{不变}的是满秩情形。
+一般秩函数不连续；非零子式只保证秩在附近不降低。即使在一个水平集上秩处处相同，也不能据此断言其邻域常秩。
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Constant rank normal form]\label{ch05-sec05-thm-rank}
+Let $f:M^m\to N^n$ be smooth and have constant rank $\ell$ on an open neighborhood of $p$.
+There are centered local coordinate systems $(U,x)$ at $p$ and $(V,y)$ at $f(p)$ such that
+\begin{equation}\label{ch05-sec05-eq-rank}
+ (y\circ f\circ x^{-1})(u_1,\ldots,u_m)=(u_1,\ldots,u_\ell,0,\ldots,0).
+\end{equation}
+\end{theorem}
+\begin{proof}
+记任意中心坐标下的映射为 $F$，$F(0)=0$。当 $\ell>0$，重排源靶坐标，使 $DF(0)$ 的左上 $\ell$ 阶块可逆，构造
+$\Phi(u)=(F_1(u),\ldots,F_\ell(u),u_{\ell+1},\ldots,u_m)$。
+其微分为对角块可逆的分块上三角矩阵，由逆函数定理取得新源坐标 $v=\Phi(u)$。
+在原点附近进一步取\emph{积邻域} $A\times B\subset\R^\ell\times\R^{m-\ell}$，其中 $B$ 是凸开球。
+此时
+\begin{equation}\label{ch05-sec05-eq-block}
+ G(v)=F\circ\Phi^{-1}(v)=(v_1,\ldots,v_\ell,g_{\ell+1}(v),\ldots,g_n(v)),\quad
+ DG=\begin{pmatrix}I_\ell&0\\ *&D_{v_{\ell+1},\ldots,v_m}g\end{pmatrix}.
+\end{equation}
+由\emph{整个邻域}上的秩恒为 $\ell$，右下块处处为零，否则矩阵的秩大于 $\ell$。
+对固定的前 $\ell$ 个变量，沿 $B$ 内线段积分，说明 $g$ 不依赖末 $m-\ell$ 个变量，即 $g(v)=h(v_1,\ldots,v_\ell)$，且 $h(0)=0$。
+靶空间再作局部坐标变换
+$\Psi(w)=(w_1,\ldots,w_\ell,w_{\ell+1}-h_{\ell+1}(w_1,\ldots,w_\ell),\ldots,w_n-h_n(w_1,\ldots,w_\ell))$。
+它有显式光滑逆——把减号改成加号——于是 $\Psi\circ G(v)=(v_1,\ldots,v_\ell,0,\ldots,0)$。
+缩小邻域使所有复合有定义，得到结论。
+若 $\ell=0$，所有分量偏导在小凸坐标域上恒零，沿线段积分即知 $F$ 恒为零；此时标准形同样成立。
+\end{proof}
+\teacheremphasis 课上先得到 $(v_1,\ldots,v_\ell,h(v_1,\ldots,v_\ell))$ 就足以研究水平集；再作一次靶坐标变换，可把后面分量也变成零。
+“偏导在一点为零”不足以消掉一个变量；必须是在所选邻域处处为零，再使用末变量方向的连通性。
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Constant rank level sets]\label{ch05-sec05-thm-level}
+Let $f:M^m\to N^n$ be smooth. Suppose $f$ has constant rank $\ell$ on an open set $W$ containing $f^{-1}(\{q\})$.
+Then $S=f^{-1}(\{q\})$ is either empty or a regular submanifold of $M$ of dimension $m-\ell$.
+\end{theorem}
+\begin{proof}
+对任意 $p\in S$，在 $W$ 内取\cref{ch05-sec05-thm-rank} 的中心局部坐标，$q$ 的靶坐标为零。
+于是 $S\cap U$ 恰由 $u_1=\cdots=u_\ell=0$ 描述，余下 $m-\ell$ 个变量自由。
+重排坐标后直接应用\cref{ch05-sec04-thm-criterion}，得到子空间拓扑下的正则子流形结构及其维数。
+每个局部结构在重叠处相容，无需假设 $S$ 连通。
+\end{proof}
+\Needspace{10\baselineskip}
+\begin{remark}[Scope of the hypothesis]\label{ch05-sec05-rem-scope}
+It suffices to assume constant rank near each point of a level set, with the same rank $\ell$ along that set.
+The differential need not have this rank on all of $M$. A nonempty zero-dimensional level set can consist of one point or several discrete points.
+\end{remark}
+教材和课堂常用“在全部 $M$ 上常秩”的简洁版本。证明实际只用到水平集附近的开邻域。
+课后关于原像是否只能为一个点的问答应加维数条件：$\ell<m$ 时非空原像不可能只有一个点；$\ell=m$ 时完全可能，例如恒等映射的单点原像。
+
+\section{Regular Values and Their Examples}\label{ch05-sec06-regular}
+\Needspace{10\baselineskip}
+\begin{definition}[Regular and critical values]\label{ch05-sec06-def-value}
+A point $q\in N$ is a \emph{regular value} of a smooth map $f:M\to N$ if $df_p$ is surjective for every $p\in f^{-1}(\{q\})$.
+A point $p\in M$ is a \emph{critical point} if $df_p$ is not surjective; a value attained at a critical point is a \emph{critical value}.
+Points outside $f(M)$ are regular values by the empty-fiber convention.
+\end{definition}
+regular value（正则值）只检查给定值的原像；不要求 $f$ 在整个定义域都是淹没。
+critical point（临界点）与 critical value（临界值）分别位于源和靶，不应混淆。
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Regular value theorem]\label{ch05-sec06-thm-preimage}
+If $q$ is a regular value of $f:M^m\to N^n$, then $f^{-1}(\{q\})$ is either empty or a regular submanifold of dimension $m-n$.
+For a nonempty fiber, necessarily $m\ge n$.
+\end{theorem}
+\begin{proof}
+满射意味着秩为 $n$。由\cref{ch05-sec05-lem-minor}，在每个 $p\in f^{-1}(\{q\})$ 附近，$df$ 都保持满秩 $n$。
+这些邻域的并是包含整个水平集的开集，在其上秩恒为 $n$。应用\cref{ch05-sec05-thm-level} 即得结论。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{proposition}[The tangent space of a level set]\label{ch05-sec06-prop-tangent}
+Let $S=f^{-1}(\{q\})$ be a nonempty constant rank level set of rank $\ell$, or a nonempty regular fiber.
+Under the injection induced by $i:S\hookrightarrow M$,
+\begin{equation}\label{ch05-sec06-eq-kernel}
+ di_p(T_pS)=\ker df_p\subset T_pM\qquad(p\in S).
+\end{equation}
+Thus one may write $T_pS=\ker df_p$ after this identification.
+\end{proposition}
+\begin{proof}
+课堂先证包含，再比较维数。取 $v\in T_pS$，以及 $q$ 附近的任意光滑函数 $h$。
+因为 $f\circ i$ 在 $S$ 上恒为 $q$，所以
+\[
+ (df_p(di_pv))(h)=v(h\circ f\circ i)=v(h(q))=0.
+\]
+导子消灭常数，故 $di_pv\in\ker df_p$。另一方面，$i$ 浸入，$di_p(T_pS)$ 的维数为 $m-\ell$；
+秩零度定理给出 $\dim\ker df_p=m-\ell$，两者相等。
+正则值情形取 $\ell=n$ 即可。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[Quadratic hypersurfaces and spheres]\label{ch05-sec06-ex-quadratic}
+Let $A$ be a real symmetric invertible $(d+1)\times(d+1)$ matrix and let $Q_A(x)=x^{\mathsf T}Ax$.
+For $c\ne0$, $Q_A^{-1}(c)$ is empty or a regular hypersurface of dimension $d$.
+For $A=I$ and $c=1$, this gives $S^d$, with
+$T_pS^d=\{v\in\R^{d+1}:p\cdot v=0\}$.
+\end{example}
+\begin{proof}
+$dQ_A|_x(v)=2(Ax)\cdot v$，微分为零只可能在 $x=0$，而 $Q_A(0)=0\ne c$。
+所以 $c$ 是正则值，应用\cref{ch05-sec06-thm-preimage,ch05-sec06-prop-tangent} 即得结论。
+对球面 $dQ_I|_p(v)=2p\cdot v$。这是课堂把切空间的抽象核刻画与梯度法联系起来的例子。
+在 $S^2$ 上若 $p=(x,y,z)$ 且 $z\ne0$，核可取基 $(1,0,-x/z)$、$(0,1,-y/z)$；若 $z=0$，需改选另一个非零坐标求解。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[Matrix spaces and the special linear group]\label{ch05-sec06-ex-sl}
+The space $\operatorname{Mat}_d(\R)$ is $\R^{d^2}$ in entry coordinates, and $GL(d,\R)=\det^{-1}(\R\setminus\{0\})$ is an open $d^2$-manifold.
+The set $SL(d,\R)=\det^{-1}(1)$ is a regular submanifold of dimension $d^2-1$.
+If $C_{ij}(A)$ denotes the signed cofactor of $a_{ij}$, then
+\begin{equation}\label{ch05-sec06-eq-det}
+ d(\det)_A(H)=\sum_{i,j=1}^d C_{ij}(A)H_{ij},\qquad
+ T_ASL(d,\R)=\left\{H:\sum_{i,j}C_{ij}(A)H_{ij}=0\right\}.
+\end{equation}
+\end{example}
+\begin{proof}
+行列式是矩阵元素的多项式，所以光滑，且 $GL$ 是开集。
+将行列式按第 $i$ 行展开，$\det A=\sum_j a_{ij}C_{ij}(A)$，余子式不含该行变量，因此
+$\partial(\det)/\partial a_{ij}=C_{ij}(A)$，得到微分公式。
+若 $A\in GL$ 的所有余子式均为零，任取一行展开都会给出 $\det A=0$，矛盾。
+所以微分是非零线性泛函，秩恒为 $1$；特别地 $1$ 是正则值，由正则值定理与核刻画得到结论。
+\end{proof}
+\teacherdifference 课件将 $C_{ij}$ 简写为 minor；这里必须使用带符号的 cofactor（代数余子式），否则会遗漏 $(-1)^{i+j}$。
+只在 $SL$ 上验证满秩已经足够，但它的满秩邻域之并只需覆盖 $SL$，不能据此声称覆盖整个 $GL$。
+本例在整个 $GL$ 上满秩，是上面余子式计算独立证明的结果。
+教材还给出等价的迹公式 $d(\det)_A(H)=\det(A)\operatorname{tr}(A^{-1}H)$：由伴随矩阵等式
+$\operatorname{adj}(A)=\det(A)A^{-1}$，并注意 $\operatorname{adj}(A)_{ji}=C_{ij}(A)$，即可从\cref{ch05-sec06-eq-det} 得到它。
+因此 $T_ASL(d,\R)=\{H:\operatorname{tr}(A^{-1}H)=0\}$；特别地在单位矩阵处，切空间就是所有迹为零的矩阵。
+
+课堂的 $2\times2$ 例可具体写成 $ad-bc=1$。若 $d\ne0$，以 $(b,c,d)$ 为局部坐标，$a=(1+bc)/d$；
+若 $d=0$，由 $ad-bc=1$ 知 $b,c\ne0$，可以解出另一个变量。
+$GL$ 的 $\det>0$、$\det<0$ 两个连通分支见\cref{ch02-sec03-rem-gl-components}。
+对 $d=1$，$SL(1,\R)=\{1\}$，维数公式仍为 $0$。
+
+\Needspace{10\baselineskip}
+\begin{example}[A quartic surface]\label{ch05-sec06-ex-quartic}
+For $F:\R^3\to\R$, $F(x,y,z)=(x^2+y^2)^2+z^2$, each $c>0$ is a regular value.
+The level $S_c=F^{-1}(c)$ is a compact regular surface diffeomorphic to $S^2$.
+\end{example}
+\begin{proof}
+微分对应行向量 $(4x(x^2+y^2),4y(x^2+y^2),2z)$，它仅在原点为零，而原点不在正水平集上。
+因此 $S_c$ 是二维正则子流形。方程还给出 $|z|\le\sqrt c$、$x^2+y^2\le\sqrt c$，所以它闭且有界，因而紧。
+为补齐课件中的微分同胚结论，对 $u\in S^2$ 考察 $F(tu)$，$t>0$。
+记 $A=(u_1^2+u_2^2)^2$、$B=u_3^2$，有 $A,B\ge0$ 且不同时为零，
+$F(tu)=At^4+Bt^2$ 严格递增，从 $0$ 趋于 $+\infty$，所以存在唯一 $t=t(u)>0$ 使其等于 $c$。
+因 $4At^3+2Bt>0$，由隐函数定理 $t(u)$ 局部光滑；唯一性保证这些局部函数拼成全局光滑函数。
+映射 $u\mapsto t(u)u$ 与径向投影 $p\mapsto p/\|p\|$ 互逆且光滑，得到所需微分同胚。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[A singular value does not decide the geometry]\label{ch05-sec06-ex-singular}
+The zero fiber of $h(x,y)=xy$ is not a one-dimensional regular submanifold at the origin.
+The zero fiber of $g(t)=t^2$ is a regular zero-dimensional submanifold, although $0$ is a critical value of $g$.
+\end{example}
+前者是两坐标轴的交叉，在原点附近删去原点有四个分支，不可能是一维局部开区间；后者就是单点。
+正则值条件是充分条件，不是对任意给定方程都必要的条件。同一个几何子流形可能被某个具有退化微分的方程描述。
+
+\section{Transversal Intersections}\label{ch05-sec07-transversality}
+\Needspace{10\baselineskip}
+\begin{definition}[Transversality and codimension]\label{ch05-sec07-def-transverse}
+Let $S^s\subset N^n$ be a regular submanifold and $f:M^m\to N$ smooth.
+The map $f$ is \emph{transverse to $S$}, written $f\pitchfork S$, if
+\begin{equation}\label{ch05-sec07-eq-transverse}
+ df_p(T_pM)+T_{f(p)}S=T_{f(p)}N\qquad\text{whenever }f(p)\in S.
+\end{equation}
+If $f(M)\cap S=\varnothing$, the condition holds vacuously.
+Two regular submanifolds $P,S\subset N$ are transverse if $T_qP+T_qS=T_qN$ for every $q\in P\cap S$.
+The \emph{codimension} of $S$ in $N$ is $\operatorname{codim}_N S=n-s$.
+\end{definition}
+transversality（横截相交）和 codimension（余维数）按课堂用语记录。
+\teacheremphasis 上式是子空间的和，不要求直和；横截也不要求正交。定义中没有内积，不能把“横截方向”理解为已经选定的正交法空间。
+课堂还用三维空间中的两个二维子空间说明“和”与“直和”的区别：
+$\operatorname{span}(e_1,e_2)+\operatorname{span}(e_2,e_3)=\R^3$，但二者的交为 $\R e_2\ne0$，所以它们横截却不是直和。
+
+\Needspace{10\baselineskip}
+\begin{lemma}[The quotient and defining-equation tests]\label{ch05-sec07-lem-test}
+At a point $p$ with $q=f(p)\in S$, transversality is equivalent to surjectivity of
+$T_pM\xrightarrow{df_p}T_qN\to T_qN/T_qS$.
+If $S=g^{-1}(0)$ for a smooth $g:V\to\R^{n-s}$ with $dg$ surjective along $S$, then
+$f\pitchfork S$ is equivalent to $0$ being a regular value of $g\circ f$ on $f^{-1}(V)$.
+\end{lemma}
+\begin{proof}
+子空间 $L\subset E$ 满足 $L+K=E$，当且仅当商映射 $L\to E/K$ 满射。
+在定义方程情形下，$T_qS=\ker dg_q$，而满射 $dg_q$ 给出同构 $T_qN/T_qS\simeq\R^{n-s}$，
+所以商映射满射等价于 $dg_q\circ df_p=d(g\circ f)_p$ 满射。
+展开反向也很直接：若 $dg_q(df_p(T_pM))=\R^{n-s}$，对任意 $w\in T_qN$ 可取 $v\in T_pM$ 使
+$dg_q(df_pv)=dg_qw$，故 $w-df_pv\in\ker dg_q=T_qS$。这样补齐了 W7 课件引理的两个方向。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Transverse preimage theorem]\label{ch05-sec07-thm-preimage}
+If $f:M^m\to N^n$ is transverse to a regular submanifold $S^s\subset N$, then $f^{-1}(S)$ is empty or a regular submanifold of dimension $m-n+s$.
+For a nonempty preimage,
+\begin{equation}\label{ch05-sec07-eq-codimension}
+ \operatorname{codim}_M f^{-1}(S)=\operatorname{codim}_N S,\qquad
+ T_p f^{-1}(S)=\{v\in T_pM:df_p(v)\in T_{f(p)}S\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+老师在 11 月 4 日 23:31、36:45、41:08 附近明确说本定理不证明。以下依教材和 W7 的定义方程引理补充完整证明，便于长期复习；不把“课堂不证”解释成“考试不考”。
+对 $p\in f^{-1}(S)$，在 $q=f(p)$ 附近用\cref{ch05-sec04-thm-criterion} 取适配坐标 $(V,y)$。
+令 $g=(y_{s+1},\ldots,y_n):V\to\R^{n-s}$，则 $S\cap V=g^{-1}(0)$，$dg$ 处处满射。
+由\cref{ch05-sec07-lem-test}，$0$ 是 $g\circ f$ 的正则值，故其零水平集
+$f^{-1}(S)\cap f^{-1}(V)$ 是余维数 $n-s$ 的正则子流形。
+这些邻域覆盖整个原像，局部的限制坐标与子空间拓扑相容，拼成所需正则子流形结构，维数为 $m-(n-s)$。
+最后应用\cref{ch05-sec06-prop-tangent}，其切空间为
+$\ker(dg_q\circ df_p)=\{v:df_pv\in\ker dg_q\}$，即所写公式。
+\end{proof}
+\todo{待核对：横截原像定理及其补充证明是否要求掌握？现有记录仅确认课堂不证明，未确认“不考”。}
+
+课堂的自由度解释是：源流形有 $m$ 个局部自由变量；落入 $S$ 需要满足 $n-s$ 个独立条件；横截性保证这些条件拉回后仍独立，故剩下 $m-n+s$ 个自由变量。
+若算得 $m<n-s$，则横截情况下原像只能为空，不能给一个非空集合赋予负维数。
+
+\Needspace{10\baselineskip}
+\begin{corollary}[Two transverse submanifolds]\label{ch05-sec07-cor-intersection}
+If $P^r,S^s\subset N^n$ are transverse regular submanifolds, then $P\cap S$ is empty or a regular submanifold of $N$ of dimension $r+s-n$.
+At an intersection point, $T_q(P\cap S)=T_qP\cap T_qS$.
+\end{corollary}
+\begin{proof}
+将 $f$ 取成包含映射 $P\hookrightarrow N$，\cref{ch05-sec07-thm-preimage} 给出 $P\cap S$ 在 $P$ 中的正则子流形结构和切空间。
+两次包含映射的复合是浸入，且两次子空间拓扑的传递性使其到 $N$ 的包含为嵌入，所以它也是 $N$ 的正则子流形。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[Transverse and tangent intersections]\label{ch05-sec07-ex-lines}
+Two distinct nonparallel lines in $\R^2$ intersect transversely. The parabola $y=x^2$ and the line $y=0$ are not transverse at the origin.
+Two distinct parallel lines are transverse under the empty-intersection convention.
+For a map $f:M\to N$, transversality to $\{q\}$ is exactly the regular-value condition at $q$.
+\end{example}
+第一种情形两切线方向张成平面。第二种情形两切空间相同，和仍是一维，尽管交集只有一个点，也不能用横截定理推导它。
+对于单点子流形，$T_q\{q\}=0$，横截条件退化为 $df_p$ 满射，因而正则值定理是横截原像定理的特例。
+
+\section{Course Exercises and Compact Embeddings}\label{ch05-sec08-exercises}
+本节承接 W5 答案第 4、5 题；不另设自测题。W6 的切丛题已在上一章处理。
+
+\Needspace{8\baselineskip}
+\begin{exercise}[W5.4: A bijective nonsingular map]\label{ch05-sec08-exer-w54}
+Let $f:M\to N$ be a bijective smooth map between manifolds of the same dimension.
+If $df_p$ is nonsingular at every point, prove that $f$ is a diffeomorphism.
+\end{exercise}
+\begin{proof}
+等维使非奇异的单射 $df_p$ 成为同构。由\cref{ch05-sec02-cor-manifold}，每个 $p$ 附近都有局部光滑逆。
+因为 $f$ 全局双射，这些局部逆都等于同一个集合映射 $f^{-1}$ 的限制；其定义域是覆盖 $N$ 的开集。
+光滑性是局部性质，所以 $f^{-1}$ 光滑，$f$ 为微分同胚。
+\end{proof}
+不能在不检查维数时直接把“单射微分”写成“可逆微分”。W5 原题明确给出 $\dim M=\dim N$，这正是本题使用逆函数定理的条件。
+
+\Needspace{14\baselineskip}
+\begin{exercise}[W5.5: Embedding a compact manifold]\label{ch05-sec08-exer-w55}
+Let $M$ be a compact smooth $m$-manifold and write $C(r)=(-r,r)^m$.
+\begin{enumerate}
+\item Find finitely many local coordinate systems $(U_i,x_i)_{i=1}^k$ with $x_i(U_i)=C(2)$ such that $V_i=x_i^{-1}(C(1/2))$ cover $M$.
+\item Construct $\rho_i\in C^\infty(M)$ with $\rho_i=1$ on $V_i$ and $\operatorname{supp}\rho_i\subset x_i^{-1}(C(1))$.
+\item Extend $\rho_ix_i$ by zero and prove that
+$F=(\rho_1x_1,\ldots,\rho_kx_k,\rho_1,\ldots,\rho_k):M\to\R^{km+k}$ is injective, has injective differential everywhere, and is an embedding.
+\end{enumerate}
+\end{exercise}
+\begin{proof}
+\textbf{前两项。}在每点取中心化坐标，将坐标域限制到一个立方体并线性缩放，使其像为 $C(2)$。
+所有 $x^{-1}(C(1/2))$ 覆盖 $M$，由紧性选出有限个，得到第一项。
+每个 $\overline{V_i}=x_i^{-1}(\overline{C(1/2)})$ 为紧集，且落在开集 $x_i^{-1}(C(1))$ 内。
+依\cref{ch03-sec06-exer-whitney-cutoffs,ch03-sec06-cor-separation} 取 $\rho_i=1$ 于该闭包，且 $\operatorname{supp}\rho_i\subset x_i^{-1}(C(1))$，得到第二项。
+\textbf{第三项。}
+定义 $\eta_i:M\to\R^m$：在 $U_i$ 上等于 $\rho_i x_i$，在其外等于零。
+支集落在 $U_i$ 内，故\cref{ch03-sec04-lem-zero} 保证零延拓光滑。令
+\begin{equation}\label{ch05-sec08-eq-embedding}
+ E:M\longrightarrow\R^{k(m+1)},\qquad
+ E(p)=(\rho_1(p),\eta_1(p),\ldots,\rho_k(p),\eta_k(p)).
+\end{equation}
+这里 $E$ 与原题的 $F$ 仅差欧氏空间坐标的排列，故只需检验 $E$。
+\textbf{单射性。}若 $E(p)=E(q)$，选 $i$ 使 $p\in V_i$，故 $\rho_i(p)=1$。
+对应分量相等给出 $\rho_i(q)=1$，因此 $q\in U_i$，并且 $x_i(p)=\eta_i(p)=\eta_i(q)=x_i(q)$，由坐标单射知 $p=q$。
+\textbf{浸入性。}对 $p\in V_i$，$\rho_i$ 在 $p$ 的一个邻域恒为 $1$，故 $d\eta_i|_p=dx_i|_p$，它是同构。
+因此若 $dE_p(v)=0$，这一分量给出 $dx_i|_p(v)=0$，从而 $v=0$。
+\textbf{拓扑条件。}源空间紧，$E$ 连续单射且欧氏空间 Hausdorff，由\cref{ch05-sec01-prop-compact}，$E$ 是嵌入。
+\end{proof}
+保留 $\rho_i$ 这一额外分量至关重要：比较像点时要先确定双方属于同一个坐标域，才能使用坐标函数的单射性。
+此构造只给出某个有限维数 $k(m+1)$，不宣称得到最优嵌入维数。一般 Whitney 降维定理不在本题证明范围内。
+\teacherdifference W5 手写答案由 $\rho_i(q)=1$ 写出 $q\in V_i$，该推断过强：鼓包在 $V_i$ 外也可能等于 $1$。
+正确的结论是 $q\in\operatorname{supp}\rho_i\subset U_i$，这已足够使用坐标函数证明单射性。
+
+\Needspace{7\baselineskip}
+\begin{problem}[The scope of the slice discussion]\label{ch05-sec08-prob-slice}
+Explain the difference between a local image $f(U)$ in immersion normal form and the full intersection $f(M)\cap V$ with an ambient coordinate neighborhood.
+Use the rational curve in \cref{ch05-sec01-ex-eight} to illustrate the distinction.
+\end{problem}
+\noindent\textbf{课堂问答整理。}该问题来自 10 月 28 日局部坐标与正则子流形证明的答疑，不是新增测验。
+答案是：标准形控制一个源邻域；整个交集可能还含其他源邻域的像。
+嵌入时子空间拓扑允许排除这些额外部分，具体缩小步骤和构造 $q'$ 见\cref{ch05-sec04-thm-criterion}；单浸入一般做不到。
+
+\section{Chapter Review}\label{ch05-sec09-review}
+\subsection{本章小结}\label{ch05-sec09-subsec-summary}
+局部标准形把微分的秩条件转化为映射的坐标形式：浸入像是局部坐标平面，淹没像是投影，常秩映射只留下固定数目的独立变量。
+子流形论证还有一个不可省略的拓扑层面：局部的浸入像与整个像集并不相同，正则子流形要求子空间拓扑。
+常秩水平集和正则值提供构造正则子流形的方法；切空间由微分的核确定。
+横截条件则确保一组局部定义方程拉回后仍然独立，从而保持余维数。
+
+\subsection{必记结论与公式表}\label{ch05-sec09-subsec-formulas}
+\begin{table}[H]
+\centering\small
+\caption{Rank conditions and local consequences}\label{ch05-tab-formulas}
+\begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
+条件／对象 & 必记结论 \\\midrule
+浸入 & $df_p$ 单射；局部 $(u_1,\ldots,u_m,0,\ldots,0)$；局部嵌入。\\
+淹没 & $df_p$ 满射；局部 $(u_1,\ldots,u_n)$；开映射。\\
+嵌入 & 单浸入，加上到子空间拓扑像集的同胚条件。\\
+邻域常秩 $\ell$ & 局部 $(u_1,\ldots,u_\ell,0,\ldots,0)$；非空水平集维数 $m-\ell$。\\
+正则值 $q$ & 非空原像维数 $m-n$；$T_pf^{-1}(\{q\})=\ker df_p$。\\
+横截 $f\pitchfork S$ & $df_p(T_pM)+T_{f(p)}S=T_{f(p)}N$。\\
+非空横截原像 & $\operatorname{codim}_M f^{-1}(S)=\operatorname{codim}_N S$。\\
+水平集切空间 & 先经包含微分识别为环境切空间的子空间，再写核。\\
+紧流形嵌入 & $E=(\rho_i,\rho_i x_i)_{i=1}^k$，各分量在坐标域外零延拓。\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{易错点与常见误区}\label{ch05-sec09-subsec-pitfalls}
+\begin{noteattention}
+\begin{enumerate}
+\item 单浸入不必是嵌入；紧源空间是足够的附加条件。比较像集拓扑时不能偷换成搬运拓扑。
+\item 不能由某一点的秩为 $\ell$ 就应用常秩定理。非满秩时，单个非零子式只给出附近秩的下界。
+\item 只在水平集上验证满秩足以应用正则值定理；由此取得的邻域无需覆盖整个定义域。
+\item 常秩证明中消去末变量必须在积邻域上进行，零偏导须在整个该邻域成立。
+\item 不能把浸入标准形直接写成整个像集的局部平面；正则子流形判据要证明集合双向包含。
+\item 单点原像不自动违背常秩定理；维数为零时可以是单点。正则子流形也不自动连通。
+\item 临界值的原像仍可能是正则子流形。正则值定理不能反向使用。
+\item 横截既不是正交，也不一定是直和；空交满足横截约定，维数公式只用于非空原像。
+\item 行列式的微分用代数余子式，矩阵元素下标的符号不能漏。
+\item 构造紧流形嵌入时，坐标分量先乘鼓包，再零延拓；最后仍须检查同胚条件。
+\end{enumerate}
+\end{noteattention}
+
+\Needspace{16\baselineskip}
+\subsection{术语表}\label{ch05-sec09-subsec-glossary}
+\begin{table}[H]
+\centering\small
+\caption{Terminology used in this chapter}\label{ch05-tab-glossary}
+\begin{tabularx}{\textwidth}{@{}lXlX@{}}\toprule
+English & 中文 & English & 中文 \\\midrule
+immersion & 浸入 & submersion & 淹没（教材：浸没）\\
+embedding & 嵌入 & local diffeomorphism & 局部微分同胚\\
+immersed submanifold & 浸入子流形 & regular submanifold & 正则子流形\\
+subspace topology & 子空间拓扑 & local coordinate system & 局部坐标系\\
+inverse function theorem & 逆函数定理 & implicit function theorem & 隐函数定理\\
+local normal form & 局部标准形 & constant rank & 常秩\\
+level set / fiber & 水平集／纤维 & regular value & 正则值\\
+critical point / value & 临界点／临界值 & cofactor & 代数余子式\\
+transversality & 横截相交 & codimension & 余维数\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{10\baselineskip}
+\section{教材对应与切换说明}\label{ch05-sec10-textbook}
+\noindent\textbf{主教材与切换。}
+本章以梅加强《流形与几何初步》第二版 \S1.2“子流形”为主，包含逆映射定理、浸入／淹没标准形、正则子流形结构和常秩映射。
+具体对照定理 1.2.1、1.2.2、1.2.4、1.2.7、1.2.8，例 1.2.3--1.2.10。
+横截部分另对应 \S1.4 末的定义 1.4.3、引理 1.4.4、定理 1.4.5；不把 \S1.5 的 Sard 定理加入本章课堂范围。
+切换依据是手写第 74 页明确标注参考梅加强，以及 10 月 28 日记录中老师关于合并 Warner 相关内容、采用梅加强标准形讲法的说明。
+
+\noindent\textbf{Warner 对读。}
+本章对应第 1 章 \emph{Submanifolds, Diffeomorphisms, and the Inverse Function Theorem} 与 \emph{Implicit Function Theorems}，
+包括 1.27--1.30 的定义与逆函数定理及其推论、1.32 的取值于子流形的映射、1.35 的浸入局部像、1.37--1.39 的隐函数、正则原像与横截原像。
+Warner 的 \emph{imbedding} 拼法与本书正文 \emph{embedding} 同义；其用单浸入对 $(M,f)$ 定义 submanifold 的讲法，与课堂通过像集搬运结构的讲法对应。
+\emph{Slice} 仅用于教材对读定位，依老师说明不另立一个课堂概念。
+
+\noindent\textbf{材料范围与证明状态。}
+覆盖手写第 74 页下半至第 95 页上半、W6 新旧版相关内容、W7 从水平集例到横截余维数的部分、10 月 23 日至 11 月 4 日对应转写，以及 W5 第 4、5 题及答案。
+淹没标准形证明按 W6 现版补齐；横截原像定理记录了课堂不证并另附补充证明；逆函数定理分析证明据教材补入，掌握要求在 TODO 中列出。
+向量场、积分曲线进入第六章。异球与不存在光滑结构的拓扑流形在课件中仅为背景旁注，不作为本章定理或考核结论；其具体证明和分类均不在现有课堂材料范围。

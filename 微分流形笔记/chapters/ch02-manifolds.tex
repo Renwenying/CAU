@@ -1,0 +1,697 @@
+\chapter[Differentiable Manifolds and Smooth Maps]{Differentiable Manifolds\\and Smooth Maps}
+\label{ch02-manifolds}
+
+\subsection*{本章导读}
+流形的点一般不能相减。我们用局部坐标系（local coordinate system）把开邻域上的问题化到欧氏开集。
+同一点可以有几组局部坐标，重叠处的转移映射须具有所要求的可微性，才能在不同坐标系下得到一致结论。
+本章先定义局部坐标系与微分结构，再讨论实例和光滑映射。球面与实射影空间展示如何从投影与商空间构造
+局部坐标系，双锥面则用来说明局部欧氏性何时失效。
+
+\begin{keyidea}{知识地图}
+\textbf{欧氏开集上的 $C^k$}\ $\longrightarrow$\ 转移映射的可微性
+
+\textbf{局部坐标系}\ $\longrightarrow$\ 相容性与唯一极大扩张
+
+\textbf{拓扑与微分结构}\ $\longrightarrow$\ 球面、乘积、实射影空间及双锥面反例
+
+\textbf{坐标表达}\ $\longrightarrow$\ 光滑函数、光滑映射与微分同胚
+\end{keyidea}
+
+\subsection*{课堂顺序说明}
+课堂笔记第 15–16 页预备记号，章节标题旁记有 Riemann。9 月 23 日从 $C^k$ 函数、坐标和微分结构讲到
+球面、开子流形与实射影空间。9 月 30 日回顾这些实例，接着讲一般线性群、乘积、
+双锥面和光滑映射，并把微分同胚由课本后面的小节提前到此。
+讲义把常见构造集中在一起，另列射影空间和双锥面。单位分解由下一章展开。
+
+\section{Notation and Euclidean Differentiability}
+\label{ch02-sec01-notation}
+
+\begin{definition}[Injective, surjective and bijective maps]
+\label{ch02-sec01-def-maps}
+A map $f\colon A\to B$ is injective if $f(a)=f(a')$ implies $a=a'$.
+It is surjective if $f(A)=B$, and bijective if it is both injective and surjective.
+\end{definition}
+injective（单射）也叫 one-to-one，surjective（满射）也叫 onto。
+交换图（commutative diagram）表示起点和终点相同的有向路径给出相同的复合。
+例如对 $f\colon A\to B$、$g\colon B\to C$ 和 $h\colon A\to C$，
+三角图交换的含义是 $h(a)=g(f(a))$ 对每个 $a\in A$ 成立。
+\[
+ \begin{array}{ccccc}
+       & & A & & \\
+       & {}^{f}\swarrow & & \searrow^{h} & \\
+     B & & \xrightarrow{\quad g\quad} & & C
+ \end{array}
+\]
+
+在 $\R^d$ 中，$B_p(r)=B(p,r)$ 表示以 $p$ 为中心、半径 $r>0$ 的开球。
+记 $r^i\colon\R^d\to\R$ 为第 $i$ 个标准坐标函数，
+即 $r^i(x_1,\ldots,x_d)=x_i$，W2 也记为 $r_i$。若 $f\colon X\to\R^d$，其第 $i$ 个分量是
+$f^i=r^i\circ f$。Kronecker 符号 $\delta_{ij}$ 在 $i=j$ 时为 $1$，其他情形为 $0$。
+
+\begin{definition}[Support and multi-indices]
+\label{ch02-sec01-def-support-multi}
+The support of $f\colon X\to\R$ on a topological space $X$ is
+$\operatorname{supp} f=\overline{\{x\in X:f(x)\ne0\}}$.
+A multi-index is a tuple $\alpha=(\alpha_1,\ldots,\alpha_d)$ of nonnegative integers.
+Its order is $|\alpha|=\sum_i\alpha_i$, and $\alpha!=\prod_i\alpha_i!$.
+\end{definition}
+
+\begin{equation}
+  \partial^\alpha f
+  =\frac{\partial^{|\alpha|} f}
+         {\partial x_1^{\alpha_1}\cdots\partial x_d^{\alpha_d}},
+  \qquad \partial^0f=f.
+  \label{ch02-sec01-eq-multi-index}
+\end{equation}
+
+\Needspace{6\baselineskip}
+\begin{noteattention}
+支集（support）是非零集在定义域中的闭包，因此一定闭。例如 $f(x)=x$ 在 $\R$ 上的非零集是
+$\R\setminus\{0\}$，支集是 $\R$，并不紧。课堂笔记第 15 页的记号应按 W2 的定义补上闭包。
+Warner 也记多重指标的阶为 $[\alpha]$。
+\end{noteattention}
+
+\begin{definition}[Euclidean maps of class \texorpdfstring{$C^k$}{Ck}]
+\label{ch02-sec01-def-ck}
+Let $O\subseteq\R^d$ be open and $k\ge0$ an integer.
+A function $f\colon O\to\R$ is of class $C^k$ when all $\partial^\alpha f$
+with $|\alpha|\le k$ exist and are continuous on $O$.
+A map $F\colon O\to\R^m$ is of class $C^k$ when each component $r^j\circ F$ is of class $C^k$.
+It is of class $C^\infty$ when it is of class $C^k$ for every finite $k$.
+\end{definition}
+$k=0$ 只要求连续。多重指标表示需要检查的偏导次数。
+课堂以各阶偏导说明 $C^\infty$。按 Warner 和 W2 的定义，检验 $C^k$ 时，所需的各阶偏导都要存在且连续。
+对有限的 $k\ge1$，求一次偏导只保证 $C^{k-1}$。
+
+\section{Local Coordinate Systems and Differentiable Structures}
+\label{ch02-sec02-structures}
+
+\subsection{Locally Euclidean spaces and coordinate systems}
+\label{ch02-sec02-subsec-charts}
+
+\begin{definition}[Locally Euclidean spaces and coordinate systems]
+\label{ch02-sec02-def-chart}
+A $d$-dimensional locally Euclidean space is a Hausdorff space $M$
+such that every point has an open neighborhood homeomorphic to an open subset of $\R^d$.
+A local coordinate system (or chart) on $M$ is a pair $(U,\varphi)$ with $U$ open and connected
+in $M$ and $\varphi\colon U\to\varphi(U)\subseteq\R^d$ a homeomorphism onto an open set.
+The map $\varphi$ is the coordinate map and $x^i=r^i\circ\varphi$ are the coordinate functions.
+The system is centered at $p\in U$ if $\varphi(p)=0$ and is cubic if its image is an open cube about $0$.
+\end{definition}
+
+按课堂与 Warner 的约定，坐标域 $U$ 连通且开。课上重申了 \cref{ch01-sec03-def-countability} 的邻域约定：
+只要包含一个含该点的开集即可。若先有这样的邻域 $N$ 同胚于欧氏开集，
+可在 $N$ 内取该点的开邻域，再在其坐标像中取小球或开立方体。
+给定 $(U,\varphi)$，将 $\varphi$ 换成 $\varphi-\varphi(p)$ 就得到以 $p$ 为中心的局部坐标系。
+坐标映射（coordinate map）$\varphi$ 将点送到坐标，其第 $i$ 个分量 $x^i$ 是坐标函数（coordinate function）。
+逆映射 $\varphi^{-1}$ 由坐标还原流形上的点。两个连通坐标域的交可能不连通，转移映射在整个交集的坐标像上定义。
+坐标域没有交集时，相容性条件自动满足，同维的各个连通分支可各自选取局部坐标系。
+
+同一流形按一个固定的 $d$ 定义，即使其整体不连通。若同一点同时有两种局部欧氏维数，
+将两个坐标映射限制到交集后，得到非空欧氏开集之间的同胚。由维数不变性，两维数必须相同。
+局部坐标系直接定义在抽象拓扑空间上，可以不依赖环境欧氏空间来构造。
+
+\subsection{Compatibility and maximal atlases}
+\label{ch02-sec02-subsec-atlases}
+
+\begin{definition}[Transition maps and atlases]
+\label{ch02-sec02-def-atlas}
+Let $1\le k\le\infty$. Two local coordinate systems $(U,\varphi)$ and $(V,\psi)$ are $C^k$-compatible
+if both transition maps are of class $C^k$ on the corresponding images of $U\cap V$.
+A $C^k$ atlas is a family of pairwise $C^k$-compatible coordinate systems whose domains cover $M$.
+A differentiable structure of class $C^k$ is a maximal $C^k$ atlas.
+\end{definition}
+
+\begin{equation}
+ \psi\circ\varphi^{-1}\colon
+ \varphi(U\cap V)\longrightarrow\psi(U\cap V).
+ \label{ch02-sec02-eq-transition}
+\end{equation}
+转移映射（transition map，老师也称转移函数）用 $\varphi^{-1}$ 还原流形上的点，再用 $\psi$ 给出新坐标。
+$U\cap V$ 在两个坐标域中都开，所以 \cref{ch02-sec02-eq-transition} 的两端都是欧氏开集，见 \cref{ch02-fig-chart-transition}。
+反向转移映射为 $\varphi\circ\psi^{-1}$。
+
+\teacheremphasis 刘老师指出，可微性直接检验的是欧氏开集之间的转移映射。在底空间上只给定拓扑时，
+坐标映射本身的要求是同胚。先找到覆盖全空间且两两相容的局部坐标系，再用极大扩张确定微分结构。
+
+课堂从一组覆盖 $M$ 且两两相容的局部坐标系出发。英文称这样的坐标系族为 atlas，其极大扩张给出微分结构（differentiable structure，手写笔记也称可微结构）。
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.76\linewidth]{figures/chart-transition.pdf}
+  \caption{The transition map between two local coordinate systems is defined on the coordinate image of their overlap.}
+  \label{ch02-fig-chart-transition}
+\end{figure}
+
+\begin{theorem}[Unique maximal extension]
+\label{ch02-sec02-thm-maximal}
+Every $C^k$ atlas $\mathcal A_0$ on $M$ is contained in a unique maximal $C^k$ atlas.
+The maximal atlas consists of all charts $C^k$-compatible with every chart of $\mathcal A_0$.
+\end{theorem}
+\sourcehint{9 月 23 日课堂给出候选集合并布置证明。下面展开两组新选坐标系为何相容。}
+\begin{proof}
+记与 $\mathcal A_0$ 中每个局部坐标系都相容的坐标系所成的集合为 $\mathcal A$。它含 $\mathcal A_0$，所以覆盖 $M$。
+取 $(U,\varphi),(V,\psi)\in\mathcal A$，以及任意 $p\in U\cap V$。
+从原坐标系族 $\mathcal A_0$ 中选 $(W,\theta)$ 使 $p\in W$。
+在三重交的坐标像上有
+\begin{equation}
+ \psi\circ\varphi^{-1}
+   =(\psi\circ\theta^{-1})\circ(\theta\circ\varphi^{-1}).
+ \label{ch02-sec02-eq-maximal-factor}
+\end{equation}
+两个因子都是 $C^k$，故转移映射在 $\varphi(p)$ 附近为 $C^k$。
+$p$ 任意，且 $C^k$ 可局部检验，所以正向转移映射为 $C^k$。交换两个坐标系可证反向。
+若某个局部坐标系与 $\mathcal A$ 中的每个坐标系都相容，它也与 $\mathcal A_0$ 中每个坐标系相容，
+因此已在 $\mathcal A$ 中。这证明了极大性。任何包含 $\mathcal A_0$ 且两两相容的坐标系族
+都是 $\mathcal A$ 的子集，故一旦极大，就必等于 $\mathcal A$。
+\end{proof}
+
+\begin{definition}[Differentiable manifolds]
+\label{ch02-sec02-def-manifold}
+A $d$-dimensional $C^k$ manifold is a pair $(M,\mathcal A)$ where
+$M$ is a second-countable $d$-dimensional locally Euclidean space
+and $\mathcal A$ is a differentiable structure of class $C^k$ on $M$.
+A smooth manifold is a $C^\infty$ manifold.
+\end{definition}
+differentiable manifold（微分流形）在未注明阶数时，后文依课堂及 Warner 的约定取 $C^\infty$，
+也称 smooth manifold（光滑流形）。在抽象点集上指定流形结构，需先给定拓扑，再给定相应微分结构。
+这里的 Hausdorff 条件已包含在「局部欧氏」中。第二可数是底空间拓扑的条件，
+极大的坐标系族可以不可数。实际构造时，给出覆盖 $M$ 且两两相容的一组局部坐标系即可。
+下文的坐标像为欧氏开集，因此本章的流形定义不含边界点的半空间模型。
+
+\begin{remark}[The topology and the differentiable structure]
+\label{ch02-sec02-rem-structures}
+A fixed topology can support distinct differentiable structures.
+\end{remark}
+例如在同一个通常拓扑的 $\R$ 上，全局同胚 $x\mapsto x$ 与 $x\mapsto x^3$
+分别生成一个光滑结构。从后一组坐标到前一组坐标的转移映射是立方根，在 $0$ 处不可微，
+所以这两个全局坐标系不相容，所生成的光滑结构不同。
+正规性和紧性无须加入流形的定义。第二可数也不能由局部坐标自动得到，
+例如不可数多个实直线的拓扑不交并仍为 Hausdorff 且局部欧氏，但每个分量开，
+可数基无法在每个分量内都提供一个基元素。
+
+\begin{remark}[Analytic transitions]
+\label{ch02-sec02-rem-analytic}
+For a real-analytic structure, chart transitions are locally given by
+convergent real power series. For a complex-analytic structure, chart domains have
+coordinate images open in $\C^d$ and the transitions are holomorphic.
+\end{remark}
+第一种结构通常记 $C^\omega$。实解析函数在每点附近由收敛幂级数表示，因而光滑。
+一般光滑函数的 Taylor 级数未必在任何邻域还原原函数。第二种结构的复维数为 $d$，底流形的实维数为 $2d$。
+\teacheremphasis W2 单列提醒，本课程后续采用实 $C^\infty$ 微分结构。
+
+\section{Standard Examples and Constructions}
+\label{ch02-sec03-examples}
+
+\subsection{Euclidean spaces, vector spaces and open subsets}
+\label{ch02-sec03-subsec-open}
+
+\begin{example}[Euclidean space and real vector spaces]
+\label{ch02-sec03-ex-vector}
+The chart $(\R^d,\operatorname{id})$ generates the standard smooth structure on $\R^d$.
+A $d$-dimensional real vector space $E$ has a natural smooth structure,
+generated by the global coordinate map of any basis.
+\end{example}
+欧氏空间为 Hausdorff，并有有理球给出的可数基。对抽象向量空间，先选一组基
+$e_1,\ldots,e_d$ 和对偶基 $e^1,\ldots,e^d$。
+若 $v=\sum_i a^ie_i$，则 $a^i=e^i(v)$，因此 $\varphi(v)=(e^1(v),\ldots,e^d(v))$。
+用 $\varphi$ 从 $\R^d$ 拉回拓扑。更换基后，坐标之间由可逆常数矩阵联系，
+该矩阵及其逆均连续且光滑，因此得到同一拓扑和同一光滑结构。
+把 $\C^d$ 看作实向量空间时，取复坐标的实部和虚部，得到实维数 $2d$ 的流形。
+
+\begin{proposition}[Induced structure on an open subset]
+\label{ch02-sec03-prop-open}
+An open subset $W$ of a smooth manifold $M$ has a natural smooth structure
+generated by restrictions of charts of $M$ to connected components of their intersections with $W$.
+\end{proposition}
+\begin{proof}
+子空间继承 Hausdorff 性和第二可数性。对 $p\in W$，选坐标域含 $p$ 的局部坐标系 $(U,\varphi)$。
+在 $\varphi(U\cap W)$ 中取含 $\varphi(p)$ 的小球并拉回，便得到 $W$ 上的局部坐标系。
+也可取 $\varphi(U\cap W)$ 的连通分支。每个分支开，因为每点都有含在该分支中的连通小球。
+将原坐标映射限制到对应的分支上，就满足坐标域连通的约定。
+所得转移映射是原转移映射的限制。由 \cref{ch02-sec02-thm-maximal} 得诱导结构。
+\end{proof}
+\teacherdifference 课件和 Warner 1.5(e) 将坐标映射直接限制在 $U\cap W$ 上。
+若使用 \cref{ch02-sec02-def-chart} 的连通坐标域约定，可取交集的各个连通分支。
+本命题及乘积流形的构造同样适用于 $C^k$，因为限制与取乘积保留该阶可微性。
+
+\begin{example}[The general linear group]
+\label{ch02-sec03-ex-gl}
+For $n\ge1$, $\mathrm{GL}_n(\R)$ is an open smooth manifold of dimension $n^2$
+in the space of real $n\times n$ matrices.
+\end{example}
+按矩阵的 $n^2$ 个条目取坐标，$\det$ 是多项式，
+故 $\mathrm{GL}_n(\R)=\det^{-1}(\R\setminus\{0\})$ 是开集。
+
+\begin{remark}[The two components of \texorpdfstring{$\mathrm{GL}_n(\R)$}{GL(n,R)}]
+\label{ch02-sec03-rem-gl-components}
+The two connected components are the matrices of positive determinant
+and the matrices of negative determinant.
+\end{remark}
+\teacherdifference 9 月 30 日课堂在教材开集论证之外补充了两个连通分支。
+行列式符号将这两个非空开集分开。
+为验证每一块本身连通，可取 Gram--Schmidt 分解 $A=QT$，
+其中 $Q$ 正交，$T$ 为对角元为正的上三角矩阵。沿 $Q((1-t)T+tI)$，
+$t\in[0,1]$，将 $A$ 连到 $Q$，全程保持行列式符号。
+若 $\det Q=1$，用平面旋转把第一列转到 $e_1$，此操作本身可沿旋转角度连续进行。
+若第一列恰为 $-e_1$，取包含 $e_1$ 的任一坐标平面旋转半周。
+此时剩下的正交块行列式仍为 $1$；在其上归纳，便可连到单位阵。
+维数为 $1$ 时结论直接成立。负行列式那一块乘以固定反射矩阵后变成正行列式块，
+因此也路径连通。
+
+\subsection{Products and the torus}
+\label{ch02-sec03-subsec-product}
+
+\begin{proposition}[Product manifolds]
+\label{ch02-sec03-prop-product}
+If $M$ and $N$ are smooth manifolds of dimensions $d$ and $e$,
+then $M\times N$ is a smooth manifold of dimension $d+e$ with the product topology.
+Its product coordinate systems are $(U\times V,\varphi\times\psi)$, where
+$(\varphi\times\psi)(p,q)=(\varphi(p),\psi(q))$.
+\end{proposition}
+\begin{proof}
+\Cref{ch01-sec04-prop-product} 给出乘积空间的 Hausdorff 性与第二可数性。
+$U\times V$ 是连通开集，乘积坐标映射及其逆分别在两个因子上作用，
+故 $U\times V$ 同胚于欧氏开集 $\varphi(U)\times\psi(V)$。这些局部坐标系覆盖整个乘积空间。
+两组乘积坐标之间的转移映射为
+\[
+  ((\varphi'\circ\varphi^{-1})(x),\,(\psi'\circ\psi^{-1})(y)).
+\]
+两个因子各自的转移映射在两个方向上都光滑，故乘积上的局部坐标系相容。
+\end{proof}
+例如环面（torus）$S^1\times S^1$ 为二维流形。两个独立角度在各自的小开弧中
+提供局部坐标，转满一圈后会回到同一点，所以单个实角不能作为整条圆周的全局坐标。
+一般二维环面的嵌入放到讨论子流形时处理。
+
+\section{Spheres and Stereographic Projection}
+\label{ch02-sec04-spheres}
+
+\begin{example}[The sphere]
+\label{ch02-sec04-ex-sphere}
+For $d\ge1$, the unit sphere $S^d=\{(\xi,t)\in\R^d\times\R:\|\xi\|^2+t^2=1\}$
+admits a smooth atlas consisting of the two stereographic charts.
+\end{example}
+球面用欧氏子空间拓扑，因而为 Hausdorff 且第二可数，也由闭且有界得到紧性。
+记北极 $N=(0,1)$，南极 $S=(0,-1)$。从 $N$ 作直线穿过球面上的 $x=(\xi,t)\ne N$，
+与赤道平面 $t=0$ 的交点坐标是 $u=\xi/(1-t)$，见 \cref{ch02-fig-stereographic}。
+同理由 $S$ 得 $\xi/(1+t)$。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.56\linewidth]{figures/stereographic.pdf}
+  \caption{Stereographic projection from the north pole, shown in a plane section.}
+  \label{ch02-fig-stereographic}
+\end{figure}
+
+\begin{equation}
+ \begin{aligned}
+ \pi_N(\xi,t)&=\xi/(1-t),&
+ \pi_N^{-1}(u)&=\frac{(2u,\,\|u\|^2-1)}{1+\|u\|^2},\\
+ \pi_S(\xi,t)&=\xi/(1+t),&
+ \pi_S^{-1}(u)&=\frac{(2u,\,1-\|u\|^2)}{1+\|u\|^2}.
+ \end{aligned}
+ \label{ch02-sec04-eq-stereographic}
+\end{equation}
+按课堂的几何推导，把北极到 $(u,0)$ 的直线写成 $(\lambda u,1-\lambda)$，
+交球面要求 $\lambda^2\|u\|^2+(1-\lambda)^2=1$。
+根 $\lambda=0$ 对应投影中心。另一个根为 $2/(1+\|u\|^2)$，给出第一条逆公式。
+反射末坐标便得到南极情形。下面补足课堂在写完逆公式后略去的同胚核验。
+
+\begin{lemma}[Stereographic projections are homeomorphisms]
+\label{ch02-sec04-lem-stereographic}
+Each of $\pi_N$ and $\pi_S$ in \cref{ch02-sec04-eq-stereographic} maps its punctured sphere
+homeomorphically onto $\R^d$.
+\end{lemma}
+\begin{proof}
+以北极为例，$\pi_N$ 的分母 $1-t$ 在定义域上为正。逆公式的分母 $1+\|u\|^2$ 为正，
+且由射线与球面求交所得，所以满足球面方程，所得末坐标严格小于 $1$。
+每个非北极点由经过北极的直线唯一投到 $t=0$，反过来该直线与球面还有唯一一个不同于北极的交点。
+因此两条公式互逆，且各自连续。反射最后一个分量得到南极的结论。
+\end{proof}
+两个坐标域都是闭单点集的补集，所以开。由该引理和 $d\ge1$ 知它们各自连通，而且两者覆盖球面。
+将北极投影的逆公式代入南极投影，有
+\begin{equation}
+  (\pi_S\circ\pi_N^{-1})(u)=\frac{u}{\|u\|^2}
+   \qquad (u\in\R^d\setminus\{0\}).
+  \label{ch02-sec04-eq-inversion}
+\end{equation}
+这里删去 $u=0$ 是因为它对应南极。这个转移映射是自己的逆，故两个方向均光滑。
+$d=0$ 时 $S^0$ 是两个离散点，各自以到 $\R^0$ 的唯一映射给出局部坐标系。
+
+\section{Real Projective Space}
+\label{ch02-sec05-projective}
+
+\subsection{The quotient and its standard charts}
+\label{ch02-sec05-subsec-standard-charts}
+
+\begin{definition}[Real projective space and homogeneous coordinates]
+\label{ch02-sec05-def-projective}
+The real projective space is $\mathbb{RP}^n=(\R^{n+1}\setminus\{0\})/{\sim}$,
+where $x\sim y$ if $x=\lambda y$ for some $\lambda\in\R\setminus\{0\}$.
+It carries the quotient topology of the natural projection $q$.
+Write $[x]=[x_1:\cdots:x_{n+1}]$ for its homogeneous coordinates.
+\end{definition}
+
+一个点代表一条过原点的一维线性子空间，代表向量可整体乘任意非零数。
+课堂用相机成像类比：在焦距为 $a\ne0$、成像平面为 $x_k=a$ 的坐标模型下，
+同一直线与该平面的交点是 $(a/x_k)x$。取 $a=1$ 时，其余 $n$ 个分量就是局部坐标。
+这一模型只描述能与所选成像平面相交的方向，其他方向由不同的坐标域覆盖。约定 $k$ 从 $1$ 到 $n+1$。
+
+\begin{theorem}[Projective charts]
+\label{ch02-sec05-thm-projective}
+The sets $U_k=\{[x]:x_k\ne0\}$ and the maps
+$\varphi_k([x])=(x_i/x_k)_{i\ne k}$ form a smooth atlas on
+the compact Hausdorff, second-countable space $\mathbb{RP}^n$.
+In particular $\mathbb{RP}^n$ is a smooth manifold of dimension $n$.
+\end{theorem}
+\begin{proof}
+对商投影 $q$，$q^{-1}(U_k)=\{x:x_k\ne0\}$ 开，故 $U_k$ 开。这些开集覆盖全部等价类，
+但一般有重叠。商投影 $q$ 为开映射，因为开集 $O$ 的饱和集
+$q^{-1}(q(O))=\bigcup_{\lambda\ne0}\lambda O$ 开。因此在开集 $q^{-1}(U_k)$ 上限制 $q$
+仍得到商映射。各比值 $x_i/x_k$ 连续且在每个等价类上常值，
+由商拓扑判别法 \cref{ch01-sec07-prop-quotient}，$\varphi_k$ 连续。
+其逆把 $n$ 个坐标在第 $k$ 个位置补入 $1$，再取 $q$，也是连续的。
+故每个 $U_k$ 同胚于 $\R^n$。
+
+为计算转移映射，令 $z=(z_1,\ldots,z_{n+1})$ 为第 $k$ 个坐标系所用的规范代表，
+即 $z_k=1$，其余 $z_i$ 为该坐标系的坐标。要用第 $\ell$ 个坐标系表示同一点，须有 $z_\ell\ne0$，
+此时新坐标为
+\begin{equation}
+  (\varphi_\ell\circ\varphi_k^{-1})((z_i)_{i\ne k})
+   =\bigl(z_i/z_\ell\bigr)_{i\ne\ell}.
+  \label{ch02-sec05-eq-projective-transition}
+\end{equation}
+分母在交集上不为零，且对调 $k,\ell$ 得到反向转移映射，故这些局部坐标系两两相容。
+
+拓扑条件也需验证。单位球面经 $q$ 满射到 $\mathbb{RP}^n$，故它紧。
+映射 $[x]\mapsto xx^{\mathsf T}/\|x\|^2$ 由商拓扑知连续，
+其矩阵像空间正是直线 $\R x$，所以它是到欧氏矩阵空间的连续单射。
+在矩阵空间分离两个不同像点，取原像便分离了两个射影点，故射影空间为 Hausdorff。
+最后，从每个 $\R^n$ 的有理球基经 $\varphi_k^{-1}$ 拉回一组基，
+将有限多个坐标域上的这些基取并，便得到全空间的可数基。
+\end{proof}
+
+\subsection{The projective line and plane}
+\label{ch02-sec05-subsec-low-dim}
+
+\begin{example}[The projective line]
+\label{ch02-sec05-ex-rp1}
+The real projective line $\mathbb{RP}^1$ is homeomorphic to a circle.
+\end{example}
+每条直线可由方向角 $\theta\in[0,\pi]$ 表示，其中只有两个端点表示同一直线。
+映射 $\theta\mapsto[\cos\theta:\sin\theta]$ 连续并诱导端点识别商的连续双射。
+该商紧且 $\mathbb{RP}^1$ 为 Hausdorff，故双射为同胚；端点识别得到圆周，
+见 \cref{ch01-sec07-ex-endpoint-quotient}。当第一坐标不为零时，直线斜率 $x_2/x_1$
+给出一个局部坐标系，竖直方向由另一个局部坐标系覆盖。
+
+\begin{example}[The projective plane]
+\label{ch02-sec05-ex-rp2}
+The real projective plane $\mathbb{RP}^2$ is homeomorphic to
+a closed disk with antipodal boundary points identified.
+\end{example}
+每条直线与单位球面交于两个对径点。在上闭半球内，每条线至少留有一个代表。
+半球内部的点各自唯一，赤道上的两端 $u$ 与 $-u$ 需识别。
+上闭半球通过投影到前两个坐标同胚于闭圆盘。
+限制 $q$ 得从该圆盘识别商到 $\mathbb{RP}^2$ 的连续双射；
+紧性与 Hausdorff 性给出同胚。赤道的代表选择有重复，粘合正是用来消去这项重复。
+
+课堂也按首个非零坐标选代表。就 $\mathbb{RP}^2$ 而言，可以先取 $(1,y,z)$，
+再取 $(0,1,z)$，最后取 $(0,0,1)$。
+这三类给出互不重叠的代表选择。真正用于微分结构的 $U_1,U_2,U_3$ 是重叠的开覆盖，
+每个坐标域只要求相应的齐次坐标不为零。
+
+\section{The Double Cone: A Non-example}
+\label{ch02-sec06-cone}
+
+\begin{example}[The double cone]
+\label{ch02-sec06-ex-cone}
+With its subspace topology, the set
+$C=\{(x,y,z)\in\R^3:x^2+y^2=z^2\}$ is closed but is not a manifold.
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.58\linewidth]{figures/double-cone.pdf}
+  \caption{Deleting the vertex separates the upper and lower parts of the cone.}
+  \label{ch02-fig-cone}
+\end{figure}
+
+\begin{proof}
+它是连续函数 $(x,y,z)\mapsto x^2+y^2-z^2$ 的零点集，因而闭。
+离开原点，两叶分别为
+$z=\sqrt{x^2+y^2}$ 和 $z=-\sqrt{x^2+y^2}$ 在 $\R^2\setminus\{0\}$ 上的图形，
+故非顶点处确实有二维光滑坐标。若整个 $C$ 是流形，则维数只能是 $2$。
+假设有顶点附近的同胚 $\varphi\colon U\to V\subset\R^2$。
+在 $\varphi(0)$ 周围取一个完全包含在 $V$ 中的开圆盘 $D$，令 $W=\varphi^{-1}(D)$。
+任意包含顶点的相对开邻域都遇到 \cref{ch02-fig-cone} 所示的上下两叶，故 $W\setminus\{0\}$ 被
+$z>0$ 与 $z<0$ 分成两个非空不交的相对开集。另一方面，
+$D\setminus\{\varphi(0)\}$ 路径连通，因任意两点可用避开中心的径向线段和圆弧连接。
+$\varphi$ 的限制会给出这两个去心空间的同胚，与连通性矛盾。
+\end{proof}
+
+\Needspace{6\baselineskip}
+\begin{noteattention}
+先把坐标像缩成圆盘。课堂用到同胚保持连通分支，锥面去掉顶点后两叶给出的分离已足以导出矛盾。
+多项式的零点集可能有奇点。第 5 章用正则值定理说明何时能从方程得到子流形。
+\end{noteattention}
+
+\section{Smooth Functions, Maps and Diffeomorphisms}
+\label{ch02-sec07-smooth}
+
+\subsection{Real-valued functions and coordinate representatives}
+\label{ch02-sec07-subsec-functions}
+
+\begin{definition}[Smooth functions]
+\label{ch02-sec07-def-function}
+Let $W$ be open in a smooth manifold $M$. A function $f\colon W\to\R$ is smooth
+if for every chart $(U,\varphi)$ on $M$, the representative $f\circ\varphi^{-1}$
+is smooth on $\varphi(U\cap W)$. Write $C^\infty(W)$ for the set of such functions.
+\end{definition}
+取 $W=M$ 即得全局光滑函数。
+\teacherdifference 课堂先要求 $f$ 连续。按 Warner 的表述，坐标表达的光滑性已经推出连续性：
+$f|_{U\cap W}=(f\circ\varphi^{-1})\circ\varphi$ 在这些开集上连续，故 $f$ 连续。
+对 $C^r$ 流形，同一坐标判据也定义 $C^k$ 函数，其中 $0\le k\le r$。
+
+\teacheremphasis 求导时先写清函数的两个定义域。同一点 $p\in U\cap W$ 的坐标是 $x=\varphi(p)$，
+所以 $f(p)=(f\circ\varphi^{-1})(x)$。这里 $f$ 的自变量是流形上的点，复合函数才以欧氏坐标为自变量。
+在同一个局部坐标系中按欧氏坐标核查可知，光滑实值函数在逐点加法和乘法下仍光滑。
+若 $f(p)\ne 0$ 对每个 $p$ 成立，则 $1/f$ 也光滑。
+
+\subsection{Maps between manifolds}
+\label{ch02-sec07-subsec-maps}
+
+\begin{definition}[Smooth maps]
+\label{ch02-sec07-def-smooth-map}
+Let $F\colon M\to N$ be continuous. It is smooth if for each pair of charts
+$(U,\varphi)$ on $M$ and $(V,\psi)$ on $N$, the coordinate representative
+\begin{equation}
+ \psi\circ F\circ\varphi^{-1}\colon
+ \varphi(U\cap F^{-1}(V))\longrightarrow\psi(V)
+ \label{ch02-sec07-eq-representative}
+\end{equation}
+is smooth. Its components are real-valued smooth functions on this open Euclidean domain.
+\end{definition}
+连续性保证 $U\cap F^{-1}(V)$ 开。从欧氏坐标出发，先用 $\varphi^{-1}$ 还原 $p$，
+再计算 $F(p)$。只在 $F(p)\in V$ 时才可应用 $\psi$。
+若 $\dim M=d$、$\dim N=e$，坐标表达有 $d$ 个自变量和 $e$ 个分量。
+\teacherdifference 课件把坐标表达写成简式。实际检验必须使用 \cref{ch02-sec07-eq-representative} 的定义域。
+
+\begin{proposition}[Local criterion and change of charts]
+\label{ch02-sec07-prop-local}
+A continuous map is smooth if and only if each point has a source chart
+and its image has a target chart in which the coordinate representative
+is smooth near the point. In particular one can test smoothness using any
+atlases generating the given smooth structures.
+\end{proposition}
+\begin{proof}
+只需证充分性。设 $(U,\varphi),(V,\psi)$ 给出已知的光滑坐标表达。
+另取定义域和目标流形上的局部坐标系 $(\widetilde U,\widetilde\varphi)$、$(\widetilde V,\widetilde\psi)$，
+在各自的交集上，新坐标表达为三段复合
+\[
+ (\widetilde\psi\circ\psi^{-1})
+ \circ(\psi\circ F\circ\varphi^{-1})
+ \circ(\varphi\circ\widetilde\varphi^{-1}).
+\]
+将定义域限制到该点附近，使三段复合都有意义。两端是光滑的转移映射，中间按假设光滑，
+故复合光滑。对坐标表达定义域中的每一点如此检验，即得结论。
+实值函数的坐标表达也可同样处理，此时在 $\R$ 上取恒等坐标映射。
+\end{proof}
+
+\begin{proposition}[Composition and testing by real-valued functions]
+\label{ch02-sec07-prop-composition-test}
+The composition of smooth maps is smooth. A continuous $F\colon M\to N$
+is smooth if and only if $g\circ F$ is smooth on $F^{-1}(V)$ for every
+open $V\subseteq N$ and every $g\in C^\infty(V)$.
+\end{proposition}
+\begin{proof}
+对光滑映射 $M\xrightarrow{F}N\xrightarrow{G}P$，在点及其两个像点附近各取局部坐标系。
+用 $N$ 上同一个局部坐标系写 $F$ 与 $G$ 的坐标表达，它们在相应开域上的复合
+就是 $G\circ F$ 的坐标表达，所以光滑。于是若 $F$ 光滑，每个 $g\circ F$ 都光滑。
+反过来，在 $N$ 上取局部坐标系 $(V,\psi)$，令 $g=r^i\circ\psi$。
+假设说明每个 $(r^i\circ\psi)\circ F$ 都光滑。在 $M$ 上再取局部坐标系 $(U,\varphi)$，便得到
+\cref{ch02-sec07-eq-representative} 的全部分量，故 $F$ 光滑。
+\end{proof}
+
+\begin{corollary}[Smoothness is local on the source]
+\label{ch02-sec07-cor-local-source}
+A map $F\colon M\to N$ is smooth if and only if every $p\in M$ has
+an open neighborhood $O$ such that $F|_O$ is smooth.
+\end{corollary}
+\begin{proof}
+光滑映射限制到开集仍光滑。反过来，开覆盖上的限制均连续，所以 $F$ 连续。
+对任意 $p$，在给定的 $O$ 内取局部坐标系，再用 \cref{ch02-sec07-prop-local} 即可。
+\end{proof}
+
+\subsection{Diffeomorphisms}
+\label{ch02-sec07-subsec-diffeomorphisms}
+
+\begin{definition}[Diffeomorphism]
+\label{ch02-sec07-def-diffeomorphism}
+A diffeomorphism $F\colon M\to N$ is a bijective smooth map whose inverse is smooth.
+Two smooth manifolds are diffeomorphic if there exists a diffeomorphism between them.
+\end{definition}
+微分同胚首先是同胚。要验证它，还要在两边各写一次坐标表达。
+例如 \cref{ch01-sec02-ex-arctan} 的反正切仿射变换和其逆都光滑，
+所以 $\R$ 与有限开区间在标准结构下微分同胚。对流形上的局部坐标系 $(U,\varphi)$，
+坐标映射 $\varphi$ 是 $U$ 与 $\varphi(U)$ 之间的微分同胚。在 $U$ 上用 $\varphi$、在 $\varphi(U)$ 上用恒等坐标映射，
+则 $\varphi$ 与 $\varphi^{-1}$ 的坐标表达都是恒等映射。
+$x\mapsto x^3$ 虽是通常实线上的光滑双射，逆在 $0$ 处不可微。
+R07 将微分同胚的定义提前讲解。判断 Jacobian 可逆时的局部逆属于第 5 章，
+局部有光滑逆本身也不能推出全局双射。
+
+\Needspace{10\baselineskip}
+\section{Course Exercises and Reading}
+\label{ch02-sec08-exercises}
+
+\sourcehint{前两题以 W2 明列的练习为主，球极坐标的转移映射另据手写笔记第 24 页。第三题据 R06 课堂布置的射影坐标核验。
+第四题是据 R07 所述考点配的复习例题。最后一题来自 R05、R07 的课堂答疑。}
+
+\begin{exercise}[The maximal atlas]
+\label{ch02-sec08-exer-maximal}
+Starting with a covering family of pairwise compatible charts, prove that
+the charts compatible with the original family form the unique maximal atlas.
+\end{exercise}
+
+\begin{exercise}[The inverse of stereographic projection]
+\label{ch02-sec08-exer-stereographic}
+Verify the displayed formula for $\pi_N^{-1}$ and compute the transition to the south-pole chart.
+\end{exercise}
+
+\begin{exercise}[Three charts on the projective plane]
+\label{ch02-sec08-exer-projective}
+Write the three coordinate maps on $\mathbb{RP}^2$ and verify the smoothness of their transitions.
+\end{exercise}
+对 $[1:a:b]$，当 $a\ne0$ 时，第二个坐标系给出 $(1/a,b/a)$。
+当 $b\ne0$ 时，第三个坐标系给出 $(1/b,a/b)$。
+对第二个坐标系所表示的 $[c:1:d]$，当 $d\ne0$ 时，第三个坐标系给出 $(c/d,1/d)$。
+将 \cref{ch02-sec05-eq-projective-transition} 中的两个坐标系互换，即得三个反向转移映射。
+
+\begin{exercise}[Homeomorphism and diffeomorphism]
+\label{ch02-sec08-exer-diffeomorphism}
+Decide whether $x\mapsto x^3$ and the affine rescaling of $\arctan$ in
+\cref{ch01-sec02-ex-arctan} are diffeomorphisms for the standard structures.
+\end{exercise}
+
+\begin{problem}[Disjoint coordinate domains]
+\label{ch02-sec08-prob-disjoint}
+Suppose two local coordinate systems of a $d$-dimensional locally Euclidean space
+have disjoint domains. Do they generate a $C^k$ structure on the union of their domains?
+What changes if the two pieces have distinct local dimensions?
+\end{problem}
+同维时，相容性只需在非空交集上检验。两坐标域的并是第二可数的 Hausdorff 局部欧氏空间：
+各域通过坐标映射取得可数拓扑基，两组基合起来仍是可数基。用 \cref{ch02-sec02-thm-maximal}
+得到唯一的极大扩张。若两部分维数不同，则按本课程固定 $d$ 的约定，不能合称一个 $d$ 维流形。
+
+\section{Chapter Review}
+\label{ch02-sec09-review}
+
+\subsection{本章小结}
+\label{ch02-sec09-subsec-summary}
+构造流形时，先验证底空间为 Hausdorff 且第二可数，再找一组覆盖全空间的局部坐标系，
+并检查每对坐标系之间的转移映射在两个方向上的可微性。所有与这组坐标系相容的局部坐标系构成所求的微分结构。
+球面用投影，射影空间用归一化的代表，乘积流形将各因子的坐标组合起来。
+检验光滑映射时，先确定坐标表达的定义域，再检查各分量。转移映射的光滑性保证可以选用方便的局部坐标系。
+
+\Needspace{16\baselineskip}
+\subsection{必记结论与公式}
+\label{ch02-sec09-subsec-formulas}
+
+\begin{table}[H]
+\centering
+\caption{本章必记判据与坐标公式}
+\label{ch02-tab-formulas}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+概念 & 核心公式或条件 \\
+\midrule
+转移映射 & $\psi\circ\varphi^{-1}$ 定义在 $\varphi(U\cap V)$ 上。坐标函数为 $x^i=r^i\circ\varphi$。\\
+极大扩张 & 在交集的每一点选一个原坐标系，用 \cref{ch02-sec02-eq-maximal-factor} 分解转移映射。\\
+球面 & $\pi_N(\xi,t)=\xi/(1-t)$，$\pi_S(\xi,t)=\xi/(1+t)$。转移映射为 $u/\|u\|^2$。\\
+射影空间 & $x_k\ne0$ 时取 $x_i/x_k$（$i\ne k$），转移时用新的非零分量归一化。\\
+光滑性 & 在 $\varphi(U\cap F^{-1}(V))$ 上检验 $\psi\circ F\circ\varphi^{-1}$ 的各分量。\\
+微分同胚 & $F$ 为光滑双射，且逆 $F^{-1}$ 光滑。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{10\baselineskip}
+\subsection{易错点与常见误区}
+\label{ch02-sec09-subsec-pitfalls}
+\begin{noteattention}
+\begin{itemize}
+\item \textbf{映射的方向。} $\varphi$ 将点送到坐标，$\varphi^{-1}$ 由坐标还原点，$\psi\circ\varphi^{-1}$ 在同一点的两组坐标之间转移。
+\item \textbf{极大性。} 微分结构包含所有与原来那组局部坐标系相容的坐标系。检验相容性时，两个方向的转移映射都要满足可微性条件。
+\item \textbf{开覆盖与代表元。} $U_k$ 通常重叠。给每条线选一个代表只是在集合上去除重复。
+\item \textbf{双锥。} 先把假设的坐标像缩成圆盘，才能用去心圆盘的连通性。
+\item \textbf{光滑双射。} 还要单独检查逆映射在每一点的光滑性。
+\end{itemize}
+\end{noteattention}
+
+\Needspace{27\baselineskip}
+\subsection{术语表}
+\label{ch02-sec09-subsec-glossary}
+
+\begin{table}[H]
+\centering
+\caption{本章英文术语与课堂中文叫法}
+\label{ch02-tab-glossary}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+English & 中文 & English & 中文 \\
+\midrule
+injective / surjective & 单射／满射 & bijective & 双射 \\
+commutative diagram & 交换图 & coordinate function & 坐标函数\\
+support & 支集 & multi-index & 多重指标 \\
+locally Euclidean space & 局部欧氏空间 & coordinate map & 坐标映射\\
+local coordinate system (chart) & 局部坐标系 & transition map & 转移映射\\
+compatible charts & 相容的坐标系 & coordinate domain & 坐标域\\
+atlas & 相容坐标系族 & maximal atlas & 极大相容坐标系族\\
+differentiable structure & 微分结构（可微结构） & smooth structure & 光滑结构\\
+differentiable manifold & 微分流形 & smooth manifold & 光滑流形\\
+stereographic projection & 球极投影 & product manifold & 乘积流形\\
+general linear group & 一般线性群 & real projective space & 实射影空间\\
+homogeneous coordinates & 齐次坐标 & double cone & 双锥面 \\
+smooth function / map & 光滑函数／映射 & diffeomorphism & 微分同胚\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{教材对应与切换说明}
+\label{ch02-sec10-textbook}
+
+\noindent\textbf{Warner。}
+第 1 章 \textit{Preliminaries} 给出标准坐标、支集与多重指标等记号。
+\textit{Differentiable Manifolds} 中的 1.2–1.6 对应 $C^k$、局部欧氏、
+微分结构、主要实例和光滑映射。微分同胚对应 Definition 1.27(d)，课堂将其提前。
+球面公式、实射影空间的构造与双锥面反例还对照 W2 和课堂材料展开。
+
+\noindent\textbf{梅加强。}
+《流形与几何初步》第二版第 1 章 \S1.1「流形的定义和例子」
+可对照局部坐标、光滑结构及基本实例。本章仍以 Warner 为骨架，未见教材切换。
+依据为 W2、9 月 23 日的 R03–R05、9 月 30 日的 R06–R07 及课堂笔记第 15–30 页。
+R24 用于校核函数与坐标表达的记号。

@@ -1,0 +1,18 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{fonts.tex}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Latex,line width=.55pt]
+\node (v) at (0,0) {$T_pM$};
+\node (w) at (5,0) {$T_{F(p)}N$};
+\node (a) at (0,1.45) {$T_p^*M$};
+\node (b) at (5,1.45) {$T_{F(p)}^*N$};
+\node (p) at (0,-1.38) {$p\in M$};
+\node (q) at (5,-1.38) {$F(p)\in N$};
+\draw[->] (v) -- node[above] {$dF_p$} (w);
+\draw[->] (b) -- node[above] {$(dF_p)^*$} (a);
+\draw[->] (p) -- node[above] {$F$} (q);
+\draw[->,dashed] (v) -- (p);
+\draw[->,dashed] (w) -- (q);
+\end{tikzpicture}
+\end{document}

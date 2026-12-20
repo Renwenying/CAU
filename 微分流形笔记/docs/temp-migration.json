@@ -1,0 +1,87 @@
+{
+  "status": "completed for 13 identified conversation temp directories",
+  "remaining_identified_C": [],
+  "directories": [
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifold-notes-dot-20261203",
+      "files": 49,
+      "bytes": 8712160,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-audit-20261201",
+      "files": 228,
+      "bytes": 44682115,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-board-20261130",
+      "files": 259,
+      "bytes": 100852273,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch01-20261130",
+      "files": 112,
+      "bytes": 13965747,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch01-rev-20261201",
+      "files": 137,
+      "bytes": 27738950,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch02-20261201",
+      "files": 178,
+      "bytes": 37631986,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch02-revision-20261202",
+      "files": 165,
+      "bytes": 25997335,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch04",
+      "files": 112,
+      "bytes": 17324129,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch05",
+      "files": 125,
+      "bytes": 57925270,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch06",
+      "files": 116,
+      "bytes": 54957000,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-ch07",
+      "files": 129,
+      "bytes": 63787978,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-review-20261130",
+      "files": 175,
+      "bytes": 36477437,
+      "source_absent": true
+    },
+    {
+      "directory": "D:\\课本\\01数学\\微分流形\\微分流形笔记\\archive\\conversation-temp\\manifolds-terminology-20261201",
+      "files": 62,
+      "bytes": 22910169,
+      "source_absent": true
+    }
+  ],
+  "total_files": 1847,
+  "total_bytes": 512962549,
+  "verification": "Final 10 directories verified SHA256 before and after move; per-directory source manifests retained. First 3 retained with prior inventory."
+}

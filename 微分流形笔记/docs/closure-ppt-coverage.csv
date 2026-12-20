@@ -1,0 +1,189 @@
+﻿source,frame,title,chapter
+PPT\W1-Elementary Topology\ElementaryTopology.tex,1,Motivation: from calculus to topology,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,2,Topological structure,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,3,Closed sets,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,4,Continuous maps between topological spaces,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,5,"Open maps, closed maps, homeomorphisms",1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,6,Subspace topology,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,7,Basis of a topology,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,8,Characterizations of a basis,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,9,Second countability,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,10,First countability,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,11,Hausdorff and normal spaces,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,12,Examples,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,13,Product topology,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,14,Covers and compact spaces,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,15,Compactness: basic properties,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,16,Maps from compact to Hausdorff spaces,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,17,Connected spaces and connected components,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,18,Closure,1
+PPT\W1-Elementary Topology\ElementaryTopology.tex,19,Exercises and further reading,1
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,1,Tensor Bundles over $M$,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,2,Local Bases,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,3,Smooth Tensor Fields and Differential Forms,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,4,Remark: Local Coordinate Expressions,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,5,$\Omega^k(M)$ and $\Omega^*(M)$,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,6,Forms as Maps of Vector Fields,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,7,Pointwise Dependence,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,8,Proof of the Claim,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,9,Tensor Fields as Multilinear Maps; Wedge of 1-Forms,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,10,The Exterior Derivative of a 0-Form,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,11,Theorem: Exterior Differentiation,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,12,The Local Definition of $d$,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,13,Properties of the Local Operator,8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,14,Proof (continued): Verifying (d),8
+PPT\W10-Tensor Fields\微分流形-13-微分形式-Beamer.tex,15,Proof (continued): $d^2 f = 0$,8
+PPT\W2-Manifolds\Manifolds.tex,1,Notations (I),2
+PPT\W2-Manifolds\Manifolds.tex,2,Notations (II),2
+PPT\W2-Manifolds\Manifolds.tex,3,Functions of class $C^k$,2
+PPT\W2-Manifolds\Manifolds.tex,4,Locally Euclidean spaces,2
+PPT\W2-Manifolds\Manifolds.tex,5,Differentiable structure,2
+PPT\W2-Manifolds\Manifolds.tex,6,Differentiable manifolds,2
+PPT\W2-Manifolds\Manifolds.tex,7,Remarks,2
+PPT\W2-Manifolds\Manifolds.tex,8,"Examples (a), (b)",2
+PPT\W2-Manifolds\Manifolds.tex,9,Example (c): the $d$-sphere,2
+PPT\W2-Manifolds\Manifolds.tex,10,"Examples (d), (e)",2
+PPT\W2-Manifolds\Manifolds.tex,11,Example (f): product manifolds,2
+PPT\W2-Manifolds\Manifolds.tex,12,Example (g): projective space $\RP^n$,2
+PPT\W2-Manifolds\Manifolds.tex,13,Example (g): local coordinates on $\RP^n$,2
+PPT\W2-Manifolds\Manifolds.tex,14,$C^\infty$ functions and $C^\infty$ maps,2
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",1,"Covers, refinements and local finiteness",3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",2,Paracompactness,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",3,Proof sketch of the proposition,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",4,An exercise hidden in the proof,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",5,Partition of unity,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",6,Bump functions on $\R^d$,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",7,Existence of partition of unity,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",8,Proof sketch: local bumps,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",9,Proof sketch: normalization and regrouping,3
+"PPT\W3,W4-Partition of Unity\Second Axiom of Countability.tex",10,Corollary: separating a closed set from an open set,3
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",1,Tangent vectors as operators,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",2,Why germs of functions?,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",3,Operations on $\widetilde{\F,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",4,Powers of the ideal $F_m$,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",5,Tangent vectors as derivations,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",6,Two remarks on the definition,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",7,The key isomorphism,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",8,Converse direction,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",9,An exercise hidden in the proof,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",10,A Taylor lemma with integral remainder,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",11,Proof of the Taylor lemma (continued),4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",12,Proof of the theorem: spanning set,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",13,Proof of the theorem: linear independence,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",14,Tangent vectors acting on functions,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",15,Coordinate tangent vectors,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",16,The coordinate basis,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",17,Change of coordinates,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",18,The $C^k$ caveat,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",19,The differential of a map,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",20,Example: the differential of a function,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",21,Jacobian matrix and dual basis,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",22,Chain rule and pullback,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",23,Smooth curves,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",24,Remarks on curves,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",25,A map with vanishing differential is constant,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",26,Tangent and cotangent bundles as sets,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",27,Local trivializations,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",28,The topology on $TM$,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",29,The differentiable structure on $TM$,4
+"PPT\W5,W6-Tangent Spaces\Tangent spaces and bundles.tex",30,Differentials of bundle maps,4
+PPT\W6-Submanifolds\Submanifolds-old.tex,1,Immersions have a local standard form,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,2,Immersions are locally embeddings,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,3,Submersions have a local standard form,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,4,Submersions are open maps,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,5,Two notions of submanifolds,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,6,Immersion submanifold vs.\ regular submanifold,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,7,Regular submanifolds are locally slices,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,8,The constant rank theorem,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,9,Setup of the proof ($\Rightarrow$),5
+PPT\W6-Submanifolds\Submanifolds-old.tex,10,Full rank of the Jacobian,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,11,Extending to a local diffeomorphism,5
+PPT\W6-Submanifolds\Submanifolds-old.tex,12,Conclusion of the proof,5
+PPT\W6-Submanifolds\Submanifolds.tex,1,Maps between manifolds,5
+PPT\W6-Submanifolds\Submanifolds.tex,2,Submanifolds,5
+PPT\W6-Submanifolds\Submanifolds.tex,3,Submanifolds,5
+PPT\W6-Submanifolds\Submanifolds.tex,4,Immersions of the real line into the plane,5
+PPT\W6-Submanifolds\Submanifolds.tex,5,Remarks on diffeomorphisms,5
+PPT\W6-Submanifolds\Submanifolds.tex,6,Examples (1--3),5
+PPT\W6-Submanifolds\Submanifolds.tex,7,Examples (4--6),5
+PPT\W6-Submanifolds\Submanifolds.tex,8,The local normal form for an immersion,5
+PPT\W6-Submanifolds\Submanifolds.tex,9,Proof of the normal form for an immersion (I),5
+PPT\W6-Submanifolds\Submanifolds.tex,10,Proof of the normal form for an immersion (II),5
+PPT\W6-Submanifolds\Submanifolds.tex,11,Proof of the normal form for an immersion (III),5
+PPT\W6-Submanifolds\Submanifolds.tex,12,The local normal form for a submersion,5
+PPT\W6-Submanifolds\Submanifolds.tex,13,Proof of the normal form for a submersion (I),5
+PPT\W6-Submanifolds\Submanifolds.tex,14,Proof of the normal form for a submersion (II),5
+PPT\W6-Submanifolds\Submanifolds.tex,15,The structure theorem,5
+PPT\W6-Submanifolds\Submanifolds.tex,16,Proof: embedding $\Rightarrow$ slice condition,5
+PPT\W6-Submanifolds\Submanifolds.tex,17,Proof: shrinking the neighborhood,5
+PPT\W6-Submanifolds\Submanifolds.tex,18,Proof: slice condition $\Rightarrow$ embedding,5
+PPT\W6-Submanifolds\Submanifolds.tex,19,The constant rank theorem,5
+PPT\W6-Submanifolds\Submanifolds.tex,20,Proof of the constant rank theorem (I),5
+PPT\W6-Submanifolds\Submanifolds.tex,21,Proof of the constant rank theorem (II),5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",1,Hypersurfaces determined by quadratic forms,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",2,"The special linear group $SL(n, \R)$",5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",3,"$SL(n, \R)$: proof",5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",4,A remark on the proof,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",5,Regular Value,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",6,"$T_p S = \ker f_{*,p",5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",7,When a map meets a submanifold transversally,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",8,The transversal intersection theorem,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",9,A Lemma,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",10,Proof of the lemma,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",11,Codimension,5
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",12,Smooth curves on a closed interval,6
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",13,Vector fields along a curve,6
+"PPT\W7-Regular Manifolds, Transversal intersection, Vector fields\W7-Regular submfd, transverse, vf.tex",14,Vector fields on an open subset,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,1,Smooth curves on a closed interval,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,2,Vector fields along a curve,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,3,Vector fields on an open subset,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,4,Three equivalent conditions,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,5,Proof: (a) $\Rightarrow$ (b),6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,6,Proof: (b) $\Rightarrow$ (c) $\Rightarrow$ (a),6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,7,The Lie bracket of two vector fields,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,8,Properties of the Lie bracket,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,9,Integral curves,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,10,Existence and uniqueness: local form,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,11,Reduction to a system of ODEs,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,12,Integral curves: the question,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,13,The ODE system in local coordinates,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,14,Reduction to ODEs,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,15,Proof of uniqueness and maximality,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,16,The transformations $X_t$,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,17,Properties of the flow,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,18,Smooth dependence and (f),6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,19,Proof of (h): shifting the initial point,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,20,Opposite signs: the domain can shrink,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,21,Same sign: the domain of $X_s \circ X_t$ is $\D_{s+t,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,22,Recall (h): shifting the initial point,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,23,Proof of (e): $\D_t$ is open --- setup,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,24,Proof of (e): compactness and induction,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,25,Proof of (g): $X_t$ is a diffeomorphism,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,26,Complete vector fields and 1-parameter groups,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,27,Remark: a simple noncomplete example,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,28,Prop 1.53: straightening out a nonzero vector field,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,29,Proof: the flow map,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,30,Proof: $\sigma$ is non-singular at the origin,6
+PPT\W8-Vector Fields， Integral Curves\9-vector fields-Beamer.tex,31,Proof: the new coordinates,6
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,1,The tensor product,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,2,Identities in $V \otimes W$,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,3,Property 1: the universal mapping property,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,4,Uniqueness and further properties,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,5,"Tensor spaces of type $(r, s)$",7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,6,Multiplication of tensors,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,7,Construction of the exterior algebra,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,8,Alternating multilinear maps,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,9,Exterior algebra: properties (a) and (b),7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,10,Property (c): universal mapping property,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,11,Uniqueness; the case $W = \R$,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,12,Non-singular pairings,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,13,(untitled),7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,14,Multilinear functions and $(\Vrs)^*$,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,15,Pairing of $\Lambda^k(V^*)$ with $\Lambda^k(V)$,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,16,Left multiplication and interior multiplication,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,17,Derivations and anti-derivations,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,18,Interior multiplication is an anti-derivation,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,19,Proof: $i_u$ is an anti-derivation,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,20,Proof (continued): expanding the determinant,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,21,Induced homomorphisms of exterior algebras,7
+PPT\W9-Tensors Products\10-Tensor-Products-Beamer.tex,22,Tensor bundles and exterior bundles,8

@@ -1,0 +1,24 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{fonts.tex}
+\usetikzlibrary{arrows.meta,calc}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\small,line width=.6pt]
+\coordinate (O) at (0,0);
+\coordinate (A) at (5,0);
+\coordinate (B) at (0,3.6);
+\fill[black!3] (O)--(A)--(B)--cycle;
+\draw[->] (O)--node[below=5pt] {$+\delta_2^2(t)=(t,0)$} (A);
+\draw[->] (A)--node[above right=2pt] {$+\delta_0^2(t)=(1-t,t)$} (B);
+\draw[->,dashed] (O)--node[left=5pt,align=center] {$-\delta_1^2$\\[3pt] $\delta_1^2(t)=(0,t)$} (B);
+\fill (O) circle (1.4pt) (A) circle (1.4pt) (B) circle (1.4pt);
+\node[below left=2pt] at (O) {$v_0=(0,0)$};
+\node[below right=2pt] at (A) {$v_1=(1,0)$};
+\node[above=3pt] at (B) {$v_2=(0,1)$};
+\node[align=center] at (2,.95) {$\Delta^2$\\[5pt] $dx\wedge dy$};
+\node[anchor=west,align=left] at (6,2.8) {$\partial\Delta^2=\delta_0^2-\delta_1^2+\delta_2^2$};
+\node[anchor=west,align=left] at (6,1.8) {$\partial^2\Delta^2$\\[6pt]
+  $=(v_2-v_1)-(v_2-v_0)+(v_1-v_0)$\\[6pt] $=0$};
+\node[anchor=west,align=left] at (6,.3) {Arrows show the parameter directions.\\[4pt]
+The dashed face has coefficient $-1$.};
+\end{tikzpicture}
+\end{document}

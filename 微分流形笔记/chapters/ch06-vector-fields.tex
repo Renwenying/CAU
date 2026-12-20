@@ -1,0 +1,782 @@
+﻿\chapter{Vector Fields, Integral Curves and Flows}\label{ch06-vector-fields}
+
+\noindent\textbf{本章导读。}
+切丛使“在流形每一点选取一个切向量，并让它光滑变化”成为严格定义。这就是 smooth vector field（光滑向量场，课堂也称“光滑切向量场”）。
+本章先从截面和局部坐标两方面刻画它，再研究 Lie bracket（李括号）和 integral curve（积分曲线）。
+积分曲线将逐点的方向信息变成随时间运动的轨迹；把初始点也作为变量，就得到 flow（流）。最后利用流构造新的局部坐标系，把非零向量场局部拉直。
+
+\noindent\textbf{课堂顺序说明与材料对照。}
+手写笔记第 95 页下半至第 110 页、W7 的向量场部分及 W8 是本章的直接材料。
+11 月 4 日讲闭区间上的光滑曲线、沿曲线的向量场、截面、函数模及光滑性的三个判据；课后答疑区分 $Xh$ 与映射复合。
+11 月 6 日讲李括号、李代数、积分曲线的坐标方程、局部存在唯一性、最大生存时间和流的性质。
+11 月 11 日继续完备性、单参数变换群及局部拉直，第二份记录的前八分钟补完证明；后续张量积归入下一章。
+正文把局部 ODE 工具先集中说明，再依次证明最大性、时间平移和流的性质，避免循环使用结论。
+课堂留作练习的计算保留题目与解答；教材补充与课堂证明的范围在章末说明。
+
+\begin{keyidea}{知识地图}
+切丛截面 $\longleftrightarrow$ 光滑坐标系数 $\longleftrightarrow$ 作用于局部光滑函数的导子。
+导子的交换子给出李括号；积分曲线在坐标中满足 ODE。
+局部存在唯一性和光滑依赖 $\longrightarrow$ 最大积分曲线 $\longrightarrow$ 局部流与定义域
+$\longrightarrow$ 完备流及单参数变换群。
+从横截小片出发的一族积分曲线，加上逆函数定理，给出局部拉直。
+\end{keyidea}
+
+\section{Smooth Curves and Vector Fields}\label{ch06-sec01-fields}
+\subsection{Closed intervals and lifts to the tangent bundle}\label{ch06-sec01-subsec-curves}
+本章默认流形无边界且光滑，$\pi:TM\to M$ 为自然投影。闭区间只作为参数域，不在此引入带边界流形的一般理论。
+
+\Needspace{10\baselineskip}
+\begin{definition}[Smooth curves on an interval]\label{ch06-sec01-def-curve}
+A curve $\sigma:I\to M$ on an open interval is smooth if it is a smooth map.
+For $a<b$, a curve $\sigma:[a,b]\to M$ is smooth if it is the restriction of a smooth map
+$\widetilde\sigma:(a-\varepsilon,b+\varepsilon)\to M$ for some $\varepsilon>0$.
+Its velocity is $\dot\sigma(t)=d\sigma_t(\partial/\partial t)$, using an extension at the endpoints.
+A continuous curve on $[a,b]$ is piecewise smooth if a finite subdivision makes each restricted curve smooth.
+\end{definition}
+smooth curve（光滑曲线）包含参数的选择；“像是同一条线”不能代替两个参数曲线相同。
+开区间上速度用切映射定义，闭区间端点则借助延拓。端点速度不依赖延拓：两次延拓在 $[a,b]$ 内相同，
+在端点附近选同一组局部坐标，其各分量导数的单侧极限相同，且延拓导数连续，所以端点导数一致。
+这里只要求\emph{存在}一个正的 $\varepsilon$，没有要求任意大的延拓区间。分段光滑曲线在分点允许左右速度不同。
+
+\Needspace{10\baselineskip}
+\begin{definition}[Vector fields along a curve]\label{ch06-sec01-def-along}
+Let $\sigma:I\to M$ be a smooth curve. A smooth vector field along $\sigma$ is a smooth map
+$V:I\to TM$ such that $\pi\circ V=\sigma$, equivalently $V(t)\in T_{\sigma(t)}M$ for every $t$.
+For a closed interval, smoothness of $V$ is understood by extension to an open interval.
+The velocity $\dot\sigma$ is a vector field along $\sigma$.
+\end{definition}
+这是课堂所谓 lift（提升）：先用 $V$ 走到切丛，再投影回底流形，结果与直接用 $\sigma$ 相同。
+用等式 $\pi\circ V=\sigma$ 表达交换图，既保留每个向量的基点，也表达整族向量的光滑性。
+在局部坐标 $(x^1,\ldots,x^n)$ 中，$V(t)=\sum_i v^i(t)(\partial/\partial x^i)_{\sigma(t)}$，光滑性等价于各 $v^i$ 光滑。
+一般的 $V$ 不必等于速度，也不必与速度平行；曲线自交时，相同像点在不同时刻可以携带不同向量。
+
+\Needspace{10\baselineskip}
+\begin{example}[A field along a curve need not come from an ambient field]\label{ch06-sec01-ex-along}
+On $M=\R$, let $\sigma(t)=t^3$ and $V(t)=\dot\sigma(t)=3t^2\partial_x|_{t^3}$.
+This is a smooth field along $\sigma$, but there is no smooth vector field near $0\in\R$ whose restriction along $\sigma$ equals $V$.
+\end{example}
+\begin{proof}
+若环境场为 $a(x)\partial_x$，则必须满足 $a(t^3)=3t^2$，因而 $a(x)=3|x|^{2/3}$。
+这个系数在 $0$ 不可微。沿参数的光滑性不能直接变成沿像集坐标的光滑性。
+\end{proof}
+这是 Warner 1.51--1.52 的教材对读补充。若曲线在指定参数处为浸入，则在该参数的小区间内有局部延拓：
+由浸入标准形把曲线写成 $t\mapsto(t,0,\ldots,0)$，再把向量场各光滑系数沿其余坐标作常值延拓即可。
+这里只断言局部延拓；不能据此消除整条曲线自交时的相容性要求。
+
+\subsection{Sections, modules and action on functions}\label{ch06-sec01-subsec-sections}
+\Needspace{10\baselineskip}
+\begin{definition}[Smooth vector fields on an open set]\label{ch06-sec01-def-section}
+Let $U\subset M$ be open. A smooth vector field on $U$ is a smooth map $X:U\to TM$ satisfying
+$\pi\circ X=\iota_U$, where $\iota_U:U\hookrightarrow M$ is inclusion.
+The set of these fields is denoted by $\mathfrak X(U)=\Gamma(U;TM)$.
+Equivalently, $X$ is a smooth section of $TM|_U\to U$.
+For $f\in C^\infty(V)$ and open $V\subset U$, define $(Xf)(p)=X_p(f)$ for $p\in V$.
+\end{definition}
+section（截面）的课堂直觉是“每个基点上选一个向量”，类似函数图像在每一点选一个高度。
+投影必须返回原来的基点。严格写到 $M$ 的等式应为 $\iota_U$；把切丛限制到 $U$ 后才写 $\operatorname{id}_U$。
+手写笔记使用正确的包含关系 $\Gamma(U;TM)\subset C^\infty(U,TM)$：一般光滑映射未必满足截面条件。
+
+\begin{noteattention}
+11 月 4 日答疑中的 $Xh$ 是\emph{作用}，不是 $X\circ h$ 或 $h\circ X$。
+这里 $h:V\to\R$，$X:U\to TM$；在每个 $p\in V$，先取切向量 $X_p\in T_pM$，再让导子 $X_p$ 作用于 $h$ 的函数芽，得到实数。
+于是 $Xh:V\to\R$。这也解释了李括号中 $X(Yh)$ 的类型。
+\end{noteattention}
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Module structure]\label{ch06-sec01-prop-module}
+The set $\mathfrak X(U)$ is a real vector space and a module over the commutative ring $C^\infty(U)$, with
+$(X+Y)_p=X_p+Y_p$ and $(fX)_p=f(p)X_p$.
+For every local smooth function $h$, $X(hk)=hXk+kXh$ and $X$ is real linear in $h$.
+\end{proposition}
+\begin{proof}
+在同一点的切空间内可相加和数乘。用切丛局部平凡化表示，若 $X,Y$ 的系数分别为 $a^i,b^i$，
+则 $X+Y$ 与 $fX$ 的系数为 $a^i+b^i$ 与 $fa^i$，仍光滑。模的分配律、结合律和单位律逐点归结为切空间内的相应运算。
+作用于函数的线性及乘积法则，则在每个 $p$ 直接由切向量作为点处导子的性质得到。
+\end{proof}
+这里 module（模）把向量空间的系数域推广为系数环。
+\teacheremphasis $C^\infty(U)$ 是函数环，通常不是域：有零点的非零函数没有乘法逆元。
+数乘 $fX$ 是在每个点用不同的实数 $f(p)$ 伸缩 $X_p$；不能把 $f$ 当成一个固定常数。
+
+\subsection{Three tests for smoothness}\label{ch06-sec01-subsec-tests}
+\Needspace{12\baselineskip}
+\begin{theorem}[Equivalent descriptions of smoothness]\label{ch06-sec01-thm-tests}
+Let $X:U\to TM$ be a set-theoretic section. The following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $X$ is smooth.
+\item In every local coordinate system $(V,x)$ with $V\subset U$, the coefficients in
+$X|_V=\sum_{i=1}^n a^i\partial/\partial x^i$ are smooth functions on $V$.
+\item For every open $V\subset U$ and every $h\in C^\infty(V)$, the function $Xh$ is smooth on $V$.
+\end{enumerate}
+In (b), it suffices to use a covering by local coordinate systems.
+\end{theorem}
+\begin{proof}
+取 $(V,\varphi)$，写 $u=\varphi(q)$。切丛相应的局部平凡化记为 $\Phi$，则
+\begin{equation}\label{ch06-sec01-eq-trivialization}
+ \Phi\circ X\circ\varphi^{-1}(u)
+ =\bigl(u,a^1(\varphi^{-1}(u)),\ldots,a^n(\varphi^{-1}(u))\bigr).
+\end{equation}
+光滑映射的坐标定义表明，这个表达式光滑，当且仅当所有 $a^i\circ\varphi^{-1}$ 光滑，也就是 $a^i$ 在 $V$ 上光滑。
+因此 (a) 与 (b) 等价，且逐点有一组局部坐标系即可检验。
+
+若 (b) 成立，在任意局部坐标系中有
+\begin{equation}\label{ch06-sec01-eq-action}
+ Xh=\sum_i a^i\frac{\partial h}{\partial x^i},\qquad
+ \frac{\partial h}{\partial x^i}(q)
+ =\frac{\partial(h\circ\varphi^{-1})}{\partial u^i}(\varphi(q)).
+\end{equation}
+右侧每项均光滑，光滑性又是局部性质，故得到 (c)。反过来，在 (c) 中取局部测试函数 $h=x^i$，得到
+$a^i=Xx^i\in C^\infty(V)$，从而得到 (b)。
+\end{proof}
+课堂反复区分系数的自变量：$a^i$ 是流形开集 $V$ 上的函数，$a^i\circ\varphi^{-1}$ 才是欧氏开集上的函数。
+检验条件必须允许\emph{局部}光滑函数，才能直接取坐标函数；不能先假设所有坐标函数都能在整个 $U$ 上定义。
+
+\section{The Lie Bracket}\label{ch06-sec02-bracket}
+\subsection{The commutator is a vector field}\label{ch06-sec02-subsec-commutator}
+\Needspace{10\baselineskip}
+\begin{definition}[Lie bracket]\label{ch06-sec02-def-bracket}
+For $X,Y\in\mathfrak X(U)$, their Lie bracket is defined by
+$[X,Y]_p(h)=X_p(Yh)-Y_p(Xh)$ for every germ of a smooth function $h$ at $p$.
+Equivalently, $[X,Y]h=X(Yh)-Y(Xh)$.
+\end{definition}
+这个定义需要先确认右侧确实是点处的一阶导子，而不仅是一个对函数的运算。
+单独的 $XY$ 一般是二阶算子；相减会抵消二阶部分。
+课件把李括号解释为相应流的不交换程度；在本章的严格计算中，先以 $X(Yh)-Y(Xh)$ 表达两个微分作用次序的差别。
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Well-definedness and coordinate expression]\label{ch06-sec02-prop-coordinate}
+The definition gives a smooth vector field. If
+$X=\sum_i a^i\partial_{x^i}$ and $Y=\sum_i b^i\partial_{x^i}$, then
+\begin{equation}\label{ch06-sec02-eq-coordinate}
+ [X,Y]=\sum_j\left(\sum_i
+ a^i\frac{\partial b^j}{\partial x^i}
+ -b^i\frac{\partial a^j}{\partial x^i}\right)\frac{\partial}{\partial x^j}.
+\end{equation}
+In particular, $[\partial_{x^i},\partial_{x^j}]=0$.
+\end{proposition}
+\begin{proof}
+若两个函数代表在 $p$ 附近相同，它们经 $X,Y$ 作用后也在该邻域相同，所以定义只依赖函数芽，且对 $h$ 实线性。
+记右侧为 $D_ph$。对乘积展开，
+\[
+ X(Y(hk))=X(h)Y(k)+hX(Yk)+X(k)Y(h)+kX(Yh).
+\]
+交换 $X,Y$ 后相减，交叉项两两抵消，得到
+$D_p(hk)=h(p)D_pk+k(p)D_ph$。故 $D_p\in T_pM$。
+又因 $Yh,Xh$ 光滑，$X(Yh)-Y(Xh)$ 光滑，由\cref{ch06-sec01-thm-tests} 得到场的光滑性。
+
+在坐标中继续展开 $X(Yh)$：它等于
+$\sum_{i,j}a^i(\partial_i b^j)\partial_jh+\sum_{i,j}a^ib^j\partial_i\partial_jh$。
+交换 $X,Y$ 后，第二组求和交换指标，并利用光滑函数混合偏导可交换而抵消。
+剩余一阶项就是\cref{ch06-sec02-eq-coordinate}，取常系数坐标场便得最后一项。
+\end{proof}
+
+\subsection{Algebraic identities and classroom computations}\label{ch06-sec02-subsec-identities}
+\Needspace{12\baselineskip}
+\begin{theorem}[Bracket identities]\label{ch06-sec02-thm-identities}
+The bracket is real bilinear and skew-symmetric. For smooth functions $f,g$,
+\begin{equation}\label{ch06-sec02-eq-leibniz}
+ [fX,gY]=fg[X,Y]+f(Xg)Y-g(Yf)X.
+\end{equation}
+It satisfies the Jacobi identity
+\begin{equation}\label{ch06-sec02-eq-jacobi}
+ [[X,Y],Z]+[[Y,Z],X]+[[Z,X],Y]=0.
+\end{equation}
+\end{theorem}
+\begin{proof}
+实双线性由算子加法与常数数乘的分配律得到，交换 $X,Y$ 则使定义改变符号。
+对任意局部光滑函数 $h$，逐项使用导子乘积法则：
+\[
+ [fX,gY]h=f(Xg)Yh+fgX(Yh)-g(Yf)Xh-gfY(Xh),
+\]
+合并中间两项即得\cref{ch06-sec02-eq-leibniz}。课堂给出的另一种算法是在局部坐标中逐项计算：
+\begin{equation}\label{ch06-sec02-eq-monomial}
+ [a\partial_i,b\partial_j]
+ =a(\partial_i b)\partial_j-b(\partial_j a)\partial_i.
+\end{equation}
+然后按\emph{实}双线性对所有 $i,j$ 求和。这里 $a,b$ 是函数，不能移出括号而忘掉导数项。
+
+Jacobi 恒等式按课堂允许的测试函数方法完整展开。把连续作用记为 $XYZh=X(Y(Zh))$，则
+\[
+\begin{aligned}
+ \relax [[X,Y],Z]h&=XYZh-YXZh-ZXYh+ZYXh,\\
+ [[Y,Z],X]h&=YZXh-ZYXh-XYZh+XZYh,\\
+ [[Z,X],Y]h&=ZXYh-XZYh-YZXh+YXZh.
+\end{aligned}
+\]
+每个有序三重作用恰出现两次且符号相反，相加得零。对所有 $h$ 都成立，故每一点的导子为零，即得恒等式。
+若改用单项坐标场，$[[a\partial_i,b\partial_j],c\partial_k]$ 为
+\[
+ ab_i c_j\partial_k-b a_j c_i\partial_k
+ -c(a_kb_i+ab_{ik})\partial_j+c(b_ka_j+ba_{jk})\partial_i,
+\]
+其中下标表示偏导。再作 $(a,i)\mapsto(b,j)\mapsto(c,k)$ 的两次轮换，
+一阶系数乘积项成对抵消，二阶项利用混合偏导交换抵消。这也补全课堂对坐标算法的提示。
+\end{proof}
+\teacheremphasis 11 月 6 日将函数系数公式与 Jacobi 计算留作练习，并说明既可按单项坐标场展开，也可作用在任意函数上展开。
+上面的两种算法都保留了函数系数参与求导这一点。
+
+\Needspace{10\baselineskip}
+\begin{definition}[Lie algebra]\label{ch06-sec02-def-lie}
+A real Lie algebra is a real vector space $\mathfrak g$ with a real bilinear bracket
+$[\ ,\ ]:\mathfrak g\times\mathfrak g\to\mathfrak g$ which is skew-symmetric and satisfies the Jacobi identity.
+\end{definition}
+
+Lie algebra（李代数）只要求给定向量空间及满足这些性质的括号，不要求先给出一个 Lie 群。
+
+\Needspace{10\baselineskip}
+\begin{corollary}[The Lie algebra of vector fields]\label{ch06-sec02-cor-lie}
+The pair $(\mathfrak X(U),[\ ,\ ])$ is a real Lie algebra.
+Its bracket is generally not bilinear over $C^\infty(U)$.
+\end{corollary}
+\begin{proof}
+封闭性与三条代数性质已证。取 $\R^2$ 上的 $X=\partial_x$、$Y=\partial_y$，则
+$[X,xY]=Y$，但 $x[X,Y]=0$，所以不是函数环上的双线性运算。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[Matrix commutators]\label{ch06-sec02-ex-matrices}
+On $M_n(\R)$, define $[A,B]=AB-BA$. This makes the vector space into the Lie algebra
+$\mathfrak{gl}(n,\R)$. It is distinct from the group $GL(n,\R)$ of invertible matrices.
+\end{example}
+\begin{proof}
+矩阵乘法的分配律给出双线性，相减给出反对称性。第一项
+$[[A,B],C]=ABC-BAC-CAB+CBA$；另两项作轮换后相加，六种有序乘积各以相反符号出现一次，故满足 Jacobi 恒等式。
+这里使用乘法的结合律，未使用可交换性。矩阵不要求可逆，故集合是所有矩阵构成的线性空间。
+\end{proof}
+
+\section{Integral Curves and the Local ODE Theorem}\label{ch06-sec03-integral}
+\subsection{The coordinate initial value problem}\label{ch06-sec03-subsec-ode}
+\Needspace{10\baselineskip}
+\begin{definition}[Integral curve]\label{ch06-sec03-def-integral}
+Let $X\in\mathfrak X(M)$. An integral curve of $X$ is a smooth curve $\sigma:I\to M$ on an open interval such that
+$\dot\sigma(t)=X_{\sigma(t)}$ for all $t\in I$.
+It passes through $p$ at time $t_0$ if $\sigma(t_0)=p$.
+\end{definition}
+课堂把向量场想成逐点规定的运动方向和速度；积分曲线必须服从\emph{指定的同一个}场。
+仅有轨迹的方向相同不够，因为参数速度也被方程固定。通过 $p$ 的时间可以平移到零。
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Coordinate equations]\label{ch06-sec03-prop-coordinate}
+In local coordinates $\varphi=(x^1,\ldots,x^n)$, write $X=\sum_i a^i\partial_{x^i}$.
+Wherever $\sigma(t)\in U$, put $u(t)=\varphi(\sigma(t))$.
+Then $\sigma$ is an integral curve precisely when
+\begin{equation}\label{ch06-sec03-eq-ode}
+ \frac{du^i}{dt}=a^i(\varphi^{-1}(u(t))),\quad i=1,\ldots,n,
+ \qquad u(t_0)=\varphi(p).
+\end{equation}
+\end{proposition}
+\begin{proof}
+由切映射的定义，把 $\dot\sigma(t)$ 作用在 $x^i$ 上，所得系数为
+$\frac d{dt}(x^i\circ\sigma)(t)$。所以
+\[
+ \dot\sigma(t)=\sum_i\frac d{dt}(x^i\circ\sigma)(t)\,
+ \partial_{x^i}|_{\sigma(t)},\qquad
+ X_{\sigma(t)}=\sum_i a^i(\sigma(t))\partial_{x^i}|_{\sigma(t)}.
+\]
+同一点的坐标基线性无关，因此两个向量相等当且仅当所有系数相等。
+再用 $\sigma(t)=\varphi^{-1}(u(t))$ 改写右侧，初值用 $\varphi$ 映过去，便得到所述方程。
+逆向计算则恢复原来的切向量等式。
+\end{proof}
+若局部坐标以 $p$ 为中心，初值是 $u(t_0)=0$。这一般是非线性自治 ODE，不能因为写成一阶形式便当成线性方程。
+局部坐标窗口中的解离开 $\varphi(U)$，只说明该窗口不够用，不能据此断定流形上的积分曲线已经到达最大生存时间。
+
+\subsection{A common time interval and smooth dependence}\label{ch06-sec03-subsec-dependence}
+\Needspace{12\baselineskip}
+\begin{theorem}[Local existence, uniqueness and smooth dependence]\label{ch06-sec03-thm-local}
+Let $A:O\to\R^n$ be smooth on an open set and let $z_0\in O$.
+There exist a neighborhood $B$ of $z_0$, $\varepsilon>0$, and a smooth map
+$F:(-\varepsilon,\varepsilon)\times B\to O$ satisfying
+$F(0,z)=z$ and $\partial_tF(t,z)=A(F(t,z))$.
+Solutions with the same initial value agree wherever both are defined on their common interval.
+Consequently, every $p\in M$ has a neighborhood $V$ on which the integral curves of $X$ have a common time interval and depend smoothly on $(t,q)$.
+\end{theorem}
+课堂以常微分方程的存在唯一性和光滑依赖定理作为工具，特别解释了“uniform”的含义：
+同一邻域内的\emph{所有}初始点共享一个固定的时间区间，而不仅是每点各有一个可能越来越短的时间。
+下面给出分析工具的补充证明，供重新学习时追溯；并非将该推导归为老师已讲内容。
+\todo{待核对：ODE 工具定理的分析证明是否要求掌握？转写明确调用该定理，未记录其考试要求。}
+\begin{proof}
+平移设 $z_0=0$，取闭球 $\overline B_{2r}\subset O$，令其中 $|A|\leq K$、$\|DA\|\leq L$。
+取 $\varepsilon>0$ 使 $\varepsilon K<r/2$ 且 $\varepsilon L<1/2$。对任意 $z\in B_r$，在
+$E=C([-\varepsilon,\varepsilon],\overline B_{2r})$ 上考虑
+\[
+ (T_zu)(t)=z+\int_0^t A(u(s))\,ds.
+\]
+该空间以一致范数为完备度量空间；上式保持在球内，且
+$\|T_zu-T_zv\|_\infty\leq\varepsilon L\|u-v\|_\infty$。
+从常值函数开始迭代，相邻两次的差形成公比至多 $\varepsilon L$ 的几何估计，故一致收敛到唯一不动点 $u_z$。
+积分方程给出 $u_z'=A(u_z)$ 和初值。这同时给出了统一的时间区间。
+其他局部解先缩到同一小球与短区间，再由相同的压缩估计相等；反复沿交区间使用该论证，就得到局部唯一性。
+
+两个初值的积分方程相减，得
+$\|u_z-u_w\|_\infty\leq |z-w|/(1-\varepsilon L)$，因此先有连续依赖。
+对初值的一阶变分解线性积分方程
+\begin{equation}\label{ch06-sec03-eq-variation}
+ J_z(t)=I+\int_0^t DA(u_z(s))J_z(s)\,ds.
+\end{equation}
+其右侧关于 $J$ 的线性部分范数小于 $1/2$，所以同样的迭代给出唯一解，且该解随 $z$ 连续。
+令 $\Delta=u_{z+h}-u_z$。在紧球上 $DA$ 一致连续，故
+$A(u_z+\Delta)-A(u_z)-DA(u_z)\Delta=o(|h|)$，余量关于 $t$ 一致。
+从两条积分方程相减，再减去 $J_zh$，得到
+$\|\Delta-J_zh\|_\infty\leq\varepsilon L\|\Delta-J_zh\|_\infty+o(|h|)$。
+移项便得 $D_zu_z=J_z$。
+
+更高阶初值导数逐次满足同型的线性积分方程：未知最高阶导数只出现在 $DA(u_z)$ 乘该导数的一项中，
+其余项由 $A$ 的高阶导数及已取得的较低阶变分组成。该线性部分仍有范数小于 $1/2$，
+因此以相同的差商余量估计归纳得到各阶导数的存在与连续性。
+最后 $\partial_tu_z=A(u_z)$ 给出全部时间导数及混合导数，故 $F(t,z)=u_z(t)$ 联合光滑。
+把欧氏结论通过局部坐标系拉回流形，再缩小 $V$，得到最后一项。一般初始时刻用 $t-t_0$ 替换 $t$。
+\end{proof}
+
+\Needspace{17\baselineskip}
+\section{Maximal Integral Curves}\label{ch06-sec04-maximal}
+\subsection{Uniqueness by an open and closed set}\label{ch06-sec04-subsec-unique}
+\Needspace{10\baselineskip}
+\begin{lemma}[Uniqueness on overlapping intervals]\label{ch06-sec04-lem-unique}
+Let $\alpha:I\to M$ and $\beta:J\to M$ be integral curves of the same smooth field.
+If $t_0\in I\cap J$ and $\alpha(t_0)=\beta(t_0)$, then $\alpha(t)=\beta(t)$ for every $t\in I\cap J$.
+\end{lemma}
+\begin{proof}
+依课堂取 $K=\{t\in I\cap J:\alpha(t)=\beta(t)\}$，其中 $t_0\in K$。
+任取 $s\in K$，在公共点附近选局部坐标，用\cref{ch06-sec03-thm-local} 的唯一性得到 $s$ 的一个小区间仍包含在 $K$ 中，故 $K$ 相对开。
+若 $t_j\in K$ 且 $t_j\to s\in I\cap J$，连续性使两列像的极限分别为 $\alpha(s)$、$\beta(s)$；
+由于流形 Hausdorff，极限唯一，故两者相等，$s\in K$。参数空间是实区间，序列判据给出 $K$ 相对闭。
+交区间 $I\cap J$ 连通，非空的既开又闭子集只能是全体，故结论成立。
+\end{proof}
+这里既使用了局部 ODE 唯一性，也使用了参数\emph{区间}的连通性；不能把整个证明缩成“在初始点相等，所以处处相等”。
+
+\subsection{Pasting all solutions and shifting time}\label{ch06-sec04-subsec-pasting}
+\Needspace{12\baselineskip}
+\begin{theorem}[The maximal integral curve]\label{ch06-sec04-thm-maximal}
+For every $p\in M$ there is a unique maximal integral curve
+$\gamma_p:I_p=(a(p),b(p))\to M$ with $0\in I_p$ and $\gamma_p(0)=p$.
+The endpoints may be infinite. If $\mu:J\to M$ is any integral curve with $0\in J$ and $\mu(0)=p$,
+then $J\subset I_p$ and $\mu=\gamma_p|_J$.
+\end{theorem}
+\begin{proof}
+将所有满足零时初值 $p$ 的积分曲线的开定义区间取并，记为 $I_p$。
+局部存在性保证它非空；这些区间都含零，因此它们的并仍是含零的开区间，可以写成 $(a(p),b(p))$。
+对 $t\in I_p$，选一条包含该时刻的解，规定 $\gamma_p(t)$ 为该解的值。
+任意两条这样的解在交区间含零，由\cref{ch06-sec04-lem-unique} 一致，故定义无歧义。
+在每个时刻附近，拼出的曲线等于原来的一条光滑积分曲线，因此整体光滑且满足方程。
+任何其他解的定义区间已被纳入这个并集；同一唯一性引理说明它就是限制。最后这一性质也排除了两个不同的最大解。
+\end{proof}
+maximal lifetime（最大生存时间）指整个开区间 $I_p$，不是仅指正向端点 $b(p)$。
+端点有限时通常不能补上端点；最大不表示有一个最长的闭区间。
+
+\Needspace{10\baselineskip}
+\begin{lemma}[Time shift and maximality]\label{ch06-sec04-lem-shift}
+If $t\in I_p$ and $q=\gamma_p(t)$, then
+\begin{equation}\label{ch06-sec04-eq-shift}
+ I_q=I_p-t,\qquad \gamma_q(s)=\gamma_p(t+s)\quad(s\in I_q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+平移曲线 $s\mapsto\gamma_p(t+s)$ 定义在 $I_p-t$，零时经过 $q$ 且满足同一积分方程，
+故最大性给出 $I_p-t\subset I_q$ 及相应的值相等。
+尤其 $-t\in I_q$ 且 $\gamma_q(-t)=p$。再以 $q$ 为初点、时间 $-t$ 使用刚得到的包含，得
+$I_q+t\subset I_p$。两个包含合起来就是区间相等，值的等式也随之得到。
+\end{proof}
+这一步补全 11 月 6 日课末提示的构造，是随后复合定义域与逆流证明的共同依据。
+“时间平移”只改变初始时刻，不把向量场换成另一个场。
+
+\Needspace{17\baselineskip}
+\section{Local Flows and Their Domains}\label{ch06-sec05-flow}
+\subsection{Definitions and the flow theorem}\label{ch06-sec05-subsec-theorem}
+\Needspace{10\baselineskip}
+\begin{definition}[Maximal flow and time domains]\label{ch06-sec05-def-flow}
+For a smooth vector field $X$, set
+\begin{equation}\label{ch06-sec05-eq-domain}
+ \Omega=\{(t,p)\in\R\times M:t\in I_p\},\quad
+ D_t=\{p\in M:t\in I_p\},\quad X_t(p)=\gamma_p(t).
+\end{equation}
+The map $\Phi:\Omega\to M$, $\Phi(t,p)=X_t(p)$, is the maximal flow of $X$.
+The maps $X_t$ form its local one-parameter group of transformations.
+\end{definition}
+固定 $p$ 看时间得到积分曲线，固定 $t$ 看所有能存活到该时刻的初始点，就得到 $D_t$ 和流映射 $X_t$。
+老师在 11 月 6 日称 $X_t$ 为 translation map，并解释为“把点推动 $t$ 个时刻”，可称平移映射或流映射；
+它不一定是欧氏空间的平移。局部单参数变换群中的“局部”包含定义域限制，不能先当成整个 $M$ 上的群作用。
+
+\Needspace{15\baselineskip}
+\begin{theorem}[Properties of the maximal flow]\label{ch06-sec05-thm-flow}
+For every smooth vector field $X$, the following hold:
+\begin{enumerate}[label=(\alph*)]
+\item Every $p$ has a neighborhood $V$ and $\varepsilon>0$ such that
+$(-\varepsilon,\varepsilon)\times V\subset\Omega$ and $\Phi$ is smooth there.
+\item Each $D_t$ is open, $D_0=M$, and $\bigcup_{t>0}D_t=M=\bigcup_{t<0}D_t$.
+\item The set $\Omega$ is open in $\R\times M$ and $\Phi$ is smooth.
+\item $X_t:D_t\to D_{-t}$ is a diffeomorphism with inverse $X_{-t}$.
+\item The exact composition domain and the composition law are
+\begin{equation}\label{ch06-sec05-eq-composition}
+ \operatorname{Dom}(X_s\circ X_t)=D_t\cap D_{s+t},\qquad
+ (X_s\circ X_t)(p)=X_{s+t}(p).
+\end{equation}
+If $st\geq0$, this domain equals $D_{s+t}$. For opposite signs the inclusion may be strict.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) 是\cref{ch06-sec03-thm-local} 的流形版本。
+对任意 $p$，$I_p$ 包含零的一个开邻域，故既含正时间又含负时间；由此得到 (b) 中两项并集及 $D_0=M$。
+
+先独立证明 $D_t$ 开且 $X_t$ 光滑。$t=0$ 时为恒等映射。设 $t\ne0$，$p\in D_t$，曲线在连接 $0,t$ 的闭时间段上的像是紧集。
+沿该像取 (a) 的有限个邻域 $V_i$，相应共同时间下界可取为正数 $\varepsilon=\min_i\varepsilon_i$。
+令 $W=\bigcup_iV_i$，则 $\Phi$ 在 $(-\varepsilon,\varepsilon)\times W$ 上光滑：各片的局部解由唯一性相容。
+取整数 $n$ 使 $|h|=|t|/n<\varepsilon$，记 $T=X_h|_W$，并递归取
+\[
+ W_0=W,\qquad W_{j+1}=W\cap T^{-1}(W_j),\quad j=0,\ldots,n-1.
+\]
+它们均为开集。因为 $\gamma_p(0),\gamma_p(h),\ldots,\gamma_p(t)$ 都在 $W$，故 $p\in W_n$。
+对 $q\in W_n$，可连续作 $n$ 次短时流；由\cref{ch06-sec04-lem-shift}，这些短段属于同一条最大积分曲线，
+于是 $W_n\subset D_t$ 且 $X_t|_{W_n}=T^n|_{W_n}$ 光滑。
+这说明 $D_t$ 在每个点附近开，且 $X_t$ 在其上光滑。此论证没有预先假设 $X_t$ 已经光滑。
+
+再证明 (c)。任取 $(t_0,p)\in\Omega$，设 $q=X_{t_0}(p)$。
+在 $q$ 附近取 (a) 中的 $V,\varepsilon$，利用已证的 $D_{t_0}$ 开及 $X_{t_0}$ 连续，
+取 $p$ 的开邻域 $U\subset D_{t_0}$ 使 $X_{t_0}(U)\subset V$。
+时间平移引理保证 $(t_0-\varepsilon,t_0+\varepsilon)\times U\subset\Omega$，并给出
+$\Phi(t,r)=\Phi(t-t_0,X_{t_0}(r))$。右侧用的是零时附近的光滑映射，故联合光滑，且这个矩形邻域同时证明 $\Omega$ 开。
+
+由\cref{ch06-sec04-lem-shift}，$q=X_t(p)$ 时 $-t\in I_q$，且 $X_{-t}(q)=p$。
+反过来从 $q\in D_{-t}$ 出发也得到对应的 $p\in D_t$。
+所以 $X_t$ 为双射，逆映射正是已证光滑的 $X_{-t}$，得到 (d)。
+
+最后，复合可定义当且仅当 $p\in D_t$ 且 $s\in I_{X_t(p)}$。
+时间平移引理把第二个条件改写为 $s+t\in I_p$，恰得 (e) 的定义域等式和流值等式。
+若 $s,t$ 同号或一个为零，则 $t$ 位于 $0$ 与 $s+t$ 之间；只要 $s+t\in I_p$，区间性就保证 $t\in I_p$。
+因此该情形定义域等于 $D_{s+t}$。异号严格包含由下一例给出。
+\end{proof}
+课堂用“能先前进一分钟再退回一分钟的店，必须先能活过那一分钟”解释定义域。
+复合的值虽回到原点，复合仍不能作用于未能存活到中间时刻的初始点。
+W8 的 $D$--$H$ 各项在上面全部保留，并补出了总定义域 $\Omega$ 的联合光滑性。
+
+\Needspace{10\baselineskip}
+\begin{remark}[Time slices and point slices]\label{ch06-sec05-rem-slices}
+The set $I_p$ is a time interval associated with a fixed initial point; $D_t$ is an open subset of the manifold associated with a fixed time.
+Neither is asserted to be independent of its subscript. In particular, completeness requires all time slices to equal $M$.
+\end{remark}
+
+\subsection{The punctured plane example, with exact domains}\label{ch06-sec05-subsec-punctured}
+\Needspace{12\baselineskip}
+\begin{example}[Horizontal flow on the punctured plane]\label{ch06-sec05-ex-punctured}
+Let $M=\R^2\setminus\{(0,0)\}$ and $X=\partial_x$. For $p=(a,b)$,
+$\gamma_p(t)=(a+t,b)$ on the maximal interval
+\begin{equation}\label{ch06-sec05-eq-lifetime}
+ I_{(a,b)}=
+ \begin{cases}
+ \R,&b\ne0,\\
+ (-a,\infty),&b=0,\ a>0,\\
+ (-\infty,-a),&b=0,\ a<0.
+ \end{cases}
+\end{equation}
+For every $t\in\R$,
+\begin{equation}\label{ch06-sec05-eq-punctured-domain}
+ D_t=\R^2\setminus
+ \bigl([\min(0,-t),\max(0,-t)]\times\{0\}\bigr).
+\end{equation}
+In particular, $\operatorname{Dom}(X_{-1}\circ X_1)=D_1\subsetneq D_0=M$.
+\end{example}
+\begin{proof}
+方程是 $x'=1,y'=0$，初值给出唯一表达式 $(a+t,b)$。若 $b\ne0$，所有时刻都避开原点。
+若 $b=0$，唯一被禁止的时刻是 $-a$；最大定义区间必须是 $\R\setminus\{-a\}$ 中含零的\emph{连通分支}，
+所以得到三种区间。跨过被删时刻再使用同一公式，不能得到定义在一个区间上的积分曲线。
+由这些区间逐点判断 $t\in I_{(a,b)}$，可知正时间排除 $-t\leq a\leq0$，负时间排除 $0\leq a\leq-t$，
+且 $b\ne0$ 总被允许，得到\cref{ch06-sec05-eq-punctured-domain}。当 $t=0$，该式只删原点，仍为 $M$。
+最后用\cref{ch06-sec05-eq-composition}，得到复合域 $D_1\cap D_0=D_1$，例如 $(-1/2,0)$ 在 $M$ 中却不在复合域中。
+\end{proof}
+\teacherdifference W8 在这个\emph{二维}例子的复合域一行写成了 $\R\setminus[-1,0]$。
+应为 $\R^2\setminus([-1,0]\times\{0\})$；被排除的是横轴上的闭线段，其他高度的点没有被删掉。
+W8 另一个异号例子也保留：
+\[
+ \operatorname{Dom}(X_{-9/10}\circ X_1)=D_1
+ \subsetneq D_{1/10}.
+\]
+同一个点 $(-1/2,0)$ 在时间 $1/10$ 时仍存活，但不能先走时间 $1$ 再退回 $9/10$。
+
+\Needspace{17\baselineskip}
+\section{Complete Fields and One-Parameter Groups}\label{ch06-sec06-complete}
+\subsection{Completeness and the group law}\label{ch06-sec06-subsec-group}
+\Needspace{10\baselineskip}
+\begin{definition}[Complete vector fields]\label{ch06-sec06-def-complete}
+A smooth vector field is complete if $I_p=\R$ for every $p\in M$.
+Equivalently, $D_t=M$ for every $t\in\R$, or $\Omega=\R\times M$.
+A smooth one-parameter group of diffeomorphisms is a smooth map
+$\Psi:\R\times M\to M$ with $\Psi_0=\operatorname{id}$ and $\Psi_{s+t}=\Psi_s\circ\Psi_t$.
+\end{definition}
+complete（完备）是向量场的性质，本章并未在 $M$ 上选择度量，不能将它换成度量空间的完备性。
+单参数群要求对时间与空间变量\emph{联合光滑}；仅给一个抽象群同态还没有表达这一要求。
+
+\Needspace{12\baselineskip}
+\begin{proposition}[Complete fields and smooth one-parameter groups]\label{ch06-sec06-prop-group}
+A complete smooth vector field generates a smooth one-parameter group of diffeomorphisms.
+The map $t\mapsto X_t$ is a homomorphism from $(\R,+)$ to $\operatorname{Diff}(M)$,
+and its image is an abelian subgroup. This homomorphism need not be injective.
+Conversely, every smooth one-parameter group is the flow of the complete field
+$X_p=\left.\frac d{dt}\right|_{t=0}\Psi_t(p)$.
+\end{proposition}
+\begin{proof}
+完备时\cref{ch06-sec05-thm-flow} 的所有定义域都是 $M$，因而 $X_0=\operatorname{id}$、
+$X_{s+t}=X_s\circ X_t$、$X_t^{-1}=X_{-t}$，且联合光滑。
+像集对复合封闭，有单位和逆元，结合律来自映射复合；$s+t=t+s$ 又给出交换律。因此它是微分同胚群的交换子群。
+群同态的单射性不在这些论证之内，下一例直接说明。
+
+反过来，联合光滑使零时导数 $X_p$ 在局部坐标中具有光滑系数，故是光滑向量场。
+由群律，对任意 $t$，
+\[
+ \frac d{dt}\Psi_t(p)
+ =\left.\frac d{ds}\right|_{s=0}\Psi_s(\Psi_t(p))
+ =X_{\Psi_t(p)}.
+\]
+所以 $t\mapsto\Psi_t(p)$ 为在整个 $\R$ 上定义、零时过 $p$ 的积分曲线。
+最大性保证其最大区间为 $\R$，故 $X$ 完备，且唯一性保证给定群就是该场的流。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[Periodic flow and a nontrivial kernel]\label{ch06-sec06-ex-rotation}
+On $S^1$, the rotation flow $\Psi_t(z)=e^{it}z$ is complete and has
+$\ker(t\mapsto\Psi_t)=2\pi\mathbb Z$.
+The zero field has the identity flow and kernel $\R$.
+On $\R^2\setminus\{0\}$, the rotation field $X=-y\partial_x+x\partial_y$ is also complete.
+\end{example}
+\begin{proof}
+圆周旋转对所有实时间定义且满足群律；作为映射恒等当且仅当 $e^{it}=1$，即 $t\in2\pi\mathbb Z$。
+零场的积分曲线是常值曲线。平面旋转的显式解为
+$\Psi_t(a,b)=(a\cos t-b\sin t,a\sin t+b\cos t)$，保持 $a^2+b^2>0$，故不会碰到被删原点，且对所有时间存在。
+\end{proof}
+\teacherdifference W8 将完备流的像群直接说成与 $(\R,+)$ 同构，缺少单射性条件。
+11 月 11 日板书及转写使用的是\emph{群同态}，本章依此书写。周期流说明不能把参数不同等同于流映射不同。
+这里也保留了老师对比的例子：同一去原点平面上，水平场不完备，旋转场却完备。
+
+\Needspace{14\baselineskip}
+\subsection{A compactness criterion}\label{ch06-sec06-subsec-compact}
+\Needspace{10\baselineskip}
+\begin{theorem}[Compact manifolds and compact support]\label{ch06-sec06-thm-compact}
+Every smooth vector field on a compact manifold is complete.
+More generally, every compactly supported smooth vector field on a manifold is complete.
+\end{theorem}
+\begin{proof}
+先设 $M$ 紧。用局部存在定理的邻域有限覆盖 $M$，取相应时间常数的正下界 $\varepsilon$。
+于是从任意点出发，解至少存在于 $(-\varepsilon,\varepsilon)$。
+若 $\gamma_p$ 的最大正向端点 $b(p)$ 有限，选 $t_0\in I_p$ 使 $0<b(p)-t_0<\varepsilon/2$，
+从 $\gamma_p(t_0)$ 重新启动可解到 $t_0+\varepsilon>b(p)$。
+与原曲线重叠部分由唯一性相同，拼接便延长了原曲线，与最大性矛盾。负向端点同理。
+
+更一般地，设 $K=\operatorname{supp}X$ 紧。在 $K$ 附近取有限个局部存在邻域，仍得统一的 $\varepsilon>0$。
+在 $M\setminus K$，场为零，常值曲线对所有时间存在。因此每个点的积分曲线都至少存在统一时间 $\varepsilon$。
+重复上一段的延拓反证即可。若 $K$ 为空，整个场为零，结论直接成立。
+\end{proof}
+第一项是 W8 与 Warner 1.50 明列的练习；第二项同时给出梅加强 §2.1 定理 2.1.4 的对读结论。
+这里没有把流形拓扑上的紧性与“有界速度”混为一谈：证明使用的是有限覆盖给出的\emph{统一局部生存时间}。
+
+\section{Straightening a Nonzero Vector Field}\label{ch06-sec07-straightening}
+\subsection{The transverse family construction}\label{ch06-sec07-subsec-proof}
+\Needspace{10\baselineskip}
+\begin{theorem}[Local straightening of a vector field]\label{ch06-sec07-thm-straightening}
+If $X\in\mathfrak X(M)$ and $X_p\ne0$, there is a local coordinate system
+$(U,x^1,\ldots,x^n)$ centered at $p$ such that $X|_U=\partial/\partial x^1$.
+\end{theorem}
+\begin{proof}
+\textbf{先调整一点处的基。}
+取任意以 $p$ 为中心的局部坐标 $z$，设 $v=dz_p(X_p)\ne0$。
+将 $v$ 补成 $\R^n$ 的一组基，以这些基向量为列组成可逆矩阵 $A$，令 $y=A^{-1}z$。
+于是新坐标 $(V,\psi)=(V,y)$ 满足 $X_p=\partial_{y^1}|_p$。
+这里只调整了\emph{一点}，尚未把邻域内整个场拉直。
+
+\textbf{让一片初始点随流运动。}
+取横截小片 $y^1=0$，其点记为 $q(\eta)=\psi^{-1}(0,\eta^2,\ldots,\eta^n)$。
+由统一局部存在和光滑依赖，缩小 $\eta$ 的开邻域 $W\subset\R^{n-1}$ 后，可在同一个区间内定义光滑映射
+\begin{equation}\label{ch06-sec07-eq-family}
+ H:(-\varepsilon,\varepsilon)\times W\to M,\qquad
+ H(t,\eta)=X_t(q(\eta)),\quad H(0,0)=p.
+\end{equation}
+这是 $n$ 个参数：一个时间，加 $n-1$ 个横向初值参数。不能把横截小片仅取成若干坐标轴的并。
+
+\textbf{计算原点处的切映射。}
+积分曲线方程直接给出 $dH_0(\partial_t)=X_p=\partial_{y^1}|_p$。
+对 $j\geq2$，用所有坐标函数 $y^k$ 检验，得到
+\begin{equation}\label{ch06-sec07-eq-differential}
+ \bigl(dH_0(\partial_{\eta^j})\bigr)(y^k)
+ =\left.\frac{\partial}{\partial\eta^j}\right|_0 y^k(H(0,\eta))
+ =\delta^k_j,
+ \qquad dH_0(\partial_{\eta^j})=\partial_{y^j}|_p.
+\end{equation}
+因为 $H(0,\eta)=q(\eta)$，$y(H(0,\eta))=(0,\eta^2,\ldots,\eta^n)$，所以系数确为 Kronecker 符号。
+由此 $dH_0$ 把一组基映成一组基，因而可逆。
+
+\textbf{用逆映射作新坐标，并在整个邻域验证。}
+逆函数定理给出原点附近 $B$ 和 $p$ 附近 $U$，使 $H:B\to U$ 为微分同胚。
+取 $x=H^{-1}$ 为局部坐标，第一坐标就是 $t$。对任意 $(t,\eta)\in B$，
+\begin{equation}\label{ch06-sec07-eq-everywhere}
+ dH_{(t,\eta)}(\partial_t)=X_{H(t,\eta)}.
+\end{equation}
+因此对任意 $h\in C^\infty(U)$ 和 $q=H(t,\eta)$，
+$\partial_{x^1}|_q(h)=\partial_t(h\circ H)(t,\eta)=X_q(h)$。
+这证明 $X=\partial_{x^1}$ 在整个 $U$ 成立，而非仅在 $p$ 成立。$n=1$ 时横向参数为空，论证仍适用。
+\end{proof}
+
+\teacheremphasis 证明的关键是同时考虑一排初始点，而不只考虑一条积分曲线；先证明流参数化局部可逆，再取其\emph{逆映射}作局部坐标系。
+11 月 11 日关于“先令时间等于零，再求横向偏导”的问答，使用的是偏导定义：
+求 $\partial_{\eta^j}$ 时固定其他变量，包括 $t=0$，只让 $\eta^j$ 变化。
+这不等于把\emph{被求导的变量}也先固定成常数，更不允许把最后的验证只放在 $t=0$。
+
+\begin{figure}[H]
+\centering\includegraphics[width=.90\textwidth]{figures/flowbox.pdf}
+\caption{A transverse family transported by the flow.}\label{ch06-sec07-fig-flowbox}
+\end{figure}
+\cref{ch06-sec07-fig-flowbox} 使用精确模型 $H(t,\eta)=(t,\eta+t^2/3)$，对应场 $\partial_x+(2x/3)\partial_y$。
+左侧的横向初值与时间网格，经 $H$ 变成右侧的一族积分曲线；$H^{-1}$ 才是把曲线重新写直的局部坐标。
+图中曲线和箭头由同一公式生成，灰度下以实线、虚线和文字区分。
+
+\begin{noteattention}
+非零条件不能删除：坐标向量在任何点都非零，若 $X_p=0$ 就不可能等于 $\partial_{x^1}|_p$。
+局部拉直也不保证全局拉直；例如圆周旋转有周期，不能用一个实数坐标把整条圆周写成无限直线。
+W8 的收尾公式只写在零时处，本章用\cref{ch06-sec07-eq-everywhere} 补出任意参数点的验证。
+\end{noteattention}
+
+\section{Classroom Exercises and Questions}\label{ch06-sec08-exercises}
+本节保留课堂及课件已有的任务和问答，解答与正文互相引用；没有另设自测题。
+
+\Needspace{10\baselineskip}
+\begin{exercise}[Function coefficients and Jacobi identity]\label{ch06-sec08-exer-bracket}
+Verify $[fX,gY]=fg[X,Y]+f(Xg)Y-g(Yf)X$ and the Jacobi identity.
+Compute first with single coordinate terms, then explain how real multilinearity handles sums.
+\end{exercise}
+\begin{proof}
+函数系数公式的测试函数展开及单项坐标计算见\cref{ch06-sec02-thm-identities} 的证明。
+Jacobi 的三个四项展开式已经逐项列出；若用坐标法，则每层括号按实双线性展开，三层外部求和分别对应 $i,j,k$。
+系数函数保留在求导以内，不能当作实常数移出。单项及其两次轮换相加即为正文证明的最后一段。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{exercise}[Completeness on a compact manifold]\label{ch06-sec08-exer-compact}
+Prove that every smooth vector field on a compact manifold is complete.
+\end{exercise}
+\begin{proof}
+按\cref{ch06-sec06-thm-compact}，先由有限覆盖取得所有初始点共同的短时存在区间，再在有限端点前重启解以延长它。
+唯一性保证拼接相容，所以正负端点都不能有限。此处紧性作用于\emph{初始点的覆盖}，没有预设最大积分曲线的像已经紧。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{exercise}[A smooth field on Euclidean space need not be complete]\label{ch06-sec08-exer-euclidean}
+Find a smooth vector field on $\R$ with a finite maximal lifetime for some initial value.
+\end{exercise}
+\begin{proof}
+取 $X=x^2\partial_x$。初值 $a\ne0$ 的解为 $x(t)=a/(1-at)$；直接求导可验 $x'=x^2$ 且 $x(0)=a$。
+若 $a>0$，最大区间为 $(-\infty,1/a)$；若 $a<0$，为 $(1/a,\infty)$；$a=0$ 的常值解定义在全实轴。
+有限端点处解的绝对值趋于无穷，不能连续延拓为 $\R$ 中一点，故这些区间确实最大。
+于是即使流形是整个欧氏空间，场仍可能不完备。对 $\R^n$ 取 $x_1^2\partial_{x_1}$ 得到同样反例。
+\end{proof}
+11 月 11 日 09:24--09:57 转写确有“举不完备场”的作业提示，但空间名称失真；这里将其整理为欧氏空间上的标准补充题，
+与课件已经明确的去原点平面例子区分。
+\todo{待核对：这条口述作业原题指定的空间；转写不足以确认，当前欧氏反例不冒充逐字原题。}
+
+\Needspace{10\baselineskip}
+\begin{problem}[Domains, composition and straightening]\label{ch06-sec08-prob-questions}
+Why can $X_{-t}\circ X_t$ have a smaller domain than $X_0$?
+Why does the transverse-family proof set $t=0$ when computing $dH_0(\partial_{\eta^j})$?
+Does an isomorphism $dH_0$ alone prove that $X$ is straightened at every nearby point?
+\end{problem}
+\begin{proof}
+第一问中复合必须先使 $X_t$ 有定义，其域是 $D_t$；$X_0$ 的域是 $M$。
+去原点平面的严格反例及第二个异号时间例子见\cref{ch06-sec05-ex-punctured}。
+第二问是求原点处关于\emph{横向}变量的偏导，其他变量按定义固定为零，
+故可使用 $H(0,\eta)=q(\eta)$。第三问的答案是否定的：$dH_0$ 可逆只用于逆函数定理，
+整邻域的向量场等式还依赖\cref{ch06-sec07-eq-everywhere}。
+\end{proof}
+
+\section{Summary, Essential Formulas and Terminology}\label{ch06-sec09-review}
+\subsection{What the chapter establishes}\label{ch06-sec09-subsec-summary}
+\textbf{本章小结。}
+向量场既是切丛的光滑截面，也是作用于局部光滑函数的一阶导子；坐标系数把两个描述接起来。
+李括号的二阶项抵消，因此仍为向量场，并具有实 Lie 代数结构。
+积分曲线通过局部 ODE 建立，由唯一性拼成最大解，进而得到随初始点和时间光滑变化的流。
+所有流的复合等式都附带定义域条件；完备时这些限制消失，才成为整个流形上的光滑单参数群。
+局部拉直将 ODE 的光滑依赖与逆函数定理结合起来，得到适合向量场的局部坐标系。
+
+\Needspace{17\baselineskip}
+\begin{table}[H]
+\caption{Essential identities and hypotheses.}\label{ch06-sec09-tab-formulas}
+\small\renewcommand{\arraystretch}{1.32}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
+\toprule
+对象与条件 & 必记结论／公式\\\midrule
+截面与局部光滑性 & $\pi X=\iota_U$；$X=\sum_i a^i\partial_i$，各 $a^i$ 光滑；$(Xh)(p)=X_p(h)$。\\
+李括号 & $[X,Y]h=X(Yh)-Y(Xh)$；坐标式见\cref{ch06-sec02-eq-coordinate}。\\
+函数系数 & $[fX,gY]=fg[X,Y]+f(Xg)Y-g(Yf)X$。\\
+Jacobi & $[[X,Y],Z]+[[Y,Z],X]+[[Z,X],Y]=0$。\\
+积分曲线 & $\dot\gamma=X_\gamma$；$u'=a\circ\varphi^{-1}(u)$。\\
+最大区间平移 & $q=X_t(p)\Rightarrow I_q=I_p-t$。\\
+复合与逆流 & $\operatorname{Dom}(X_sX_t)=D_t\cap D_{s+t}$；$X_sX_t=X_{s+t}$；$X_t^{-1}=X_{-t}$。\\
+完备性 & $I_p=\R$ 对所有 $p$，等价于 $D_t=M$ 对所有 $t$；紧支撑场完备。\\
+局部拉直 & $X_p\ne0\Rightarrow$ 存在局部坐标使 $X=\partial_{x^1}$。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Common mistakes}\label{ch06-sec09-subsec-pitfalls}
+\textbf{易错点与常见误区。}
+\begin{enumerate}
+\item 沿曲线的向量位于 $T_{\sigma(t)}M$，不在某个固定的 $T_pM$；一般也不等于曲线速度。
+\item 光滑截面还要满足基点条件。把所有 $U\to TM$ 的光滑映射都当成向量场会遗漏此条件。
+\item $Xh$ 是逐点导子作用，不是映射复合；函数环上的模也不是以函数环为域的线性空间。
+\item 不能仅证明括号作用结果光滑就结束：还要验证每点的 Leibniz 法则，确认它是切向量。
+\item 括号只对实常数双线性；函数系数的求导项不能漏。Jacobi 中的轮换同时轮换场、系数和指标。
+\item ODE 的共同时间是邻域内统一的小时间，不表示所有初值有相同的最大生存区间。
+\item 最大区间由含零的开区间拼成；不能跨过不存在的时刻，也不能把离开坐标域当成离开流形。
+\item $X_sX_t=X_{s+t}$ 必须连同复合域阅读。异号时 $D_{s+t}$ 中的点不一定能经历中间时刻。
+\item 完备性针对给定场。非紧流形上可以有完备场，整个欧氏空间上也可以有不完备场。
+\item 完备流的参数同态不必单射；周期轨道与周期流也需区分，核要求在\emph{所有}点上同时返回。
+\item 拉直前的 $X_p=\partial_{y^1}|_p$ 只在一点成立；拉直后的 $X=\partial_{x^1}$ 要在整个局部邻域验证。
+\item 横截片有 $n-1$ 个自由参数，不能替换为坐标轴的并；取逆坐标前要先证明流参数化局部可逆。
+\end{enumerate}
+
+\Needspace{20\baselineskip}
+\begin{table}[H]
+\caption{Terminology used in the course.}\label{ch06-sec09-tab-terms}
+\small\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}p{.52\linewidth}X@{}}
+\toprule English & 中文（依课堂叫法）\\\midrule
+smooth curve; piecewise smooth curve & 光滑曲线；分段光滑曲线\\
+vector field along a curve; lift & 沿曲线的向量场；提升\\
+smooth vector field; section & 光滑向量场／光滑切向量场；截面\\
+module over the ring of smooth functions & 光滑函数环上的模\\
+Lie bracket; commutator & 李括号；交换子／对易子\\
+Lie algebra; Jacobi identity & 李代数；Jacobi 恒等式\\
+integral curve; initial value problem & 积分曲线；初始值问题\\
+smooth dependence; common time interval & 光滑依赖；统一的时间区间\\
+maximal integral curve; maximal lifetime & 最大积分曲线；最大生存时间\\
+flow; translation map & 流；流映射／平移映射\\
+complete vector field & 完备向量场\\
+local one-parameter group & 局部单参数变换群\\
+group homomorphism; kernel & 群同态；核\\
+local straightening; local coordinates & 局部拉直；局部坐标系\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Textbook Correspondence and Switching Notes}\label{ch06-sec10-sources}
+\textbf{教材对应与切换说明。}
+Warner 第 1 章 \emph{Vector Fields} 是 W7 后半、W8 和本章的直接条目框架：
+1.41 对应曲线与分段光滑；1.42--1.43 对应沿曲线的场、截面和三种光滑性刻画；1.44--1.45 对应李括号及其性质；
+1.46--1.48 对应积分曲线、坐标 ODE、最大积分曲线与流的各项性质；1.49--1.50 对应局部单参数群、完备性、去原点平面及紧流形练习；
+1.51--1.52 用于沿曲线场的局部延拓与立方参数反例的教材补充；1.53 对应局部拉直。
+这里的编号是教材的条目编号，未伪装成节号或页码。Warner 扉页与本地版本辨析见\cref{ch01-sec10-textbook}，本章沿用该版本。
+
+梅加强《流形与几何初步》第二版 §2.1“切丛和向量场”用于对读：切丛部分已见第四章，
+本章对应其场的光滑性、积分曲线、局部单参数群、完备性及李括号部分。
+其中定理 2.1.3 对应局部流，定理 2.1.4 对应紧支撑场完备，推论 2.1.5 对应紧流形完备。
+该节以流定义向量场的 Lie 导数，再证明等于交换子；本课程 W8 直接定义交换子，本章依课堂路径组织。
+§2.1 后半的相关向量场、Lie 群左不变场和指数映射不是本章课堂材料的展开主线，未冒充本章已授内容。
+§2.2 的 Frobenius 可积性理论也不扩入本章。
+
+第五章材料明确从 Warner 的早期内容转向梅加强的子流形讲法；第六章课件又直接采用 Warner 1.48、1.53 的组织。
+现有转写未给出“从某时刻正式切回某教材”的明确宣布，因此本章标注为\emph{以 Warner 向量场条目为直接框架，梅加强 §2.1 对读}，
+不虚构新的切换日期。
+\todo{待核对：教师是否明确宣布本段正式切回 Warner；当前证据为课件条目和课堂顺序，尚不足以确认正式切换时刻。}
+
+\textbf{证明范围与待核对。}
+截面的局部平凡化、三种刻画、括号光滑性、系数公式的课堂提示、Jacobi 两种算法、积分曲线坐标方程、
+交区间唯一性的既开又闭证明、最大区间拼接、完备流的群结构和拉直的全套推导均已保留。
+11 月 11 日开头说明时间关系未逐一讲完流的性质，并让同学阅读理解；这不等于“不考”，
+故本章按 W8 与 Warner 补齐 $D_t$ 开、光滑性、时间平移及复合域的证明，没有据此略证。
+ODE 分析工具另给补充证明，考试要求仍待核对；原有作业空间名的转写疑点和教材正式切换疑点保留为 TODO。
+课堂录音内容按已提供转写核对；口语识别中的“里括号／假对恒等式／老费”等，依板书和数学语境分别规范为李括号、Jacobi 恒等式和完备，
+未将课间项目讨论写入数学正文。

@@ -1,0 +1,23 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{fonts.tex}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Latex,line width=.6pt,font=\small]
+\node (a) at (0,1.3) {$V\times W$};
+\node (b) at (3.25,1.3) {$U$};
+\node (c) at (0,-.8) {$V\otimes W$};
+\draw[->] (a)--node[above] {$B$} (b);
+\draw[->] (a)--node[left] {$\tau$} (c);
+\draw[->,dashed] (c)--node[below right] {$\widetilde B$} (b);
+\node[align=center] at (1.6,-1.7) {bilinear $B$\\unique linear $\widetilde B$};
+\begin{scope}[xshift=6.1cm]
+\node (d) at (0,1.3) {$V^k$};
+\node (e) at (3.25,1.3) {$W$};
+\node (f) at (0,-.8) {$\Lambda^kV$};
+\draw[->] (d)--node[above] {$h$} (e);
+\draw[->] (d)--node[left] {$q_k$} (f);
+\draw[->,dashed] (f)--node[below right] {$\widetilde h$} (e);
+\node[align=center] at (1.6,-1.7) {alternating multilinear $h$\\unique linear $\widetilde h$};
+\end{scope}
+\end{tikzpicture}
+\end{document}

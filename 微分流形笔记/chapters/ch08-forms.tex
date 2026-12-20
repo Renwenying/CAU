@@ -1,0 +1,768 @@
+﻿\chapter{Tensor Fields, Differential Forms and Exterior Differentiation}
+\label{ch08-forms}
+
+\noindent\textbf{本章导读。}
+第七章讨论一个线性空间上的张量与外代数，本章让这个线性空间随着流形上的点变化。
+首先给出 tensor bundle（张量丛）及其局部平凡化，再把 tensor field（张量场）和 differential form（微分形式，课堂简称“形式”）定义为光滑截面。
+本章的核心是 exterior differentiation（外微分）：它将 $k$ 形式变成 $(k+1)$ 形式，满足带次数符号的乘积法则，而且连续作用两次为零。
+形式的拉回和外微分的自然性为下一章的李导数、最后一章的积分与 Stokes 公式作准备。
+
+\noindent\textbf{课堂顺序说明。}
+11 月 18 日在内乘证明之后引入张量丛；11 月 20 日依次讲局部基、局部平凡化、光滑截面及其系数、模与分次代数、形式的逐点求值，以及外微分的构造。
+课末把换局部坐标系后的相容性留作作业，唯一性只作说明而未展开。
+11 月 27 日又将 $d\omega$ 在向量场上的展开式留作作业；本章将该式前移，与外微分放在一起。
+为使依赖关系清楚，先补全 $C^\infty(M)$-多线性刻画及形式拉回，再构造 $d$，最后证明自然性和向量场展开式。
+李导数、逐纤维内乘及 Cartan 公式在下一章处理，本章的证明不依赖这些尚未建立的结论。
+
+\begin{keyidea}{知识地图}
+纤维上的张量／外幂 $\longrightarrow$ 局部平凡化与转移映射 $\longrightarrow$
+光滑截面及局部系数 $\longrightarrow$ 形式的分次代数与逐点评估
+$\longrightarrow C^\infty(M)$-多线性刻画 $\longrightarrow$ 拉回
+$\longrightarrow$ 局部构造外微分、相容与唯一性 $\longrightarrow$ 自然性及向量场展开。
+\end{keyidea}
+
+全文令 $M$ 为 $n$ 维光滑流形。所有张量均在实数域上，$(r,s)$ 表示先取 $r$ 个切向量因子、后取 $s$ 个余切向量因子，与第七章及课堂约定一致。
+写 $\partial_i=\partial/\partial x^i$，$dx^i(\partial_j)=\delta^i_j$；$I=(i_1<\cdots<i_k)$ 是严格递增指标，$dx^I=dx^{i_1}\wedge\cdots\wedge dx^{i_k}$，$dx^\varnothing=1$。
+重复指标的求和在给出公式时说明，纤维坐标统一按固定的字典顺序排列。
+
+\Needspace{18\baselineskip}
+\section{Tensor and Exterior Bundles}
+\label{ch08-sec01-bundles}
+
+\begin{definition}[Tensor and exterior bundles]\label{ch08-sec01-def-bundles}
+For nonnegative integers $r,s,k$, define the disjoint unions
+\begin{equation}\label{ch08-sec01-eq-bundles}
+\begin{split}
+\mathcal T^{r,s}M&=\coprod_{p\in M}(T_pM)^{\otimes r}\otimes(T_p^*M)^{\otimes s},\\
+\Lambda^kT^*M&=\coprod_{p\in M}\Lambda^k(T_p^*M),\qquad
+\Lambda T^*M=\coprod_{p\in M}\bigoplus_{k=0}^n\Lambda^k(T_p^*M),\\
+\Lambda^kTM&=\coprod_{p\in M}\Lambda^k(T_pM).
+\end{split}
+\end{equation}
+Each union has the canonical projection $\pi$ sending an element over $p$ to $p$.
+The fiber $\mathcal T^{0,0}_pM$ and both degree-zero exterior fibers are $\R$.
+Exterior powers of degree greater than $n$ have zero fibers.
+\end{definition}
+
+这里的 disjoint union（不交并）保留基点：不同纤维的零元也必须分开，记作 $0_p$。
+课堂采用梅加强的 $\bigotimes^{r,s}TM$；为避免把“大张量积符号”读成对所有点取张量积，正文简写为 $\mathcal T^{r,s}M$，它表示同一个张量丛。
+$\Lambda^kTM$ 与 $\Lambda^kT^*M$ 是两个不同的丛，前者的局部基由 $\partial_i$ 外积，后者由 $dx^i$ 外积。
+
+\begin{proposition}[Local frames, ranks and trivializations]\label{ch08-sec01-prop-frames}
+A local coordinate system $(U,x)$ induces fiber bases
+\[
+E^{x}_{I,J}=\partial_{i_1}\otimes\cdots\otimes\partial_{i_r}
+ \otimes dx^{j_1}\otimes\cdots\otimes dx^{j_s},\quad
+dx^I\ (|I|=k),\quad \partial_{i_1}\wedge\cdots\wedge\partial_{i_k}\ (|I|=k).
+\]
+Their respective ranks are $n^{r+s}$ for $r+s>0$, $\binom nk$, and $\binom nk$.
+The rank of $\mathcal T^{0,0}M$ is $1$, and the rank of $\Lambda T^*M$ is $2^n$.
+For any of these bundles $E$ with ordered local basis $e_1^x,\ldots,e_q^x$, the map
+\begin{equation}\label{ch08-sec01-eq-trivialization}
+\Psi_x:E|_U\longrightarrow x(U)\times\R^q,\qquad
+\sum_{a=1}^q c^ae_a^x(p)\longmapsto(x(p),c^1,\ldots,c^q)
+\end{equation}
+is a bijection. Its inverse sends $(z,c)$ to $\sum_a c^ae_a^x(x^{-1}(z))$.
+\end{proposition}
+\begin{proof}
+对每个固定的 $p$，应用第七章的张量基和外幂基结论。
+张量的每个指标有 $n$ 个独立选择，所以基数相乘为 $n^{r+s}$，不是 $(r+s)n$。
+外幂的指标必须互异并按递增顺序排列，所以基数为组合数；全外代数的基数为 $\sum_{k=0}^n\binom nk=2^n$。
+空张量积和空外积各有基 $\{1\}$，即使 $n=0$ 也成立。
+唯一基展开给出每个纤维上的双射，再连同基点坐标便得到所列逆映射。
+\end{proof}
+
+
+\Needspace{15\baselineskip}
+\subsection{Transition maps and the smooth structure}
+\label{ch08-sec01-subsec-transition}
+设 $(U,x)$、$(V,y)$ 重叠，记
+$J^a_i=\partial y^a/\partial x^i$，$K^i_a=\partial x^i/\partial y^a$，于是 $K=J^{-1}$。
+这些导数均在同一个底流形点计算。
+
+\begin{proposition}[Transformation of components]\label{ch08-sec01-prop-transition}
+If the components of a tensor in the $x$ and $y$ bases are $a_x$ and $a_y$, then
+\begin{equation}\label{ch08-sec01-eq-tensor-transition}
+(a_y)^{a_1\cdots a_r}_{b_1\cdots b_s}
+=\sum_{I,J}(a_x)^{i_1\cdots i_r}_{j_1\cdots j_s}
+ \prod_{u=1}^r J^{a_u}_{i_u}\prod_{v=1}^s K^{j_v}_{b_v}.
+\end{equation}
+For $\beta=\sum_{|I|=k}(b_x)_I dx^I=\sum_{|B|=k}(b_y)_Bdy^B$,
+\begin{equation}\label{ch08-sec01-eq-form-transition}
+(b_y)_B=\sum_{|I|=k}(b_x)_I\det\bigl(K^{i_u}_{b_v}\bigr)_{u,v=1}^k.
+\end{equation}
+For $k$-vectors the corresponding component formula uses the minors
+$\det(J^{a_u}_{i_v})$ instead. Empty determinants and products equal $1$.
+All these transition maps are smooth and invertible.
+\end{proposition}
+\begin{proof}
+链式法则给出 $\partial_i=\sum_aJ^a_i\partial/\partial y^a$ 和
+$dx^j=\sum_bK^j_bdy^b$。把它们代入每个张量因子，按同一组 $y$ 基收集系数，就得到张量公式。
+对 $dx^{i_1}\wedge\cdots\wedge dx^{i_k}$ 展开，重复指标的项为零；把剩余项排成递增顺序，其带符号置换和正是所列子式。
+对外多向量把 $dx^i$ 换成 $\partial_i$ 即得 $J$ 的子式。
+交换两组坐标得到逆变换；Jacobian 及其逆矩阵在重叠域光滑，各系数是它们的有限乘积或行列式，故转移映射光滑。
+\end{proof}
+
+\Needspace{13\baselineskip}
+\begin{theorem}[Natural smooth bundle structures]\label{ch08-sec01-thm-smooth-bundles}
+The maps $\Psi_x$ define natural Hausdorff, second countable smooth manifold structures on the bundles in \cref{ch08-sec01-def-bundles}.
+A bundle of rank $q$ has total dimension $n+q$. Its projection is smooth and is represented by $(z,c)\mapsto z$.
+In degree zero the bundle is canonically $M\times\R$; a zero-rank bundle is canonically $M$.
+\end{theorem}
+\begin{proof}
+把各 $\Psi_x$ 的欧氏开集原像作为拓扑基。
+同一点附近两组局部平凡化的转移映射由上一命题给出，是开域间的微分同胚，因而这些基在交叠处相容，$E|_U$ 成为开集。
+不同基点的两点用 $M$ 的不交开邻域及其原像分离；同一基点上不同纤维向量用一组 $\Psi_x$ 的欧氏开邻域分离。
+这证明 Hausdorff 性。
+由 $M$ 的第二可数性，其坐标覆盖有可数子覆盖；在每个 $x(U)\times\R^q$ 中取可数有理球基，原像的可数并给出总空间的可数基。
+局部欧氏性、光滑相容性和维数由 $\Psi_x$ 直接得到，投影的坐标式为前 $n$ 个分量。
+秩一的零次纤维不依赖基的选取，其坐标就是实数本身，所以有全局识别 $M\times\R$。
+秩为零时每个纤维只有 $0_p$，投影及其逆 $p\mapsto0_p$ 在局部坐标中均光滑。
+\end{proof}
+
+\teacheremphasis 课堂用“底流形坐标加纤维的系数”解释局部平凡化：图上画成一条线的纤维不一定是一维，其维数要由基的个数计算。
+仅规定 $\pi^{-1}(U)$ 开还不够决定总空间拓扑；必须允许局部平凡化中任意欧氏开集的原像。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.87\linewidth]{figures/bundle-section.pdf}
+\caption{A section selects one vector in each fiber; local trivialization records its coefficients.}
+\label{ch08-sec01-fig-section}
+\end{figure}
+
+\Needspace{18\baselineskip}
+\section{Smooth Sections and Tensor Fields}
+\label{ch08-sec02-sections}
+
+\begin{definition}[Sections and fields]\label{ch08-sec02-def-section}
+A smooth section of $\pi:E\to M$ is a smooth map $\sigma:M\to E$ with $\pi\circ\sigma=\operatorname{id}_M$.
+Write $\Gamma(E)=\Gamma(M,E)$ for all smooth sections.
+A section of $\mathcal T^{r,s}M$ is a tensor field of type $(r,s)$;
+a section of $\Lambda^kTM$ is a $k$-vector field;
+a section of $\Lambda^kT^*M$ is a differential $k$-form.
+Set $\Omega^k(M)=\Gamma(\Lambda^kT^*M)$ and $\mathfrak X(M)=\Gamma(TM)$.
+For an open $U\subset M$, a section over $U$ takes its value at $p$ in $E_p$ and is denoted by $\Gamma(U,E|_U)$.
+\end{definition}
+
+section（截面）要求点 $p$ 的像仍在 $p$ 上方。课堂也称它为 lifting（提升），此处提升的是恒等映射。
+因此 $\Gamma(E)\subset C^\infty(M,E)$，两种记号所表达的条件不同。
+外多向量场用切空间外幂，微分形式用余切空间外幂；二者逐纤维配对，并不存在不依赖额外结构的同一化。
+
+\begin{example}[A smooth map which is not a section]\label{ch08-sec02-ex-nonsection}
+For $E=\R\times\R\to\R$ with $\pi(x,c)=x$, the map $h(x)=(0,x)$ is smooth but is not a section.
+The graph $s(x)=(x,f(x))$ is a smooth section exactly when $f$ is smooth.
+\end{example}
+\begin{proof}
+$\pi(h(x))=0$ 不恒等于 $x$，故 $h$ 不满足截面条件。
+对图映射，投影条件成立；两坐标分量 $x$、$f(x)$ 同时光滑当且仅当 $f$ 光滑。
+该反例说明课堂所强调的“额外的提升条件”。并非在所有退化情形下上述包含都严格，例如底流形只有一个点时二者相等。
+\end{proof}
+
+\begin{proposition}[Smoothness and local coefficients]\label{ch08-sec02-prop-coefficients}
+A set-theoretic section of any bundle in \cref{ch08-sec01-def-bundles} is smooth if and only if its coefficients in local coordinate bases are smooth.
+It suffices to check this on a coordinate cover. In particular,
+\begin{equation}\label{ch08-sec02-eq-local-fields}
+\begin{split}
+T|_U&=\sum_{I,J}T^I_J E^x_{I,J},\qquad
+\omega|_U=\sum_{|I|=k}\omega_I dx^I,\\
+Q|_U&=\sum_{|I|=k}Q^I\partial_{i_1}\wedge\cdots\wedge\partial_{i_k}
+\end{split}
+\end{equation}
+are smooth exactly when their coefficient functions are smooth on $U$.
+The sections of each bundle form a $C^\infty(M)$-module under pointwise addition and multiplication by functions.
+\end{proposition}
+\begin{proof}
+在总空间坐标中，$\Psi_x\circ\sigma\circ x^{-1}$ 的前 $n$ 个分量为恒等坐标，后面的分量是各系数与 $x^{-1}$ 的复合。
+于是映射光滑等价于系数光滑；在覆盖上成立即可逐点判定，换坐标公式又保证它在其他局部坐标系中成立。
+相加及乘以 $f$ 对应系数相加及乘以 $f|_U$，仍为光滑函数；模的结合、分配和单位公理逐点归结为纤维上的线性运算。
+\end{proof}
+
+\Needspace{15\baselineskip}
+\subsection{The type $(1,1)$ convention}
+\label{ch08-sec02-subsec-endomorphism}
+\begin{proposition}[Endomorphism fields and matrix changes]\label{ch08-sec02-prop-endomorphism}
+Identify $v\otimes\alpha\in T_pM\otimes T_p^*M$ with the map $w\mapsto\alpha(w)v$.
+Then a $(1,1)$-tensor field $A=\sum_{i,j}A^i_j\partial_i\otimes dx^j$ acts by
+$A(\partial_j)=\sum_iA^i_j\partial_i$.
+Its matrices in two coordinate systems satisfy
+\begin{equation}\label{ch08-sec02-eq-conjugation}
+A_y=J A_x J^{-1},\qquad J=\left(\frac{\partial y^a}{\partial x^i}\right).
+\end{equation}
+The identity endomorphism is the global field $\sum_i\partial_i\otimes dx^i$.
+\end{proposition}
+\begin{proof}
+前一式由对偶基的求值直接得到。
+切向量的列坐标满足 $w_y=Jw_x$，因而
+$(Aw)_y=JA_xw_x=JA_xJ^{-1}w_y$；对所有 $w$ 成立即为矩阵公式。
+单位矩阵在共轭下不变，所以各局部表达给出同一全局截面。
+\end{proof}
+
+\begin{example}[Changing tensor components]\label{ch08-sec02-ex-matrix}
+On $\R^2$, let $y^1=2x^1$, $y^2=x^2$ and
+$A_x=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$.
+Then $A_y=\left(\begin{smallmatrix}0&2\\0&0\end{smallmatrix}\right)$.
+The tensor is unchanged although its component matrix changes.
+\end{example}
+\begin{proof}
+这里 $J=\operatorname{diag}(2,1)$。直接计算 $JA_xJ^{-1}$ 即得所列矩阵。
+也可以将 $\partial_{x^1}=2\partial_{y^1}$、$dx^2=dy^2$ 代入张量 $\partial_{x^1}\otimes dx^2$ 验证。
+\end{proof}
+
+\begin{noteattention}
+上、下指标由所选基及矩阵作用约定决定。若有人把行坐标作为约定，矩阵式会相应转置；不能只背“乘一个 Jacobian”而不说明方向。
+课堂大纲登记的 $(1,1)$ 型张量作业原题尚未取得；此处是明确标出的补充计算例，不冒充作业原题。
+\end{noteattention}
+\todo{待核对：$(1,1)$ 型张量丛作业的原题、题号及具体要求。取得原题后对照本节的分量约定补齐。}
+
+\Needspace{18\baselineskip}
+\section{The Graded Algebra of Forms}
+\label{ch08-sec03-algebra}
+
+\begin{definition}[The algebra of differential forms]\label{ch08-sec03-def-algebra}
+Let $\Omega^*(M)=\bigoplus_{k=0}^n\Omega^k(M)$, with $\Omega^k(M)=0$ for $k<0$ or $k>n$.
+Addition, scalar multiplication and wedge multiplication are defined pointwise.
+A zero-form is identified with a smooth function, so $\Omega^0(M)=C^\infty(M)$ and $f\wedge\omega=f\omega$.
+The constant zero-form $1$ is the multiplicative identity.
+\end{definition}
+
+\begin{proposition}[Grading and evaluation]\label{ch08-sec03-prop-evaluation}
+Wedge multiplication makes $\Omega^*(M)$ an associative graded $\R$-algebra and a $C^\infty(M)$-module.
+For $\alpha\in\Omega^k(M)$ and $\beta\in\Omega^\ell(M)$,
+$\alpha\wedge\beta=(-1)^{k\ell}\beta\wedge\alpha$ and $\alpha\wedge\beta\in\Omega^{k+\ell}(M)$.
+For $X_1,\ldots,X_k\in\mathfrak X(M)$,
+\begin{equation}\label{ch08-sec03-eq-evaluation}
+\omega(X_1,\ldots,X_k)(p)=\omega_p(X_1(p),\ldots,X_k(p))
+\end{equation}
+defines a smooth function. This evaluation is alternating and $C^\infty(M)$-multilinear.
+If $X_j=\sum_a X_j^a\partial_a$ on $U$, then
+\begin{equation}\label{ch08-sec03-eq-determinant}
+\omega(X_1,\ldots,X_k)|_U
+=\sum_{|I|=k}\omega_I\det(X_j^{i_a})_{a,j=1}^k.
+\end{equation}
+In particular, $(\alpha\wedge\beta)(X,Y)=\alpha(X)\beta(Y)-\alpha(Y)\beta(X)$ for one-forms $\alpha,\beta$.
+\end{proposition}
+\begin{proof}
+代数恒等式在每个纤维由第七章的外代数性质成立。
+局部外积的系数由原系数的有限次乘加和指标排序符号组成，因此仍光滑。
+求值公式使用第七章不带 $1/k!$ 的行列式配对；各系数和行列式中的函数都光滑，所以结果光滑。
+交换两个向量场交换行列式的两列而变号；对一个位置乘以 $f$，逐点便可将 $f(p)$ 提出，故是函数环上的多线性。
+\end{proof}
+
+\noindent\textbf{课堂直觉。}
+11 月 20 日用“随点光滑变化的有符号面积／体积”解释形式：某一输入向量伸长 $\lambda$ 倍，求值随之乘 $\lambda$；交换输入次序改变符号。
+这是一种交错线性的体积测量，未预先指定度量，不能把任意二形式的值当成欧氏面积的绝对值。
+一般的形式是不同次数分量的和；某个固定次数的形式也通常需要多个简单外积之和。
+
+\begin{remark}[Local bases and global modules]\label{ch08-sec03-rem-local-global}
+On a coordinate domain $U$, the forms $dx^I$ with $|I|=k$ form a basis of the $C^\infty(U)$-module $\Omega^k(U)$.
+The fiber rank $\binom nk$ is not the dimension of $\Omega^k(M)$ as an $\R$-vector space.
+The local bases do not assert the existence of a single global frame on $M$.
+\end{remark}
+课堂所谓“系数可以取光滑函数”，表示模结构；光滑函数构成环，一般不构成域。
+例如在 $\R$ 上取任意光滑函数乘以 $dx$ 就得到一形式，已是无穷维的实向量空间，而余切纤维仍只有一维。
+
+\Needspace{18\baselineskip}
+\section{Tensor Fields as Multilinear Maps}
+\label{ch08-sec04-multilinear}
+
+\begin{lemma}[Pointwise dependence]\label{ch08-sec04-lem-pointwise}
+Let $L:\mathfrak X(M)\to C^\infty(M)$ be $C^\infty(M)$-linear.
+If $X(p)=0$, then $L(X)(p)=0$. Hence $L(X)(p)$ depends only on $X(p)$.
+The same conclusion holds for a $C^\infty(M)$-multilinear map when all but one of its arguments are fixed, and for arguments which are one-forms.
+\end{lemma}
+\begin{proof}
+在 $p$ 附近选局部坐标系 $(U,x)$，写 $X|_U=\sum_i a^i\partial_i$，因 $X(p)=0$ 而 $a^i(p)=0$。
+缩小到 $p\in V\Subset U$，选鼓包函数 $\chi\in C_c^\infty(U)$，在 $V$ 附近恒等于 $1$，视为 $M$ 上零延拓的函数。
+令 $E_i$ 为 $\chi\partial_i$ 的零延拓，$\widetilde a^i$ 为 $\chi a^i$ 的零延拓，二者都全局光滑。
+在 $U$ 上 $\sum_i\widetilde a^i E_i=\chi^2X$，在 $M\setminus U$ 上两边同为零，所以全局有
+\begin{equation}\label{ch08-sec04-eq-bump}
+X=\sum_i\widetilde a^i E_i+(1-\chi^2)X.
+\end{equation}
+应用 $L$ 并在 $p$ 求值，得到
+$L(X)(p)=\sum_i\widetilde a^i(p)L(E_i)(p)+(1-\chi(p)^2)L(X)(p)=0$。
+两个向量场在 $p$ 同值时，对其差应用这一结论。
+固定多线性映射的其余位置即可重复此证明；对一形式则使用局部基 $dx^i$，将 $\chi dx^i$ 零延拓。
+\end{proof}
+
+\begin{theorem}[Multilinear characterization of forms and tensors]\label{ch08-sec04-thm-characterization}
+Evaluation identifies $\Omega^k(M)$ with the alternating $C^\infty(M)$-multilinear maps
+$\mathfrak X(M)^k\to C^\infty(M)$.
+More generally, tensor fields of type $(r,s)$ correspond bijectively to $C^\infty(M)$-multilinear maps
+\begin{equation}\label{ch08-sec04-eq-tensor-map}
+\underbrace{\Omega^1(M)\times\cdots\times\Omega^1(M)}_{r}
+\times\underbrace{\mathfrak X(M)\times\cdots\times\mathfrak X(M)}_{s}
+\longrightarrow C^\infty(M).
+\end{equation}
+For $k=0$ or $r+s=0$, the corresponding object is a smooth function.
+\end{theorem}
+\begin{proof}
+从光滑形式到多线性映射已由上一节证明，张量情形用逐因子配对同理。
+反过来给定交错多线性映射 $A$，对 $v_1,\ldots,v_k\in T_pM$，选全局光滑向量场 $V_i$ 使 $V_i(p)=v_i$，定义
+$\omega_p(v_1,\ldots,v_k)=A(V_1,\ldots,V_k)(p)$。
+这样的延拓可由常系数局部向量场乘以在 $p$ 附近为 $1$ 的鼓包函数得到。
+上一引理逐个位置保证定义与延拓无关；常数函数是光滑函数，因此 $\omega_p$ 是实多线性且交错的，唯一给出 $\Lambda^kT_p^*M$ 的元素。
+还需验证随点光滑。在较小邻域 $V$ 中取 $E_i=\chi\partial_i=\partial_i$，则局部系数为
+$\omega_{i_1\cdots i_k}|_V=A(E_{i_1},\ldots,E_{i_k})|_V$，是光滑函数。
+于是得到光滑截面。两种构造逐点互逆，故识别唯一。
+一般张量的证明同时对向量场与一形式用上一引理，并以 $\chi dx^i$ 和 $\chi\partial_j$ 为全局试验输入读取所有局部系数。
+最后利用有限维的双对偶及张量配对，就得到 $\mathcal T_p^{r,s}M$ 中唯一的张量；光滑性仍由这些系数判别。
+\end{proof}
+
+\begin{noteattention}
+关键是 $C^\infty(M)$-多线性，而不只是实多线性。
+证明中局部的 $\partial_i$ 未必全局有定义，所以应求 $L(E_i)$，不能直接写全局的 $L(\partial_i)$。
+鼓包函数的支集紧含于 $U$，保证局部函数及向量场的零延拓在边界附近光滑；只说“在 $M\setminus U$ 为零”不足以保证这一点。
+\end{noteattention}
+
+\begin{example}[A real-linear operator which is not tensorial]\label{ch08-sec04-ex-derivative}
+On $\R$ with coordinate $x$, define $L(a(x)\partial_x)=a'(x)$.
+Then $L$ is $\R$-linear but is not $C^\infty(\R)$-linear and does not define a one-form.
+\end{example}
+\begin{proof}
+取 $X=x\partial_x$，在 $0$ 有 $X(0)=0$，但 $L(X)(0)=1$，与逐点依赖矛盾。
+也可直接比较 $L(x\partial_x)=1$ 和 $xL(\partial_x)=0$。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Pullbacks of Differential Forms}
+\label{ch08-sec05-pullback}
+
+\begin{definition}[Pullback]\label{ch08-sec05-def-pullback}
+Let $F:M\to N$ be smooth and $\omega\in\Omega^k(N)$.
+For $v_1,\ldots,v_k\in T_pM$, define
+\begin{equation}\label{ch08-sec05-eq-pullback}
+(F^*\omega)_p(v_1,\ldots,v_k)
+=\omega_{F(p)}(dF_pv_1,\ldots,dF_pv_k).
+\end{equation}
+For $k=0$, put $F^*f=f\circ F$.
+\end{definition}
+
+\begin{proposition}[Coordinates and functoriality]\label{ch08-sec05-prop-properties}
+The pullback $F^*:\Omega^*(N)\to\Omega^*(M)$ is a degree-preserving unital $\R$-algebra homomorphism.
+For smooth $G:N\to P$ and $f\in C^\infty(N)$,
+\begin{equation}\label{ch08-sec05-eq-properties}
+\begin{gathered}
+F^*(f\omega)=(f\circ F)F^*\omega,\qquad
+F^*(\alpha\wedge\beta)=F^*\alpha\wedge F^*\beta,\\
+(G\circ F)^*=F^*G^*,\qquad (\operatorname{id}_M)^*=\operatorname{id},\qquad
+F^*(df)=d(f\circ F).
+\end{gathered}
+\end{equation}
+If $F(V)\subset U$ for a coordinate system $(U,y)$ on $N$, then
+\begin{equation}\label{ch08-sec05-eq-local}
+F^*\left(\sum_I a_I dy^I\right)\Big|_V
+=\sum_I(a_I\circ F)\,d(y^{i_1}\circ F)\wedge\cdots\wedge d(y^{i_k}\circ F).
+\end{equation}
+Here $df_p(v)=v(f)$ is the differential of a function.
+\end{proposition}
+\begin{proof}
+$dF_p$ 的转置及其外幂在每个纤维保持外积与单位，直接得到外积等式、次数和实线性。
+系数公式由逐点定义得到；对函数微分，
+$(F^*df)_p(v)=df_{F(p)}(dF_pv)=(dF_pv)(f)=v(f\circ F)$，故与 $d(f\circ F)$ 相等。
+于是局部表达中的每个因子光滑，拉回确实给出光滑形式。
+复合规则由 $d(G\circ F)_p=dG_{F(p)}\circ dF_p$ 逐点代入得到，恒等映射同理。
+\end{proof}
+
+拉回的方向从靶流形回到源流形；不要求 $F$ 可逆或满秩。
+输入向量场时，$dF_pX(p)$ 是 $F(p)$ 处的切向量，但它一般不能自动拼成 $N$ 上的向量场。
+本章只对形式及函数作任意映射的拉回，不声称一般混合张量或向量场都有同样的自然拉回。
+
+\begin{example}[Polar coordinates on a genuine coordinate domain]\label{ch08-sec05-ex-polar}
+Let $F:(0,\infty)\times(-\pi,\pi)\to\R^2$ be $F(r,\theta)=(r\cos\theta,r\sin\theta)$.
+Then
+\begin{equation}\label{ch08-sec05-eq-polar}
+F^*(dx)=\cos\theta\,dr-r\sin\theta\,d\theta,\quad
+F^*(dy)=\sin\theta\,dr+r\cos\theta\,d\theta,\quad
+F^*(dx\wedge dy)=r\,dr\wedge d\theta.
+\end{equation}
+\end{example}
+\begin{proof}
+前两式是分量函数的全微分。外积展开中 $dr\wedge dr=d\theta\wedge d\theta=0$，
+另两项为 $r\cos^2\theta\,dr\wedge d\theta$ 与 $r\sin^2\theta\,dr\wedge d\theta$，相加即得末式。
+这里角度只在选定区间中作为坐标函数；不能由此假定去原点平面上存在单值的全局角度函数。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Construction of the Exterior Derivative}
+\label{ch08-sec06-exterior}
+
+\begin{definition}[Differentials and graded antiderivations]\label{ch08-sec06-def-derivative}
+For $f\in C^\infty(M)$, its differential is the one-form specified by
+\begin{equation}\label{ch08-sec06-eq-df}
+df_p(v)=v(f),\qquad df(X)=X(f),\qquad
+df|_U=\sum_i\frac{\partial f}{\partial x^i}dx^i.
+\end{equation}
+An $\R$-linear operator $D:\Omega^*(M)\to\Omega^*(M)$ is an antiderivation of degree $+1$ if
+$D\Omega^k(M)\subset\Omega^{k+1}(M)$ and
+\begin{equation}\label{ch08-sec06-eq-leibniz}
+D(\alpha\wedge\beta)=D\alpha\wedge\beta+(-1)^k\alpha\wedge D\beta,
+\qquad \alpha\in\Omega^k(M).
+\end{equation}
+\end{definition}
+
+微分 $df_p$ 的系数可用 $\partial_i$ 逐一试验：$df_p(\partial_i)=\partial_i f$，所以局部式确为所列全微分，且系数光滑。
+符号 $\partial f/\partial x^i$ 表示对 $f\circ x^{-1}$ 求偏导后回到 $U$ 上的函数。
+应区分 $df_p:T_pM\to\R$、$df$ 作为余切丛截面，以及 $df:\mathfrak X(M)\to C^\infty(M)$ 的求值解释。
+若另将 $f:M\to\R$ 的切映射记成 $df_p:T_pM\to T_{f(p)}\R$，还要用实直线的标准坐标将该一维切空间识别为 $\R$。
+
+\begin{lemma}[The product rule on functions]\label{ch08-sec06-lem-function-product}
+For $f,g\in C^\infty(M)$, $d(fg)=g\,df+f\,dg$ and $d1=0$.
+\end{lemma}
+\begin{proof}
+任意 $v\in T_pM$ 是点处导子，所以
+$d(fg)_p(v)=v(fg)=g(p)v(f)+f(p)v(g)$。
+右边正是 $(g\,df+f\,dg)_p(v)$。对每个 $v$ 成立即得一形式相等。
+同样由 $v(1)=0$ 得 $d1=0$。这补全了课堂在展开外积时调用的函数乘积法则。
+\end{proof}
+
+\begin{theorem}[Existence and uniqueness of exterior differentiation]\label{ch08-sec06-thm-exterior}
+There is a unique $\R$-linear operator $d:\Omega^*(M)\to\Omega^*(M)$ such that:
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item $d$ has degree $+1$;
+\item $d(\alpha\wedge\beta)=d\alpha\wedge\beta+(-1)^k\alpha\wedge d\beta$ for $\alpha\in\Omega^k(M)$;
+\item $d^2=0$;
+\item on zero-forms, $d$ is the differential of functions.
+\end{enumerate}
+It is called exterior differentiation, or the exterior derivative. In local coordinates,
+\begin{equation}\label{ch08-sec06-eq-local-d}
+d\left(\sum_{|I|=k}a_I dx^I\right)
+=\sum_{|I|=k}da_I\wedge dx^I
+=\sum_{|I|=k}\sum_{j=1}^n\frac{\partial a_I}{\partial x^j}dx^j\wedge dx^I.
+\end{equation}
+The operator is local and commutes with restriction to open subsets.
+\end{theorem}
+
+\noindent\textbf{证明安排。}
+以下分五步完成证明。前三步保留 11 月 20 日课堂的构造和计算；第四步解答换坐标相容性作业；第五步补全课堂未展开的全局唯一性。
+所有步骤先在局部定义的形式上计算，尚未证明坐标无关时记作 $d_x$，不预先调用要建立的全局运算。
+
+\begin{proof}
+\textbf{第一步：局部构造与局部性。}
+在局部坐标系 $(U,x)$ 中，形式有唯一的递增基展开，定义
+$d_x(\sum_I a_Idx^I)=\sum_I da_I\wedge dx^I$，对不同次数再线性相加。
+系数偏导光滑，所以结果为光滑形式；每个微分系数是一形式，因此次数增加一。
+加法与实数乘法的相容性来自系数微分的实线性。
+若两形式在 $p$ 的某邻域相同，其系数及偏导在 $p$ 相同，故 $d_x\omega|_p$ 只依赖 $\omega$ 的 germ（芽）。
+这也说明 $d_x$ 与限制到 $U$ 的开子集相容。
+常系数的 $dx^I$ 满足 $d_x(dx^I)=0$，包括 $d_x1=0$。
+
+\textbf{第二步：分次乘积法则。}
+由双线性，只需考虑 $\alpha=f dx^I$、$\beta=g dx^J$，$|I|=k$。
+将 $dx^I\wedge dx^J$ 排序产生固定符号；若有重复指标则这一项及其以下微分项都为零。
+利用已证明的函数乘积法则，
+\begin{align*}
+d_x(\alpha\wedge\beta)
+ &=d(fg)\wedge dx^I\wedge dx^J\\
+ &=g\,df\wedge dx^I\wedge dx^J
+   +f\,dg\wedge dx^I\wedge dx^J\\
+ &=d_x\alpha\wedge\beta+(-1)^k\alpha\wedge d_x\beta.
+\end{align*}
+最后一行只把一形式 $dg$ 越过 $k$ 个 $dx$ 因子，因而符号为 $(-1)^k$。
+对有限和分配，得到所有局部形式的乘积法则。
+
+\textbf{第三步：平方为零。}
+对函数 $f$，直接计算
+\begin{equation}\label{ch08-sec06-eq-square}
+d_x^2f=\sum_{i,j}\frac{\partial^2f}{\partial x^j\partial x^i}\,dx^j\wedge dx^i=0.
+\end{equation}
+其中 $i=j$ 的项外积为零，$i\ne j$ 的两项因混合偏导相等而外积相反，两两抵消。
+这使用函数光滑性，不是因为函数为奇函数。
+对 $\omega=\sum_I a_Idx^I$，第二步给出
+$d_x^2\omega=\sum_I(d_x^2a_I\wedge dx^I-da_I\wedge d_xdx^I)=0$。
+
+\textbf{第四步：换局部坐标系后的相容性与拼接。}
+令另一组坐标给出 $d_y$。在交集上，第三步已对任意光滑函数证明 $d_y^2f=0$；两种局部算子在函数上都等于内在定义的微分。
+特别地 $d_yx^i=dx^i$，故 $d_y(dx^i)=d_y^2x^i=0$。
+于是即使形式是按 $x$ 基展开，也可用 $d_y$ 的线性和第二步的法则得到
+\[
+d_y\left(\sum_I a_Idx^I\right)
+=\sum_I da_I\wedge dx^I+\sum_I a_Id_y(dx^I)
+=\sum_I da_I\wedge dx^I=d_x\omega.
+\]
+这里 $d_y(dx^I)=0$ 由逐因子展开得到；$I=\varnothing$ 时即为 $d_y1=0$。
+所以各局部光滑形式 $d_x\omega$ 在重叠处相等，给出唯一的全局光滑截面 $d\omega$。
+前三步的四项性质与限制相容性随之成为全局性质。
+
+\textbf{第五步：全局唯一性及局部坐标函数的合法使用。}
+设 $D$ 是另一个只在全局形式上给定、满足四项条件的算子。
+先证明其局部性：若全局形式 $\eta$ 在 $p$ 的邻域 $W$ 为零，选 $\chi\in C_c^\infty(W)$ 在 $p$ 附近为 $1$。
+因为 $\chi\eta=0$，有
+$0=D(\chi\eta)|_p=d\chi|_p\wedge\eta_p+\chi(p)(D\eta)_p=(D\eta)_p$。
+因此 $D\eta|_p$ 只依赖形式在 $p$ 的芽。
+
+若 $\omega$ 只在开集 $U$ 上定义，选 $\rho\in C_c^\infty(U)$ 在 $p$ 附近为 $1$，将 $\rho\omega$ 零延拓到 $M$，定义
+$D_U\omega|_p=D(\rho\omega)|_p$。
+不同延拓在 $p$ 附近相同，所以上式良定义。
+在较小邻域可固定一个 $\rho$，从而结果光滑；局部乘积可用两个全局延拓相乘来计算，因此继承分次乘积法则和函数上的微分作用。
+平方为零也继承：局部地 $D_U\omega$ 与某个全局 $D(\rho\omega)$ 相同，再用局部性和 $D^2=0$。
+于是局部坐标函数虽然未必全局存在，仍合法地满足 $D_Ux^i=dx^i$、$D_U(dx^i)=0$。
+对局部展开应用乘积法则，得到
+$D_U(\sum_I a_Idx^I)=\sum_I da_I\wedge dx^I$。
+这正是已经构造的 $d$；逐点比较便得 $D=d$，完成唯一性证明。
+\end{proof}
+
+\teacherdifference PPT 将 $df$ 在向量场上的求值映射的靶写成 $\R$；逐点求值为实数，整体的 $df(X)$ 应为 $C^\infty(M)$ 中的函数。
+转写个别位置把 $d^2=0$ 识别成 $d^2=1$；板书、课件及同一节的计算均支持 $d^2=0$。
+\todo{待核对：外微分唯一性及张量丛总空间结构补充证明的考试掌握要求。老师说明唯一性本次不展开，未据此认定“不考”；本章均保留完整证明。}
+
+\begin{corollary}[Scalar multiplication and top degree]\label{ch08-sec06-cor-functions}
+For $f\in C^\infty(M)$ and $\omega\in\Omega^*(M)$,
+$d(f\omega)=df\wedge\omega+f\,d\omega$.
+Every $n$-form on an $n$-manifold has zero exterior derivative.
+The operator $d$ is generally not $C^\infty(M)$-linear.
+\end{corollary}
+\begin{proof}
+将 $f$ 看成零次形式，乘积法则中的符号为 $1$，即得首式。
+$d\Omega^n(M)\subset\Omega^{n+1}(M)=0$，故顶次形式的外微分为零。
+在 $\R$ 上，$d(x\cdot1)=dx$ 而 $x\,d1=0$，所以一般不能将光滑函数系数从 $d$ 中提出。
+\end{proof}
+
+\begin{example}[Coordinate calculations]\label{ch08-sec06-ex-calculations}
+On $\R^2$, if $\alpha=P\,dx+Q\,dy$, then
+$d\alpha=(\partial_xQ-\partial_yP)\,dx\wedge dy$.
+On $\R^3$, if $\beta=A\,dy\wedge dz+B\,dz\wedge dx+C\,dx\wedge dy$, then
+$d\beta=(\partial_xA+\partial_yB+\partial_zC)\,dx\wedge dy\wedge dz$.
+\end{example}
+\begin{proof}
+第一式展开为 $dP\wedge dx+dQ\wedge dy$；含相同微分因子的项为零，
+$dy\wedge dx=-dx\wedge dy$，得到所列符号。
+第二式分别微分三个系数，只有未重复的坐标微分保留；
+$dy\wedge dz\wedge dx$、$dz\wedge dx\wedge dy$ 都经两次交换变成 $dx\wedge dy\wedge dz$，所以三个系数前均为正号。
+这些是为核对运算法则补写的计算例，不将其声称为课堂逐字原题。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Naturality and the Vector-Field Formula}
+\label{ch08-sec07-naturality}
+
+\begin{theorem}[Naturality of exterior differentiation]\label{ch08-sec07-thm-naturality}
+For every smooth map $F:M\to N$ and every differential form $\omega$ on $N$,
+\begin{equation}\label{ch08-sec07-eq-naturality}
+d(F^*\omega)=F^*(d\omega).
+\end{equation}
+\end{theorem}
+\begin{proof}
+在 $F(p)$ 附近选坐标 $y$ 并缩小源上的邻域 $V$ 使其像落在该坐标域。
+拉回和 $d$ 都有局部性，故可设 $\omega=\sum_Ia_Idy^I$。
+用拉回的局部式和 $d^2=0$，
+\begin{align*}
+d(F^*\omega)|_V
+ &=\sum_I d(a_I\circ F)\wedge d(y^{i_1}\circ F)\wedge\cdots\wedge d(y^{i_k}\circ F)\\
+ &=F^*\left(\sum_I da_I\wedge dy^I\right)\Big|_V=F^*(d\omega)|_V.
+\end{align*}
+第二行用的是先前已由切映射定义证明的函数链式法则 $F^*da_I=d(a_I\circ F)$，不以本定理作为自己的前提。
+$p$ 任意，故得到全局结论。
+\end{proof}
+
+这是一条对任意光滑映射成立的自然性，不必假设微分同胚。
+坐标变换只是它的一个特例；本章先独立证明换坐标相容，再建立全局 $d$ 和本定理，避免循环。
+
+\Needspace{16\baselineskip}
+\subsection{The classroom expansion exercise}
+\label{ch08-sec07-subsec-koszul}
+
+\begin{theorem}[Exterior differentiation on vector fields]\label{ch08-sec07-thm-vector-formula}
+For $\omega\in\Omega^k(M)$ and $X_0,\ldots,X_k\in\mathfrak X(M)$,
+\begin{equation}\label{ch08-sec07-eq-vector-formula}
+\begin{split}
+d\omega(X_0,\ldots,X_k)
+={}&\sum_{i=0}^k(-1)^iX_i\!\left(\omega(X_0,\ldots,\widehat X_i,\ldots,X_k)\right)\\
+&+\sum_{0\le i<j\le k}(-1)^{i+j}
+\omega([X_i,X_j],X_0,\ldots,\widehat X_i,\ldots,\widehat X_j,\ldots,X_k).
+\end{split}
+\end{equation}
+A hat means omission. The bracket is placed in the first argument, and all remaining arguments keep their original order. For $k=0$ the second sum is empty.
+\end{theorem}
+\begin{proof}
+这是 11 月 27 日板书的 (f) 式。本证明按教材的函数线性思路补全，不使用下一章的 Cartan 公式。
+记右边为 $B_\omega(X_0,\ldots,X_k)$。它实多线性；交换相邻输入时，第一类求和的删项次序及第二类求和的成对指标相应交换，$\omega$ 的交错性和括号反对称性给出负号，故它交错。
+下面详细验证关键的 $C^\infty(M)$-多线性，不能把右边各项单独当作张量。
+
+固定第 $\ell$ 个位置，把 $X_\ell$ 换成 $hX_\ell$。
+不对 $h$ 求导的项都为原式的 $h$ 倍。
+对于 $i<\ell$，第一类求和产生的额外项是
+\[
+(-1)^{i+\ell-1}X_i(h)\,
+\omega(X_\ell,X_0,\ldots,\widehat X_i,\ldots,\widehat X_\ell,\ldots,X_k).
+\]
+符号中的 $\ell-1$ 来自将删去 $X_i$ 后的 $X_\ell$ 移到首位。
+对应括号 $[X_i,hX_\ell]=h[X_i,X_\ell]+X_i(h)X_\ell$ 产生符号为 $(-1)^{i+\ell}$ 的同一项，恰好抵消。
+对于 $j>\ell$，第一类额外项的符号为 $(-1)^{j+\ell}$；
+对应 $[hX_\ell,X_j]=h[X_\ell,X_j]-X_j(h)X_\ell$ 的额外项符号为 $(-1)^{\ell+j+1}$，也相消。
+第 $\ell$ 项本身为 $hX_\ell$ 作用在不含该位置的函数上，不产生导数 $X_\ell(h)$。
+这穷尽了所有额外项，所以 $B_\omega$ 对第 $\ell$ 个位置是函数线性的。
+每个位置均可如此处理，于是按 \cref{ch08-sec04-lem-pointwise}，$B_\omega$ 的值只依赖输入向量在该点的值。
+
+现在固定 $p$，任意输入的值均可由常系数局部向量场实现，再用鼓包延拓为全局场而不改变 $p$ 附近的表达。
+因此只需在一组局部坐标向量 $\partial_{j_0},\ldots,\partial_{j_k}$ 上比较两边。
+这些局部向量场互相对易，第二类求和为零。
+对 $\omega=\sum_I a_Idx^I$，第一类求和为
+\[
+\sum_I\sum_{i=0}^k(-1)^i(\partial_{j_i}a_I)
+ dx^I(\partial_{j_0},\ldots,\widehat{\partial_{j_i}},\ldots,\partial_{j_k}).
+\]
+根据行列式沿第一行展开，这正是
+$\sum_I(da_I\wedge dx^I)(\partial_{j_0},\ldots,\partial_{j_k})$，等于局部构造的 $d\omega$ 的求值。
+每点、每组基向量上相等，再用函数多线性便得到一般输入的公式。
+\end{proof}
+
+\begin{corollary}[The one-form formula]\label{ch08-sec07-cor-oneform}
+For a one-form $\alpha$ and vector fields $X,Y$,
+\begin{equation}\label{ch08-sec07-eq-oneform}
+d\alpha(X,Y)=X(\alpha(Y))-Y(\alpha(X))-\alpha([X,Y]).
+\end{equation}
+For a function $f$, the same formula gives $d^2f(X,Y)=X(Yf)-Y(Xf)-[X,Y]f=0$.
+\end{corollary}
+\begin{proof}
+在一般公式中取 $k=1$，唯一的括号项是 $(i,j)=(0,1)$，其符号为负号。
+再令 $\alpha=df$，用 $df(Y)=Yf$ 和李括号的定义，即得末式。
+\end{proof}
+
+\begin{example}[Why the bracket term is necessary]\label{ch08-sec07-ex-bracket}
+On $\R^2$, let $\alpha=dy$, $X=\partial_x$ and $Y=x\partial_y$.
+Then $X(\alpha(Y))-Y(\alpha(X))=1$, whereas $d\alpha=0$.
+Since $[X,Y]=\partial_y$, the bracket term in \cref{ch08-sec07-eq-oneform} cancels this $1$.
+\end{example}
+\begin{proof}
+$\alpha(Y)=x$、$\alpha(X)=0$，所以前两项之差为 $\partial_xx=1$。
+由第六章的带函数括号规则，$[\partial_x,x\partial_y]=\partial_y$，于是 $\alpha([X,Y])=1$，总结果为零。
+因此不能因为坐标基互相对易，就在一般向量场的公式中删掉括号项。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Classroom Exercises and Questions}
+\label{ch08-sec08-exercises}
+
+\begin{exercise}[Independence of local coordinates]\label{ch08-sec08-ex-change}
+Prove that the local formula \cref{ch08-sec06-eq-local-d} defines the same exterior derivative in overlapping local coordinate systems.
+Do not assume naturality under pullback before proving it.
+\end{exercise}
+\begin{proof}
+这是 W10 末页和 11 月 20 日课末布置的作业，完整解答见
+\cref{ch08-sec06-thm-exterior} 的第四步：先验证 $d_y^2$ 对任意局部函数为零，再用 $d_yx^i=dx^i$ 得 $d_y(dx^i)=0$，最后在同一个 $x$ 展开式上比较 $d_x$、$d_y$。
+前三步提供所需性质，故此解答未预用坐标无关性或拉回自然性。
+\end{proof}
+
+\begin{exercise}[The vector-field expansion]\label{ch08-sec08-ex-expansion}
+Prove \cref{ch08-sec07-eq-vector-formula}, using the convention that the bracket occupies the first slot.
+Check the cases $k=0$ and $k=1$.
+\end{exercise}
+\begin{proof}
+这是 11 月 27 日 (f) 式的课堂作业。
+一般证明已在 \cref{ch08-sec07-thm-vector-formula} 逐项给出；$k=0$ 时只有 $X_0(f)$，与函数微分一致；$k=1$ 时得到 \cref{ch08-sec07-eq-oneform}。
+与它相邻的 (e) 式是李导数对配对求值的公式，将在下一章完整处理，不把两个作业混成一题。
+\end{proof}
+
+\begin{problem}[Fiber ranks, sections and pointwise values]\label{ch08-sec08-problem-classroom}
+Explain why the rank of $\mathcal T^{r,s}M$ is multiplicative rather than additive, why $\Gamma(E)$ and $C^\infty(M,E)$ express different conditions, and why $C^\infty(M)$-multilinearity forces dependence only on pointwise values.
+\end{problem}
+\begin{proof}
+这些是 11 月 20 日课堂和课间答疑涉及的区别。
+第一问，每个指标独立取 $n$ 个值，共 $r+s$ 个指标，故非空张量积的维数是 $n^{r+s}$；外幂则须去重排序，维数为 $\binom nk$。
+第二问，截面比光滑映射多出 $\pi\circ\sigma=\operatorname{id}$；反例见 \cref{ch08-sec02-ex-nonsection}。
+第三问，鼓包函数将一个在点处为零的场写成 \cref{ch08-sec04-eq-bump}，其中所有系数在该点为零；函数线性将系数提出后，所得值为零。
+这同时解释了为何实线性不足，见 \cref{ch08-sec04-ex-derivative}。
+\end{proof}
+
+\sourcehint{本节整理已有作业与问答，不另造自测题。$(1,1)$ 型张量作业仅有大纲入口，原题待核对，见本章 TODO；Hodge 星原题的待办仍保留在第七章。}
+
+\Needspace{18\baselineskip}
+\section{Summary, Essential Formulas and Terminology}
+\label{ch08-sec09-review}
+
+\noindent\textbf{本章小结。}
+张量丛把逐点的线性空间组织为光滑总空间，截面再从每个纤维中选取一个元素。
+局部系数的光滑性是截面光滑性的可操作判据，$C^\infty(M)$-多线性则是逐点依赖的代数判据，两者由鼓包函数联系起来。
+形式可以沿任意光滑映射拉回；外微分由局部系数微分构造，再经换坐标相容性拼接。
+次数、分次乘积法则、平方为零及函数上的作用共同刻画 $d$，其与拉回交换的性质把局部坐标计算变成流形上的内在运算。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Essential formulas and conventions.}\label{ch08-sec09-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+对象 & 必记结论\\\midrule
+张量丛纤维 & $\mathcal T^{r,s}_pM=(T_pM)^{\otimes r}\otimes(T_p^*M)^{\otimes s}$。\\
+纤维秩 & $n^{r+s}$（$r+s>0$）；$\mathcal T^{0,0}$ 秩为 $1$；外幂秩为 $\binom nk$；全外代数秩为 $2^n$。\\
+局部平凡化 & $\sum_ac^ae_a^x(p)\mapsto(x(p),c)$；总空间维数为底维数加纤维秩。\\
+截面与形式 & $\pi\sigma=\operatorname{id}$；$\Omega^k(M)=\Gamma(\Lambda^kT^*M)$；$\Omega^0(M)=C^\infty(M)$。\\
+矩阵换坐标 & $A_y=JA_xJ^{-1}$，$J=\partial y/\partial x$。\\
+分次交换 & $\alpha\wedge\beta=(-1)^{k\ell}\beta\wedge\alpha$。\\
+逐点求值 & $\omega(X_1,\ldots,X_k)(p)=\omega_p(X_1(p),\ldots,X_k(p))$。\\
+拉回 & $(F^*\omega)_p(v_1,\ldots,v_k)=\omega_{F(p)}(dF_pv_1,\ldots,dF_pv_k)$。\\
+复合 & $(G\circ F)^*=F^*G^*$，$F^*df=d(f\circ F)$。\\
+局部外微分 & $d\sum_Ia_Idx^I=\sum_Ida_I\wedge dx^I$。\\
+外微分乘积 & $d(\alpha\wedge\beta)=d\alpha\wedge\beta+(-1)^k\alpha\wedge d\beta$。\\
+平方与自然性 & $d^2=0$；$dF^*=F^*d$。\\
+一形式展开 & $d\alpha(X,Y)=X\alpha(Y)-Y\alpha(X)-\alpha([X,Y])$。\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{15\baselineskip}
+\subsection{Common mistakes}
+\label{ch08-sec09-subsec-mistakes}
+\begin{enumerate}
+\item 张量丛的集合、某一点的纤维、光滑截面的空间是三个不同对象。
+\item 不交并保留基点；不能把所有纤维的零元合成一个点。
+\item 张量积的维数按选择数相乘；空张量积为 $\R$，不能在零维情形误写为零。
+\item 外多向量场用 $\Lambda^kTM$，微分形式用 $\Lambda^kT^*M$；不要漏掉星号。
+\item 一般丛上的光滑映射未必为截面；必须核对投影的复合条件。
+\item 局部平凡化不等于存在全局平凡化，纤维有限维不等于截面空间有限维。
+\item 形式一般是多个外积项之和，不假定全局或逐点可分解为单项。
+\item 逐点依赖要求光滑函数环上的多线性，不能只验证实线性。
+\item 鼓包证明中局部基应先截断再零延拓；$\chi^2$ 的两个因子各有作用。
+\item 拉回方向与 $F$ 相反；不能无条件将 $dF(X)$ 看成靶上的向量场。
+\item $df(X)$ 是函数，只有在固定点求值后才是一个实数。
+\item $d$ 是实线性的，通常不是 $C^\infty(M)$-线性的。
+\item 外微分的乘积符号为 $(-1)^k$，$k$ 是左因子的次数；外积交换符号才是 $(-1)^{k\ell}$。
+\item 先验证局部公式，再证换坐标相容，最后拼接；不能用尚未建立的自然性反证定义良好。
+\item 唯一性不能直接对仅有全局定义的算子代入局部坐标函数；先补局部性和延拓。
+\item $d^2=0$ 不是“二阶导数为零”；是对称的二阶偏导与反对称外积相消。
+\item 一般向量场展开有括号项，且先固定括号位置再核对符号；顶次形式的外微分为零来自次数。
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Terminology used in this chapter.}\label{ch08-sec09-tab-terms}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+English & 中文（课堂用语优先）\\\midrule
+tensor bundle; fiber; rank & 张量丛；纤维；秩（纤维维数）\\
+exterior bundle; exterior algebra bundle & 外幂丛／外形式丛；外代数丛\\
+local trivialization; local frame & 局部平凡化；局部标架／局部基\\
+local coordinate system; transition map & 局部坐标系；转移映射\\
+section; smooth section; lifting & 截面；光滑截面；提升\\
+tensor field; multivector field & 张量场；外多向量场（$k$ 次外积场）\\
+differential form; zero-form; one-form & 微分形式；零形式；一形式\\
+module; graded algebra & 模；分次代数\\
+alternating; multilinear & 交错；多线性\\
+pointwise dependence; germ & 逐点依赖；芽\\
+evaluation; determinant pairing & 求值；行列式配对\\
+pullback; differential & 拉回；微分\\
+exterior derivative; antiderivation & 外微分；反导子\\
+degree; locality; naturality & 次数；局部性；自然性（补充表述）\\
+omission; Lie bracket & 省略（加帽）；李括号\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{18\baselineskip}
+\section{Textbook Correspondence and Switching Notes}
+\label{ch08-sec10-textbooks}
+
+\noindent\textbf{教材对应与切换说明。}
+Warner 第 2 章 \emph{Tensor Fields and Differential Forms} 中，2.14 对应丛及自然光滑结构，2.15 对应截面定义，2.16 对应系数判据，2.17 对应形式的代数，2.18 对应函数多线性及鼓包证明，2.19 对应函数微分，2.20 对应外微分存在唯一性。
+另对照 2.22--2.23 的形式拉回及自然性，以及 \emph{The Lie Derivative} 中 Proposition 2.25(f) 的向量场展开式。
+这些是教材条目号，不写成不存在的同名节号；本地排印本沿用其编号。
+
+梅加强第二版 §2.4“张量丛”对应张量丛、局部系数、函数线性的场张量与命题 2.4.3；§2.5“微分形式”对应外形式丛、外积、命题 2.5.5 的拉回性质、定义 2.5.4 的向量场外微分公式、局部式 (2.12) 及命题 2.5.8 的性质。
+这本书先用向量场公式定义外微分，再推导局部坐标式；课堂 W10 及本章采用 Warner 的局部构造路线，两种表述在本章已证明相同。
+梅书同节的定向、体积形式与辛形式例不因此自动变成本章课堂内容；课程定向部分按已确认大纲放在最后一章。
+
+11 月 20 日转写明确说张量丛采用梅加强的记号；它确认了本处用书对照，但没有给出一次新的全面换书宣告。
+前面子流形部分已记录梅加强使用情况；本章以课堂顺序为主，张量记号对读梅加强，外微分构造对读 Warner。
+不据课件封面的 11 月 17 日日期推断实际授课日期，实际课次以 11 月 18 日、20 日、27 日的课堂记录及手写日期为依据。
+
+\noindent\textbf{证明范围与待核对。}
+课堂已讲的系数判据、模结构、行列式求值、外微分局部构造、乘积法则、$d^2=0$ 的计算均保留。
+换坐标相容性和向量场展开式是已确认作业，正文给出完整证明；函数多线性刻画、拉回与自然性以及丛结构的细节按课件与教材补全。
+唯一性虽课堂未展开，仍保留包括局部性与零延拓在内的完整教材证明，不推定其不考。
+两项待核对分别是 $(1,1)$ 型张量作业原题，以及唯一性／丛结构补充证明的掌握要求，见正文 TODO。
+手写第 128 页下半至第 132 页均有落点；第 135 页的 (f) 式收入本章，(e) 式、Cartan 公式及李导数留在下一章，定向构造留在最后一章。
+

@@ -1,0 +1,315 @@
+{
+  "missing": [],
+  "chapters": [
+    {
+      "number": 1,
+      "file": "chapters/ch01-topology.tex",
+      "title": "Elementary Point-Set Topology",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 1,
+      "sha256": "14bc1707fc33dab75688fdf1fe2c44db063ed2d3dea7a721c3c7e4bee617f371"
+    },
+    {
+      "number": 2,
+      "file": "chapters/ch02-manifolds.tex",
+      "title": "Differentiable Manifolds and Smooth Maps",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 0,
+      "sha256": "45f5e95f8e5bedd9400b4c840c300f29c1baf27b84925bf697982367ecfbcc8d"
+    },
+    {
+      "number": 3,
+      "file": "chapters/ch03-partitions.tex",
+      "title": "Second Countability and Partitions of Unity",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 0,
+      "sha256": "79dd1190d5116ffdfc0e225fe9fa6b10f97bd0a4b44a26d99003ebd409864043"
+    },
+    {
+      "number": 4,
+      "file": "chapters/ch04-tangent.tex",
+      "title": "Tangent Spaces, Differentials and Bundles",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 0,
+      "sha256": "5e6f7dca10d8b8e0d25d20438f15be3d53d9cd0976fcbb607d8c62600b0e56ad"
+    },
+    {
+      "number": 5,
+      "file": "chapters/ch05-submanifolds.tex",
+      "title": "Local Normal Forms and Submanifolds",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 2,
+      "sha256": "117f2ab8c7114269203fd0f93e0b068ff953049fae78b095c6da94f90deba781"
+    },
+    {
+      "number": 6,
+      "file": "chapters/ch06-vector-fields.tex",
+      "title": "Vector Fields, Integral Curves and Flows",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 3,
+      "sha256": "337c2e7bf08aa22c47ec9e18e2b3c364a5c90a1c01ca82d58f66c3b05f11fdd2"
+    },
+    {
+      "number": 7,
+      "file": "chapters/ch07-tensor-exterior.tex",
+      "title": "Tensor Products and Exterior Algebra",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 2,
+      "sha256": "f29c65b688bfbb85cb47cfcaff2d158aeb415184238729d340bb2fdf13c00be9"
+    },
+    {
+      "number": 8,
+      "file": "chapters/ch08-forms.tex",
+      "title": "Tensor Fields, Differential Forms and Exterior Differentiation",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 2,
+      "sha256": "bc0c9fe86793ee769037f2a90a0875fc17f6a16eb224c1fb7dda65fc9e0a14ef"
+    },
+    {
+      "number": 9,
+      "file": "chapters/ch09-lie-derivative.tex",
+      "title": "The Lie Derivative and Interior Multiplication",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 1,
+      "sha256": "dd9bc305a5738500ef30f99548bdbcb594ad99e2f99ab0ca8b576d0c186f890f"
+    },
+    {
+      "number": 10,
+      "file": "chapters/ch10-orientation-stokes.tex",
+      "title": "Orientation, Integration and Stokes' Theorem",
+      "modules": {
+        "导读": true,
+        "知识地图": true,
+        "小结": true,
+        "必记结论/公式": true,
+        "易错点": true,
+        "术语表": true,
+        "教材对应": true
+      },
+      "todo_count": 3,
+      "sha256": "6bd11393e3c9ef1c89dc5927de5a574846fa24f17404ce29bba61ad8f43833e8"
+    }
+  ],
+  "todo": [
+    {
+      "id": "T01",
+      "chapter": 1,
+      "file": "chapters/ch01-topology.tex",
+      "text": "手写笔记第 13 页的连通像命题之后有问号，尚缺 9 月 18 日录音或转写以核对老师是否完整讲过此证明。正文保留完整证明。",
+      "category": "录音/记录缺失"
+    },
+    {
+      "id": "T02",
+      "chapter": 5,
+      "file": "chapters/ch05-submanifolds.tex",
+      "text": "待核对：逆函数定理的分析证明是否要求掌握？现有课堂记录主要将其作为工具使用；以上证明据梅加强补入。",
+      "category": "证明/自读掌握要求"
+    },
+    {
+      "id": "T03",
+      "chapter": 5,
+      "file": "chapters/ch05-submanifolds.tex",
+      "text": "待核对：横截原像定理及其补充证明是否要求掌握？现有记录仅确认课堂不证明，未确认“不考”。",
+      "category": "证明/自读掌握要求"
+    },
+    {
+      "id": "T04",
+      "chapter": 6,
+      "file": "chapters/ch06-vector-fields.tex",
+      "text": "待核对：ODE 工具定理的分析证明是否要求掌握？转写明确调用该定理，未记录其考试要求。",
+      "category": "证明/自读掌握要求"
+    },
+    {
+      "id": "T05",
+      "chapter": 6,
+      "file": "chapters/ch06-vector-fields.tex",
+      "text": "待核对：这条口述作业原题指定的空间；转写不足以确认，当前欧氏反例不冒充逐字原题。",
+      "category": "作业原题/记录缺失"
+    },
+    {
+      "id": "T06",
+      "chapter": 6,
+      "file": "chapters/ch06-vector-fields.tex",
+      "text": "待核对：教师是否明确宣布本段正式切回 Warner；当前证据为课件条目和课堂顺序，尚不足以确认正式切换时刻。",
+      "category": "教材切换待核对"
+    },
+    {
+      "id": "T07",
+      "chapter": 7,
+      "file": "chapters/ch07-tensor-exterior.tex",
+      "text": "待核对：张量积结合律、张量基与外幂基的补充证明各需掌握到何种程度？记录有阅读／练习安排，本章均已给证明，不据此推断不考。",
+      "category": "证明/自读掌握要求"
+    },
+    {
+      "id": "T08",
+      "chapter": 7,
+      "file": "chapters/ch07-tensor-exterior.tex",
+      "text": "待核对：线性 Hodge 星作业的原题、题号和要求。取得原题后按本章外积及行列式归一化补入；当前不冒充已核准内容。",
+      "category": "作业原题/记录缺失"
+    },
+    {
+      "id": "T09",
+      "chapter": 8,
+      "file": "chapters/ch08-forms.tex",
+      "text": "待核对：$(1,1)$ 型张量丛作业的原题、题号及具体要求。取得原题后对照本节的分量约定补齐。",
+      "category": "作业原题/记录缺失"
+    },
+    {
+      "id": "T10",
+      "chapter": 8,
+      "file": "chapters/ch08-forms.tex",
+      "text": "待核对：外微分唯一性及张量丛总空间结构补充证明的考试掌握要求。老师说明唯一性本次不展开，未据此认定“不考”；本章均保留完整证明。",
+      "category": "证明/自读掌握要求"
+    },
+    {
+      "id": "T11",
+      "chapter": 9,
+      "file": "chapters/ch09-lie-derivative.tex",
+      "text": "待核对：一般混合张量坐标公式及上述交换子恒等式的考试掌握要求。现有记录未明确列出，本章标为教材／计算补充并保留证明。",
+      "category": "证明/自读掌握要求"
+    },
+    {
+      "id": "T12",
+      "chapter": 10,
+      "file": "chapters/ch10-orientation-stokes.tex",
+      "text": "待核对：Stokes I 教材补全证明及下一节 Stokes II 自读内容的考试掌握要求。现有记录不够明确，不能把“自读／未展开”自动当成不考；两份完整证明均保留。",
+      "category": "证明/自读掌握要求"
+    },
+    {
+      "id": "T13",
+      "chapter": 10,
+      "file": "chapters/ch10-orientation-stokes.tex",
+      "text": "待核对：11 月 27 日课末提及的“与前面定向有关”的作业原题、题号及具体要求。现有手写末页和转写未保存原题，不能用补充核算题冒充。",
+      "category": "作业原题/记录缺失"
+    },
+    {
+      "id": "T14",
+      "chapter": 10,
+      "file": "chapters/ch10-orientation-stokes.tex",
+      "text": "跨章待听辨：定向长记录开头约 1--4 分钟的 Cartan 课间答疑多处转写失真，具体措辞待音频核对。可核实的局部有限和与导子推广已在第九章完整处理，不据失真词句额外改写数学结论。",
+      "category": "转写疑似错误/待听辨"
+    }
+  ],
+  "figures": [
+    "figures/subspace-interval.pdf",
+    "figures/product-basis.pdf",
+    "figures/chart-transition.pdf",
+    "figures/stereographic.pdf",
+    "figures/double-cone.pdf",
+    "figures/exhaustion-layers.pdf",
+    "figures/bump-profile.pdf",
+    "figures/tangent-pullback.pdf",
+    "figures/immersion-eight.pdf",
+    "figures/flowbox.pdf",
+    "figures/tensor-universal.pdf",
+    "figures/bundle-section.pdf",
+    "figures/lie-transport.pdf",
+    "figures/simplex-boundary.pdf"
+  ],
+  "editions": {
+    "color": {
+      "pages": 140,
+      "errors": 0,
+      "package_warnings": [],
+      "underfull": [
+        "Underfull \\hbox (badness 2042) in paragraph at lines 454--457",
+        "Underfull \\hbox (badness 1694) in paragraph at lines 564--565"
+      ],
+      "overfull": [],
+      "warning_count": 2,
+      "embedded_font_entries": 31
+    },
+    "print": {
+      "pages": 142,
+      "errors": 0,
+      "package_warnings": [],
+      "underfull": [
+        "Underfull \\hbox (badness 1436) in paragraph at lines 90--91",
+        "Underfull \\hbox (badness 1019) in paragraph at lines 117--118",
+        "Underfull \\hbox (badness 1281) in paragraph at lines 227--228",
+        "Underfull \\hbox (badness 2529) in paragraph at lines 374--376",
+        "Underfull \\hbox (badness 8056) in paragraph at lines 454--457"
+      ],
+      "overfull": [],
+      "warning_count": 5,
+      "embedded_font_entries": 31
+    }
+  },
+  "labels": 747,
+  "referenced_labels": 144,
+  "unused_labels": 603,
+  "todo_count": 14,
+  "chapter_content_preserved": true
+}

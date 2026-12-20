@@ -1,0 +1,812 @@
+\chapter{Tensor Products and Exterior Algebra}\label{ch07-tensor-exterior}
+
+\noindent\textbf{本章导读。}
+上一章的李括号是一个双线性运算。本章研究如何把双线性、多线性运算统一转化为线性映射。
+tensor product（张量积）保留各个输入位置的线性关系，exterior product（外积，课堂也称“楔积”）进一步保留交错关系。
+这些构造随后用于切空间和余切空间，成为张量场与微分形式的代数基础。
+本章先在线性空间上完成构造；把这些空间逐点拼成丛的内容放在下一章。
+
+\noindent\textbf{课堂顺序与材料说明。}
+11 月 11 日在局部拉直之后，以内积和叉积引入张量积，随后讨论商空间、万有性质、交换同构以及李括号答疑。
+11 月 13 日重新订正诱导映射的构造，再讲唯一同构、结合、Hom 模型、混合张量及外代数。
+11 月 18 日先回顾张量基，再利用非退化配对解释对偶，最后用左外乘的转置定义内乘并证明反导子性质。
+对应手写第 111--128 页、W9 及 R28--R33。第 128 页下半与 W9 最后一页的张量丛入口接下一章。
+正文将张量基提前以便证明 Hom 模型；先证明外幂万有性质，再用行列式函数证明外幂基，避免预先假设配对非退化。
+
+\begin{keyidea}{知识地图}
+双线性映射 $\longrightarrow$ 自由空间取商 $\longrightarrow$ 张量积及万有性质
+$\longrightarrow$ 基、Hom 与混合张量。
+消去 $v\otimes v$ 的双边理想 $\longrightarrow$ 外代数与交错万有性质
+$\longrightarrow$ 外幂基及维数。
+逐因子配对／行列式配对 $\longrightarrow$ 对偶与交错形式
+$\longrightarrow$ 左外乘的转置 $\longrightarrow$ 内乘及反导子。
+\end{keyidea}
+
+\Needspace{20\baselineskip}
+\section{Bilinear Maps and the Tensor Product}\label{ch07-sec01-construction}
+\Needspace{16\baselineskip}
+\subsection{What is being linearized}\label{ch07-sec01-subsec-motivation}
+本章 $V,W,U$ 均为有限维实向量空间，除非另行说明；$V^*$ 为到 $\R$ 的线性函数构成的对偶空间。
+为区分自由空间的生成符号与普通有序对，将相应生成元写成 $[v,w]_{\mathrm{free}}$。
+
+\Needspace{10\baselineskip}
+\begin{definition}[Multilinear and bilinear maps]\label{ch07-sec01-def-multilinear}
+A map $B:V_1\times\cdots\times V_k\to U$ is multilinear if it is linear in each argument with all other arguments fixed.
+For $k=2$ it is bilinear. A zero-linear map to $U$ is identified with a chosen element of $U$.
+\end{definition}
+multilinear（多线性）不是对整个直积向量空间的线性。例如，双线性给出
+$B(av,bw)=abB(v,w)$；整体线性则要求 $B(av,aw)=aB(v,w)$，两者一般不同。
+
+\Needspace{10\baselineskip}
+\begin{example}[The classroom motivating operations]\label{ch07-sec01-ex-motivation}
+An inner product $V\times V\to\R$, the cross product $\R^3\times\R^3\to\R^3$,
+and a Lie bracket $\mathfrak g\times\mathfrak g\to\mathfrak g$ are real bilinear maps.
+The determinant of $n$ vectors in $\R^n$ is multilinear and alternating.
+\end{example}
+\begin{proof}
+实内积对两个位置分别线性。叉积的三个分量都是形如 $v_iw_j-v_jw_i$ 的表达式，因此分别线性。
+李括号的实双线性已在\cref{ch06-sec02-thm-identities} 证明。行列式展开中每个单项在每行或每列恰取一个分量，
+所以对每个向量线性，交换两个向量则改变符号。
+\end{proof}
+课堂解释是“先提取多线性的部分，再留下一个线性映射”。李括号是这种分解的\emph{输入运算}，不能据此说李括号本身就是某个纯张量。
+
+\Needspace{16\baselineskip}
+\subsection{Free generators and relations}\label{ch07-sec01-subsec-quotient}
+\Needspace{12\baselineskip}
+\begin{definition}[The free-space quotient]\label{ch07-sec01-def-tensor}
+Let $F(V,W)$ be the real vector space with basis the symbols $[v,w]_{\mathrm{free}}$, indexed by the set $V\times W$.
+Let $R(V,W)$ be the span of all elements
+\begin{equation}\label{ch07-sec01-eq-relations}
+\begin{aligned}
+ &[v_1+v_2,w]_{\mathrm{free}}-[v_1,w]_{\mathrm{free}}-[v_2,w]_{\mathrm{free}},\\
+ &[v,w_1+w_2]_{\mathrm{free}}-[v,w_1]_{\mathrm{free}}-[v,w_2]_{\mathrm{free}},\\
+ &[av,w]_{\mathrm{free}}-a[v,w]_{\mathrm{free}},\quad
+ [v,aw]_{\mathrm{free}}-a[v,w]_{\mathrm{free}}.
+\end{aligned}
+\end{equation}
+Define $V\otimes W=F(V,W)/R(V,W)$ and
+$v\otimes w=[v,w]_{\mathrm{free}}+R(V,W)$.
+An element of the form $v\otimes w$ is a pure or decomposable tensor.
+\end{definition}
+free vector space（自由向量空间）中的线性组合都是\emph{有限和}，按生成符号收集系数后唯一。
+它不是按分量相加的直积空间：例如 $[0,0]_{\mathrm{free}}$ 在自由空间里仍是一个基向量，而不是零向量。
+课堂将 quotient（商）直观解释为“把规定的关系抹成零”；严格地说，抹掉的是这些关系的\emph{线性张成空间}，不是任意选一个子空间。
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Bilinearity and spanning by pure tensors]\label{ch07-sec01-prop-relations}
+The map $\tau:V\times W\to V\otimes W$, $\tau(v,w)=v\otimes w$, is bilinear.
+Every tensor is a finite sum of pure tensors. In particular,
+\begin{equation}\label{ch07-sec01-eq-identities}
+\begin{aligned}
+ (av+bv')\otimes w&=a(v\otimes w)+b(v'\otimes w),\\
+ v\otimes(aw+bw')&=a(v\otimes w)+b(v\otimes w'),\\
+ (av)\otimes w&=v\otimes(aw)=a(v\otimes w),\qquad
+ 0\otimes w=v\otimes0=0.
+\end{aligned}
+\end{equation}
+\end{proposition}
+\begin{proof}
+在商空间中\cref{ch07-sec01-eq-relations} 的四类元素都等于零，分别得到加法和数乘关系，合起来给出两条线性组合公式。
+令标量为零得最后两项。自由空间的每个元素为有限生成元之和，商映射线性，故它的像是有限纯张量之和。
+\end{proof}
+在普通直积中，$(v,aw)$ 一般不等于 $a(v,w)$；张量积允许把单个位置的标量提出，是因为我们特意加入了这些关系。
+\emph{生成于纯张量}不等于\emph{每个张量都是纯张量}，后面会给出反例。
+
+\Needspace{20\baselineskip}
+\section{The Universal Property, Bases and Linear Maps}\label{ch07-sec02-universal}
+\Needspace{16\baselineskip}
+\subsection{Existence, well-definedness and uniqueness}\label{ch07-sec02-subsec-universal}
+\Needspace{12\baselineskip}
+\begin{theorem}[Universal mapping property]\label{ch07-sec02-thm-universal}
+For every bilinear map $B:V\times W\to U$ there is a unique linear map
+$\widetilde B:V\otimes W\to U$ such that $\widetilde B\circ\tau=B$.
+Thus $\widetilde B(v\otimes w)=B(v,w)$.
+\end{theorem}
+\begin{proof}
+\textbf{先在自由空间定义。}令
+$L(\sum_j c_j[v_j,w_j]_{\mathrm{free}})=\sum_jc_jB(v_j,w_j)$。
+生成符号构成一组基，所以这是确定的线性映射。它的线性来自定义，而 $B$ 的双线性用于下一步。
+
+\textbf{再验证关系落在核内。}四类生成关系分别映成
+\[
+\begin{gathered}
+ B(v_1+v_2,w)-B(v_1,w)-B(v_2,w)=0,\\
+ B(v,w_1+w_2)-B(v,w_1)-B(v,w_2)=0,\\
+ B(av,w)-aB(v,w)=0,\qquad B(v,aw)-aB(v,w)=0.
+\end{gathered}
+\]
+因此 $R(V,W)\subset\ker L$。定义 $\widetilde B(f+R)=L(f)$。
+若 $f+R=g+R$，则 $f-g\in R$，所以 $L(f)-L(g)=0$，证明与代表元无关；
+由 $L$ 线性还得到商上的映射线性，且它在纯张量上的值如陈述。
+
+\textbf{最后证明唯一性。}任一满足图表交换的线性映射在 $v\otimes w$ 上都必须取值 $B(v,w)$。
+纯张量张成整个商空间，所以在其有限线性组合上也被唯一确定。
+\end{proof}
+universal mapping property（万有性质）中的“唯一”是对\emph{固定的} $B$ 的线性分解而言。
+不能把它写成 $B\circ\tau^{-1}$：$\tau$ 一般不可逆，且一般张量不在单个纯张量的像中。
+11 月 11 日课末和 11 月 13 日开头的订正，正是补上“自由空间线性延拓—消灭关系—商上良定义”这条链。
+此处也明确区分：从有序对取其陪集的 $\tau$ 本身是确定的，\emph{从陪集向外}定义 $\widetilde B$ 则必须检查良定义。
+
+\begin{figure}[H]
+\centering\includegraphics[width=.81\textwidth]{figures/tensor-universal.pdf}
+\caption{Linearization through the tensor and exterior products.}\label{ch07-sec02-fig-universal}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Uniqueness of a universal solution]\label{ch07-sec02-thm-unique}
+If $(X,\sigma)$ also has the universal property for bilinear maps on $V\times W$,
+there is a unique linear isomorphism $a:V\otimes W\to X$ satisfying $a\circ\tau=\sigma$.
+\end{theorem}
+\begin{proof}
+对双线性映射 $\sigma$ 使用 $(V\otimes W,\tau)$ 的性质，得到 $a$。
+交换两个万有解的地位，对 $\tau$ 使用 $(X,\sigma)$ 的性质，得到 $b:X\to V\otimes W$，使 $b\sigma=\tau$。
+于是 $ba\tau=b\sigma=\tau$。恒等映射也满足同一交换条件，由\emph{线性分解的唯一性}得 $ba=\operatorname{id}$。
+同理 $ab\sigma=\sigma$ 给出 $ab=\operatorname{id}_X$。因此 $a,b$ 互逆；$a$ 的唯一性仍来自万有性质。
+\end{proof}
+\teacheremphasis 课堂反复使用“两条路线交换，再利用唯一性证明复合为恒等”的方法。
+这比先猜单射、满射更直接；这里唯一的是与给定结构映射相容的同构，并不是说两个空间之间只能有一个线性同构。
+
+\Needspace{16\baselineskip}
+\subsection{Canonical isomorphisms and tensor bases}\label{ch07-sec02-subsec-bases}
+\Needspace{12\baselineskip}
+\begin{proposition}[Flip, associativity and induced tensor maps]\label{ch07-sec02-prop-functor}
+There are canonical isomorphisms
+$c:V\otimes W\to W\otimes V$, $c(v\otimes w)=w\otimes v$, and
+$a:(V\otimes W)\otimes U\to V\otimes(W\otimes U)$,
+$a((v\otimes w)\otimes u)=v\otimes(w\otimes u)$.
+If $f:V\to V'$ and $g:W\to W'$ are linear, there is a unique linear map
+$f\otimes g$ with $(f\otimes g)(v\otimes w)=f(v)\otimes g(w)$.
+These maps preserve identities and composition.
+\end{proposition}
+\begin{proof}
+交换映射由双线性映射 $(v,w)\mapsto w\otimes v$ 诱导。再交换一次在每个生成元上是恒等，故在整个空间上恒等。
+为构造结合映射，记 $Z=V\otimes(W\otimes U)$，先令
+$B(v,w)$ 为线性映射 $u\mapsto v\otimes(w\otimes u)$。
+这给出双线性映射 $V\times W\to\operatorname{Hom}(U,Z)$，诱导线性映射
+$L:V\otimes W\to\operatorname{Hom}(U,Z)$。
+求值 $(t,u)\mapsto L(t)(u)$ 对两位置双线性，再用一次万有性质便得到 $a:(V\otimes W)\otimes U\to Z$。
+反向的构造同理；两个复合在所有三因子生成元上都是恒等，所以整体互逆。
+最后 $(v,w)\mapsto f(v)\otimes g(w)$ 双线性，故诱导 $f\otimes g$。
+在纯张量上检验 $(f'\otimes g')(f\otimes g)=(f'f)\otimes(g'g)$ 及恒等式，再利用张成性即可。
+\end{proof}
+canonical isomorphism（典则同构）不依赖基。它\emph{不是}把有序因子的次序关系删除：
+$v\otimes w$ 和 $w\otimes v$ 通常位于不同空间；即使 $V=W$，二者也不必相等。
+结合同构则允许以后在不引起歧义时省去括号。
+
+\Needspace{10\baselineskip}
+\begin{theorem}[A basis of a tensor product]\label{ch07-sec02-thm-basis}
+If $e_1,\ldots,e_m$ and $f_1,\ldots,f_n$ are bases of $V$ and $W$, respectively,
+then $\{e_i\otimes f_j\}_{i,j}$ is a basis of $V\otimes W$.
+In particular, $\dim(V\otimes W)=mn$.
+\end{theorem}
+\begin{proof}
+将 $v,w$ 分别按基展开，用双线性得到所有纯张量均可由 $e_i\otimes f_j$ 表示，因而这些元素张成。
+设 $\sum_{i,j}c_{ij}e_i\otimes f_j=0$。取对偶基 $\varepsilon^p,\eta^q$，
+双线性函数 $(v,w)\mapsto\varepsilon^p(v)\eta^q(w)$ 由万有性质诱导到张量积。
+让它作用在所设等式上，得到 $c_{pq}=0$。所有 $p,q$ 任意，故线性无关。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{proposition}[The finite-dimensional Hom model]\label{ch07-sec02-prop-hom}
+The canonical map
+\begin{equation}\label{ch07-sec02-eq-hom}
+ A:V^*\otimes W\longrightarrow\operatorname{Hom}(V,W),\qquad
+ A(\alpha\otimes w)(v)=\alpha(v)w
+\end{equation}
+is an isomorphism. Its inverse, in any basis $e_i$ of $V$ with dual basis $\varepsilon^i$, is
+$T\mapsto\sum_i\varepsilon^i\otimes T(e_i)$.
+\end{proposition}
+\begin{proof}
+右侧对 $(\alpha,w)$ 双线性，故映射存在。若令 $S(T)=\sum_i\varepsilon^i\otimes T(e_i)$，则
+$A(S(T))(v)=\sum_i\varepsilon^i(v)T(e_i)=T(v)$。
+对纯张量又有 $S(A(\alpha\otimes w))=\sum_i\alpha(e_i)\varepsilon^i\otimes w=\alpha\otimes w$。
+由线性得到 $SA=\operatorname{id}$，因而互逆。这也证明逆式虽用基书写，结果不依赖该基。
+若 $f_j$ 是 $W$ 的基，$A(\varepsilon^i\otimes f_j)$ 恰将 $e_i$ 送到 $f_j$，将其他基向量送到零，
+正是课堂的矩阵单位映射。任意映射为这些映射的线性组合。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{example}[A sum which is not a pure tensor]\label{ch07-sec02-ex-rank}
+In $V^*\otimes V$ for $V=\R^2$, the tensor
+$t=\varepsilon^1\otimes e_1+\varepsilon^2\otimes e_2$ is not decomposable.
+\end{example}
+\begin{proof}
+$A(t)=\operatorname{id}_V$ 秩为二。若 $t=\alpha\otimes v$，其对应映射的像包含在 $\R v$ 中，秩至多一，矛盾。
+所以“每个线性映射对应一个唯一张量”不能改成“对应一个唯一纯张量”。
+\end{proof}
+
+\Needspace{20\baselineskip}
+\section{Mixed Tensors and Tensor Algebra}\label{ch07-sec03-tensors}
+\Needspace{16\baselineskip}
+\subsection{Types, components and finite direct sums}\label{ch07-sec03-subsec-types}
+\Needspace{12\baselineskip}
+\begin{definition}[Mixed tensors and their algebra]\label{ch07-sec03-def-tensors}
+For $r,s\geq0$, set
+\begin{equation}\label{ch07-sec03-eq-type}
+ V_{r,s}=T^r_s(V)=V^{\otimes r}\otimes(V^*)^{\otimes s},\qquad V_{0,0}=\R.
+\end{equation}
+Its elements are tensors of type $(r,s)$. Define $T(V)=\bigoplus_{r,s\geq0}V_{r,s}$.
+A tensor is homogeneous of bidegree $(r,s)$ if it lies in $V_{r,s}$; it is decomposable if it is one product of $r$ vectors and $s$ covectors.
+An element of the direct sum has only finitely many nonzero homogeneous components.
+\end{definition}
+课堂用 $V_{r,s}$，后又采用梅加强的上标记号 $\bigotimes^{r,s}V$；本章将它们与 $T^r_s(V)$ 对照，
+始终把 $V$ 的 $r$ 个因子放在前面、$V^*$ 的 $s$ 个因子放在后面。
+type（型）、homogeneous（齐次）和 decomposable（可分解）不同：齐次只固定所属空间，可分解还要求能写成\emph{单项}。
+例如 $v\otimes\alpha+w\otimes\alpha=(v+w)\otimes\alpha$ 的确可分解，
+但\cref{ch07-sec02-ex-rank} 说明一般齐次张量不必可分解。
+形式和中的 $1\in V_{0,0}$、$v\in V_{1,0}$、$\alpha\in V_{0,1}$ 属于不同直和分量，不可混为同一个向量空间中的同类项。
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Mixed tensor basis]\label{ch07-sec03-prop-basis}
+For a basis $e_i$ of $V$ and dual basis $\varepsilon^j$, the products
+$e_{i_1}\otimes\cdots\otimes e_{i_r}\otimes\varepsilon^{j_1}\otimes\cdots\otimes\varepsilon^{j_s}$
+form a basis of $V_{r,s}$. Every index varies independently from $1$ to $d=\dim V$.
+The dimension is $d^{r+s}$ when $r+s>0$, and $\dim V_{0,0}=1$.
+\end{proposition}
+\begin{proof}
+对各个因子反复使用\cref{ch07-sec02-thm-basis}，得到张成与独立性。
+也可如课堂直接用逐因子对偶函数提取每一个系数，详见\cref{ch07-sec05-prop-tensor-pair}。
+正次数时共有 $d^{r+s}$ 项；零次约定为 $\R$，即使 $V=0$ 也仍为一维。
+\end{proof}
+
+\Needspace{16\baselineskip}
+\subsection{The product and its order convention}\label{ch07-sec03-subsec-product}
+\Needspace{12\baselineskip}
+\begin{proposition}[The mixed tensor product]\label{ch07-sec03-prop-product}
+For decomposable $u=(u_1\otimes\cdots\otimes u_r)\otimes(\alpha_1\otimes\cdots\otimes\alpha_s)$ and
+$v=(v_1\otimes\cdots\otimes v_k)\otimes(\beta_1\otimes\cdots\otimes\beta_l)$, define their product by
+\begin{equation}\label{ch07-sec03-eq-product}
+ u\otimes v=(u_1\otimes\cdots\otimes u_r\otimes v_1\otimes\cdots\otimes v_k)
+ \otimes(\alpha_1\otimes\cdots\otimes\alpha_s\otimes\beta_1\otimes\cdots\otimes\beta_l).
+\end{equation}
+This extends bilinearly to an associative, unital, bigraded algebra $T(V)$, with
+$V_{r,s}\otimes V_{k,l}\to V_{r+k,s+l}$.
+\end{proposition}
+\begin{proof}
+先在普通张量积 $V_{r,s}\otimes V_{k,l}$ 中拼接因子，再用典则交换同构将第一项的 $s$ 个对偶因子移到第二项的向量因子之后，
+即得到上式。因此它是良定义的双线性运算，不依赖纯张量和的表示。
+对三个可分解项，两种括号方式都把向量因子按三项的先后次序排在前，对偶因子按同样次序排在后，故相等；
+分配律推广到任意有限和。空乘积 $1\in\R$ 为单位，次数按各类因子个数相加。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{remark}[The convention matters]\label{ch07-sec03-rem-order}
+This mixed algebra uses the ordered regrouping above. It is not the full tensor algebra on $V\oplus V^*$ with unrestricted words.
+It is generally noncommutative: for independent $e_1,e_2$, $e_1\otimes e_2\ne e_2\otimes e_1$.
+However, vector and covector factors commute with each other under this particular regrouped product.
+\end{remark}
+因此课件的“非交换”描述不能理解成任何两个元素都不交换，也不能用外积的符号规则处理张量积。
+若 $\dim V\leq1$，此处的混合代数反而是交换的；“一般非交换”才是适用于全部维数的表述。
+
+\Needspace{20\baselineskip}
+\section{Exterior Algebra and Alternating Maps}\label{ch07-sec04-exterior}
+\Needspace{16\baselineskip}
+\subsection{The homogeneous ideal and cancellation}\label{ch07-sec04-subsec-ideal}
+\Needspace{12\baselineskip}
+\begin{definition}[Exterior algebra as a quotient]\label{ch07-sec04-def-exterior}
+Let $C(V)=\bigoplus_{k\geq0}V^{\otimes k}\subset T(V)$, where $V^{\otimes0}=\R$.
+Let $I(V)$ be the two-sided ideal generated by all $v\otimes v$, and put
+$I_k=I(V)\cap V^{\otimes k}$.
+The exterior algebra is $\Lambda(V)=C(V)/I(V)$, with product denoted by $\wedge$.
+Set $\Lambda^kV=V^{\otimes k}/I_k$; in particular $\Lambda^0V=\R$ and $\Lambda^1V=V$.
+The image of $v_1\otimes\cdots\otimes v_k$ is written $v_1\wedge\cdots\wedge v_k$.
+\end{definition}
+two-sided ideal（双边理想）要求把关系在左右任意再乘，仍包含其中。
+具体说，$I(V)$ 由有限个 $a\otimes v\otimes v\otimes b$ 的和组成，其中 $a,b\in C(V)$，$v$ 可以随项改变。
+先把 $a,b$ 分解为有限个齐次分量，就得到齐次生成元，故
+$I(V)=\bigoplus_{k\geq0}I_k$。所有生成元次数至少为二，所以 $I_0=I_1=0$，自然给出零次与一次的约定。
+商的各次部分互不混淆，因此 $\Lambda(V)=\bigoplus_{k\geq0}\Lambda^kV$；外乘由原代数乘法诱导，良定义且结合，$1$ 为单位。
+
+\Needspace{10\baselineskip}
+\begin{lemma}[Cancellation and skew-symmetry over the reals]\label{ch07-sec04-lem-cancellation}
+For a real bilinear map $B:V\times V\to W$, the conditions $B(v,v)=0$ for all $v$ and
+$B(v,w)=-B(w,v)$ for all $v,w$ are equivalent.
+In the exterior algebra, $v\wedge v=0$ and $v\wedge w=-w\wedge v$.
+\end{lemma}
+\begin{proof}
+若对角线取值为零，展开 $0=B(v+w,v+w)$，消去 $B(v,v)$ 与 $B(w,w)$，得到两项互为负数。
+反之令 $w=v$，得 $2B(v,v)=0$；实数域中可除以二，所以 $B(v,v)=0$。
+外代数中的第一式来自取商关系，第二式由刚证等价性得到。
+\end{proof}
+老师将 $B(v,v)=0$ 称为 cancellation（消去性质）。上述反向推理只需要特征不为二；本课程固定实数域。
+若两个相同向量不相邻，可先逐次交换移到相邻位置，随后利用消去性质，结果仍为零。
+
+\Needspace{10\baselineskip}
+\begin{proposition}[Graded commutativity]\label{ch07-sec04-prop-graded}
+If $u\in\Lambda^kV$ and $v\in\Lambda^lV$, then
+\begin{equation}\label{ch07-sec04-eq-graded}
+ u\wedge v\in\Lambda^{k+l}V,\qquad u\wedge v=(-1)^{kl}v\wedge u.
+\end{equation}
+\end{proposition}
+\begin{proof}
+先对可分解项计算：前一块的每个向量都要跨过后一块的 $l$ 个向量，共 $kl$ 次交换，故得到 $(-1)^{kl}$。
+任意齐次元素为这些可分解项的有限线性组合，双线性将等式推广。
+若一块次数为零，乘法是标量乘法，符号为一。次数相加来自齐次理想取商。
+\end{proof}
+这不是无条件的反交换：两个二次元素交换时符号为正，奇数次元素与自己外乘才必然为零。
+
+\Needspace{16\baselineskip}
+\subsection{The alternating universal property}\label{ch07-sec04-subsec-universal}
+\Needspace{10\baselineskip}
+\begin{definition}[Alternating multilinear functions]\label{ch07-sec04-def-alternating}
+A multilinear map $h:V^k\to W$ is alternating if
+$h(v_{\pi(1)},\ldots,v_{\pi(k)})=\operatorname{sgn}(\pi)h(v_1,\ldots,v_k)$ for every $\pi\in S_k$.
+Let $A_k(V)$ be the real vector space of such maps to $\R$, and set $A_0(V)=\R$.
+\end{definition}
+alternating（交错）的意思是\emph{整组}指标经过一个置换，并非 $\pi(1)$、$\pi(2)$ 各自代表一套打乱。
+例如 $\pi=(2,1,3)$ 将 $h(v_1,v_2,v_3)$ 变成 $h(v_2,v_1,v_3)$，符号为负。
+实数域中，“任意两位置相同则结果为零”与上述条件等价：交换相同项给出零；反向固定其余位置，用前一引理后再分解置换为换位即可。
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Universal property of the exterior power]\label{ch07-sec04-thm-universal}
+The map $q_k:V^k\to\Lambda^kV$, $q_k(v_1,\ldots,v_k)=v_1\wedge\cdots\wedge v_k$, is alternating multilinear.
+Every alternating multilinear $h:V^k\to W$ factors uniquely as $h=\widetilde h\circ q_k$, where
+$\widetilde h:\Lambda^kV\to W$ is linear. Any other pair with this property is uniquely isomorphic to $(\Lambda^kV,q_k)$.
+For $k=0$, the linear factor maps $1\in\R$ to the value of the zero-linear map.
+\end{theorem}
+\begin{proof}
+重复使用张量积万有性质，$h$ 先诱导 $L:V^{\otimes k}\to W$。
+$I_k$ 由总次数为 $k$ 的 $a\otimes v\otimes v\otimes b$ 张成；把 $a,b$ 再写成纯张量和，
+对应的每项输入都有两个相邻位置相同，所以 $L$ 在这些项上为零。
+于是 $I_k\subset\ker L$，$\widetilde h(t+I_k)=L(t)$ 与代表元无关，得到存在性。
+可分解外积张成 $\Lambda^kV$，因而线性分解唯一。
+两个万有解之间分别构造正反向线性映射，复合与恒等映射在结构映射后相同，由唯一性得互逆，与\cref{ch07-sec02-thm-unique} 相同。
+零次时线性映射由 $1$ 的像唯一确定。
+\end{proof}
+\teacherdifference W9 此页混用了 $r$ 个输入与 $\Lambda^kV$，后一页图中又把 $q_k$ 箭头画反。
+本章统一为 $k$ 个输入、从 $V^k$ 指向 $\Lambda^kV$；$q_k$ 一般也没有逆映射。
+
+\Needspace{16\baselineskip}
+\subsection{Exterior bases, dimensions and a counterexample}\label{ch07-sec04-subsec-bases}
+\Needspace{12\baselineskip}
+\begin{theorem}[A basis of an exterior power]\label{ch07-sec04-thm-basis}
+If $e_1,\ldots,e_d$ is a basis of $V$, then
+$\{e_{i_1}\wedge\cdots\wedge e_{i_k}:1\leq i_1<\cdots<i_k\leq d\}$ is a basis of $\Lambda^kV$.
+The degree-zero basis is $\{1\}$, and $\Lambda^kV=0$ for $k>d$. Thus
+\begin{equation}\label{ch07-sec04-eq-dimension}
+ \dim\Lambda^kV=\binom dk\ (0\leq k\leq d),\qquad \dim\Lambda(V)=2^d.
+\end{equation}
+\end{theorem}
+\begin{proof}
+把各向量按 $e_i$ 展开，再将每个外积的指标排成递增次序；有重复指标的项为零，其他项只改变一个置换符号，故所列元素张成。
+为证明独立性，令 $\varepsilon^i$ 为对偶基。对每个递增 $I=(i_1,\ldots,i_k)$，定义
+$h_I(v_1,\ldots,v_k)=\det(\varepsilon^{i_a}(v_b))_{a,b=1}^k$。
+它交错且多线性，故由前一定理诱导线性函数 $\lambda_I$。
+在递增 $J$ 上，若 $I=J$，矩阵为单位阵，值为一；若 $I\ne J$，$I$ 中有指标不在 $J$，相应一行全零，值为零。
+所以对 $\sum_Jc_Je_J=0$ 应用 $\lambda_I$ 得 $c_I=0$，证明独立性。
+
+这也补全 Warner 2.6(b) 的提示：顶次外积由行列式函数检验为非零；若在固定次数有关系，
+对某个 $e_I$ 再右乘补指标的 $e_{I^c}$，其他同次数项均有重复因子而消失，剩下
+$\pm c_I e_1\wedge\cdots\wedge e_d=0$，所以 $c_I=0$。
+一般外代数关系先按齐次次数拆开再用此方法，不能直接混合不同次数。
+基的个数为组合数，高于 $d$ 必有重复指标；各次维数求和由二项式公式得 $2^d$。
+\end{proof}
+课堂在 11 月 13 日与 18 日要求验证基的线性无关性；这里保留“提取非零系数”及教材顶次外积提示两种证明。
+\todo{待核对：张量积结合律、张量基与外幂基的补充证明各需掌握到何种程度？记录有阅读／练习安排，本章均已给证明，不据此推断不考。}
+
+\Needspace{10\baselineskip}
+\begin{example}[A nondecomposable exterior element]\label{ch07-sec04-ex-nonsimple}
+For $V=\R^4$, $\omega=e_1\wedge e_2+e_3\wedge e_4\in\Lambda^2V$ is not a single wedge $u\wedge v$.
+\end{example}
+\begin{proof}
+由分次交换及外幂基，$\omega\wedge\omega=2e_1\wedge e_2\wedge e_3\wedge e_4\ne0$。
+若 $\omega=u\wedge v$，则其平方含两个 $u$，必为零，矛盾。
+\end{proof}
+\teacherdifference 手写第 118 页的一行及对应口述把一般 $u\in\Lambda^rV$ 写成单个外积。
+严格表述应为有限个这种外积之和。计算先取可分解项再线性推广是合法的，但不能据此断定每个元素可分解。
+外幂基指标须\emph{严格}递增，不能把手写第 121 页中的非严格符号当成允许相等。
+
+\Needspace{20\baselineskip}
+\section{Pairings and Tensor Duality}\label{ch07-sec05-pairings}
+\Needspace{16\baselineskip}
+\subsection{Both sides of nondegeneracy}\label{ch07-sec05-subsec-perfect}
+\Needspace{10\baselineskip}
+\begin{definition}[Non-singular pairing]\label{ch07-sec05-def-pairing}
+A pairing of $E,F$ is a bilinear map $\langle\ ,\ \rangle:E\times F\to\R$.
+It is non-singular, or nondegenerate, if every nonzero $e\in E$ pairs nontrivially with some $f\in F$,
+and every nonzero $f\in F$ pairs nontrivially with some $e\in E$.
+\end{definition}
+pairing（配对）不是预先给定的内积：两个位置可以来自不同空间，不要求对称或正定。
+non-singular（非奇异）与 nondegenerate（非退化）都是课堂使用的叫法；必须有\emph{双向}条件。
+
+\Needspace{10\baselineskip}
+\begin{lemma}[A nondegenerate pairing identifies finite-dimensional duals]\label{ch07-sec05-lem-duals}
+A nondegenerate pairing of finite-dimensional $E,F$ induces isomorphisms
+$E\to F^*$ and $F\to E^*$, by fixing the corresponding argument.
+In particular, $\dim E=\dim F$.
+\end{lemma}
+\begin{proof}
+令 $a(e)(f)=\langle e,f\rangle$。对第二位置线性保证 $a(e)\in F^*$，对第一位置线性保证 $a$ 是线性映射。
+若 $a(e)=0$，则 $e$ 与所有 $f$ 配对为零，非退化性推出 $e=0$，故 $a$ 单射，$\dim E\leq\dim F$。
+反向令 $b(f)(e)=\langle e,f\rangle$，相同论证得 $\dim F\leq\dim E$。
+两者合起来维数相等，原来两个单射遂为同构。不能只由一个方向的非退化性便宣布维数相等。
+\end{proof}
+
+\Needspace{16\baselineskip}
+\subsection{Factorwise evaluation and multilinear functions}\label{ch07-sec05-subsec-tensors}
+\Needspace{12\baselineskip}
+\begin{proposition}[The tensor pairing]\label{ch07-sec05-prop-tensor-pair}
+Using the canonical identification $V^{**}=V$, there is a nondegenerate pairing
+$(V^*)_{r,s}\times V_{r,s}\to\R$. For decomposable elements
+$a=\alpha_1\otimes\cdots\otimes\alpha_r\otimes w_1\otimes\cdots\otimes w_s$ and
+$b=v_1\otimes\cdots\otimes v_r\otimes\beta_1\otimes\cdots\otimes\beta_s$, it is given by
+\begin{equation}\label{ch07-sec05-eq-tensor-pair}
+ \langle a,b\rangle=\prod_{i=1}^r\alpha_i(v_i)\prod_{j=1}^s\beta_j(w_j).
+\end{equation}
+Consequently $(V_{r,s})^*\cong(V^*)_{r,s}$. Empty products equal $1$; the pairing in bidegree $(0,0)$ is multiplication of scalars.
+\end{proposition}
+\begin{proof}
+双对偶识别取 $v\mapsto(\alpha\mapsto\alpha(v))$，在有限维下为同构。
+式右侧对每个独立因子多线性，反复应用张量积万有性质，可唯一诱导到两个张量空间的双线性配对，故不依赖分解方式。
+相应基张量逐因子配对得到 Kronecker 符号之积，值仅在全部指标分别相同时为一，否则为零。
+任取一个非零张量，按张量基展开后至少有一个系数非零，选择另一边对应的对偶基张量，就恰好提取该系数。
+从两边都能这样提取，所以配对双向非退化。再用\cref{ch07-sec05-lem-duals} 得到同构。
+同一提取系数计算也直接证明了课堂所问的张量基线性无关性。
+\end{proof}
+
+\Needspace{12\baselineskip}
+\begin{proposition}[Which tensor represents which multilinear function]\label{ch07-sec05-prop-multilinear}
+Let $M_{r,s}(V)$ denote the multilinear functions $V^r\times(V^*)^s\to\R$.
+There are canonical identifications
+\begin{equation}\label{ch07-sec05-eq-models}
+ (V_{r,s})^*\cong M_{r,s}(V)\cong(V^*)_{r,s},\qquad
+ V_{r,s}\cong\operatorname{Mult}((V^*)^r\times V^s,\R).
+\end{equation}
+In the latter identification a decomposable tensor acts by
+$\prod_i\xi_i(v_i)\prod_j\alpha_j(w_j)$ on $(\xi_1,\ldots,\xi_r;w_1,\ldots,w_s)$.
+\end{proposition}
+\begin{proof}
+第一同构把线性函数 $L$ 送到
+$(v_1,\ldots,v_r;\alpha_1,\ldots,\alpha_s)\mapsto
+L(v_1\otimes\cdots\otimes v_r\otimes\alpha_1\otimes\cdots\otimes\alpha_s)$。
+多元张量积万有性质给出反向构造，且生成元上的取值确保互逆。第二同构来自前一命题。
+再以 $V^*$ 代替 $V$，利用双对偶识别，并取逆方向，就得到后一个多线性模型及其公式。
+\end{proof}
+这一区别是课堂两种“对偶”记号的核心：$V_{r,s}$ 中的\emph{向量因子}接受对偶向量输入；
+$(V_{r,s})^*$ 才接受 $r$ 个向量和 $s$ 个对偶向量。不要把因子顺序与输入类型同时照抄而漏掉对偶。
+张量场阶段仍沿用这一约定，避免 $(r,s)$ 型在换书后颠倒。
+
+\Needspace{20\baselineskip}
+\section{Exterior Pairings and Alternating Forms}\label{ch07-sec06-exterior-duality}
+\Needspace{16\baselineskip}
+\subsection{The determinant pairing}\label{ch07-sec06-subsec-determinant}
+\Needspace{12\baselineskip}
+\begin{theorem}[Exterior duality]\label{ch07-sec06-thm-pairing}
+There is a canonical nondegenerate pairing $\Lambda^k(V^*)\times\Lambda^kV\to\R$ such that
+\begin{equation}\label{ch07-sec06-eq-determinant}
+ \langle\alpha_1\wedge\cdots\wedge\alpha_k,
+ v_1\wedge\cdots\wedge v_k\rangle=\det(\alpha_i(v_j))_{i,j=1}^k.
+\end{equation}
+It identifies $\Lambda^k(V^*)\cong(\Lambda^kV)^*\cong A_k(V)$.
+For $k=0$ the pairing is scalar multiplication. Pairing different degrees by zero gives
+$\Lambda(V^*)\cong\Lambda(V)^*\cong\bigoplus_{k=0}^d A_k(V)$.
+\end{theorem}
+\begin{proof}
+固定一组协向量，行列式对各 $v_j$ 交错多线性，故由外幂万有性质诱导到 $\Lambda^kV$ 上的线性函数。
+再对 $\alpha_i$ 使用同一性质，得到良定义的双线性配对。
+对递增指标 $I,J$，对偶基的行列式给出 $\langle\varepsilon^I,e_J\rangle=\delta_{IJ}$：
+同指标时为单位阵，异指标时存在整行零。选择非零系数对应的对偶基即可双向检测非零元素，故非退化。
+第一同构遂由有限维非退化配对给出；第二同构把 $L$ 送到 $L\circ q_k$，反向是外幂万有性质的唯一分解。
+当 $k>d$，双方均为零空间，结论仍成立。
+最后 $\Lambda(V)$ 只有 $0,\ldots,d$ 共有限个非零分量，有限直和的对偶是这些对偶的直和，所以得到整体识别。
+\end{proof}
+\teacheremphasis 11 月 18 日用“选定一个非零系数，再选对应的对偶基”证明非退化。
+外幂的指标\emph{各自递增}，因此两个指标组不同就存在一个指标完全缺失，而不只是矩阵的某个对角元为零。
+仅一个对角元为零，不能单独推出行列式为零。
+不同阶的行列式配对没有直接公式；在整个外代数上定义转置时，我们明确将不同阶配对\emph{定义为零}，从而得到完整双线性配对。
+
+\Needspace{16\baselineskip}
+\subsection{Normalization of alternation}\label{ch07-sec06-subsec-normalization}
+\Needspace{10\baselineskip}
+\begin{definition}[Normalized alternation]\label{ch07-sec06-def-alt}
+For a covariant $k$-tensor $t$, define
+\begin{equation}\label{ch07-sec06-eq-alt}
+ (\operatorname{Alt}t)(v_1,\ldots,v_k)
+ =\frac1{k!}\sum_{\pi\in S_k}\operatorname{sgn}(\pi)
+ t(v_{\pi(1)},\ldots,v_{\pi(k)}).
+\end{equation}
+For $k=0$, $\operatorname{Alt}$ is the identity on $\R$.
+\end{definition}
+\Needspace{12\baselineskip}
+\begin{proposition}[The wedge formula under the determinant convention]\label{ch07-sec06-prop-normalization}
+Under the pairing in \cref{ch07-sec06-eq-determinant}, a simple wedge of covectors corresponds to
+$k!\operatorname{Alt}(\alpha_1\otimes\cdots\otimes\alpha_k)$.
+For $\alpha\in A_p(V)$, $\beta\in A_q(V)$,
+\begin{equation}\label{ch07-sec06-eq-shuffles}
+ \alpha\wedge\beta
+ =\frac{(p+q)!}{p!q!}\operatorname{Alt}(\alpha\otimes\beta).
+\end{equation}
+Equivalently, its value is the signed sum over all $(p,q)$-shuffles, with no prefactor.
+\end{proposition}
+\begin{proof}
+行列式的置换展开正是简单张量反对称化的未归一化和，故第一式成立。
+当 $\alpha,\beta$ 分别是简单协向量外积时，将它们的行列式乘积代入右侧的全置换和。
+每种保持两个块内递增的 shuffle，对应 $p!q!$ 个块内置换；块内交错符号与该置换符号相乘后抵消，
+故系数恰从 $1/(p!q!)$ 的全置换和变成无系数的 shuffle 和。
+同样按两块展开总行列式得到左侧外积，因此两者相等；简单外积张成各阶空间，故线性推广到任意 $\alpha,\beta$。
+零次时空块只有一种 shuffle，式子还原为标量乘法。
+\end{proof}
+例如 $(\alpha\wedge\beta)(v,w)=\alpha(v)\beta(w)-\alpha(w)\beta(v)$，没有 $1/2$。
+Warner 2.10 另列 $\frac1{k!}\det$ 的配对约定，它会改变把外幂识别为交错函数后的乘法归一化。
+梅加强 §2.5 的简单协向量外积采用未归一化置换和，与本章行列式取值一致。
+不要把 normalized alternation（归一化交错化）直接当作本章外积而遗漏阶乘。
+
+\Needspace{20\baselineskip}
+\section{Interior Multiplication and Antiderivations}\label{ch07-sec07-contraction}
+\Needspace{16\baselineskip}
+\subsection{The transpose of left multiplication}\label{ch07-sec07-subsec-transpose}
+\Needspace{12\baselineskip}
+\begin{definition}[Left multiplication and interior multiplication]\label{ch07-sec07-def-contraction}
+For $u\in\Lambda(V)$, let $\ell_u:\Lambda(V)\to\Lambda(V)$ be $\ell_u(v)=u\wedge v$.
+Its transpose, identified with an endomorphism of $\Lambda(V^*)$, is denoted by $i_u$ and defined by
+\begin{equation}\label{ch07-sec07-eq-transpose}
+ \langle i_u\alpha,w\rangle=\langle\alpha,u\wedge w\rangle
+ \quad(\alpha\in\Lambda(V^*),\ w\in\Lambda(V)).
+\end{equation}
+It is called interior multiplication by $u$. Here endomorphism means a linear endomorphism, not necessarily an algebra homomorphism or an automorphism.
+\end{definition}
+interior multiplication（内乘）是老师的叫法；不要与 inner product（内积）混淆。
+由完整非退化配对，右侧对 $w$ 是线性函数，唯一确定 $i_u\alpha$，所以定义既存在又唯一。
+即使 $u=0$ 也可定义零算子；无需附加课堂示意中暂取的 $u\ne0$。
+若 $u\in\Lambda^mV$，左外乘升 $m$ 次，转置内乘便降 $m$ 次；约定负次数外幂为零。
+特别地，$u\in V$ 时 $i_u$ 降一次，在 $\Lambda^0(V^*)$ 上为零。
+若 $\alpha\in V^*$，取 $w=1$ 得 $i_u\alpha=\langle\alpha,u\rangle=\alpha(u)$。
+
+\Needspace{10\baselineskip}
+\begin{definition}[Derivations, antiderivations and degrees]\label{ch07-sec07-def-derivation}
+A linear endomorphism $D$ of an exterior algebra is a derivation if
+$D(a\wedge b)=Da\wedge b+a\wedge Db$.
+It is an antiderivation if, for homogeneous $a$ of degree $p$,
+$D(a\wedge b)=Da\wedge b+(-1)^p a\wedge Db$.
+It has degree $j\in\mathbb Z$ if $D(\Lambda^kV)\subset\Lambda^{k+j}V$ for all $k$, with negative exterior powers interpreted as zero.
+\end{definition}
+derivation（导子）、antiderivation（反导子）与 degree（次数）是三个分别说明的条件。
+反导子公式中的符号由\emph{被越过的前一块}的次数给出，不由后一块决定。
+这里用课堂的反导子定义；一般次数为 $j$ 的分次导子则使用 $(-1)^{jp}$，奇数 $j$ 时正好是上述形式。
+
+\Needspace{16\baselineskip}
+\subsection{The Laplace expansion proof}\label{ch07-sec07-subsec-laplace}
+\Needspace{12\baselineskip}
+\begin{theorem}[Contraction by a vector is an antiderivation]\label{ch07-sec07-thm-antiderivation}
+For $u\in V$, $i_u$ is an antiderivation of degree $-1$ on $\Lambda(V^*)$.
+For $\alpha_1,\ldots,\alpha_k\in V^*$,
+\begin{equation}\label{ch07-sec07-eq-contraction}
+ i_u(\alpha_1\wedge\cdots\wedge\alpha_k)
+ =\sum_{j=1}^k(-1)^{j-1}\alpha_j(u)
+ \alpha_1\wedge\cdots\wedge\widehat{\alpha_j}\wedge\cdots\wedge\alpha_k.
+\end{equation}
+For an alternating form $\omega$, $(i_u\omega)(v_2,\ldots,v_k)=\omega(u,v_2,\ldots,v_k)$.
+\end{theorem}
+\begin{proof}
+降次性由转置定义和分次配对立即给出：与任何 $\Lambda^jV$ 配对时，只有 $j=k-1$ 可能不为零。
+取 $v_2\wedge\cdots\wedge v_k$ 为任意可分解测试项，并记 $v_1=u$、$A_{ij}=\alpha_i(v_j)$。
+左侧按\cref{ch07-sec07-eq-transpose} 配对得到 $\det A$。
+右侧配对得到
+\begin{equation}\label{ch07-sec07-eq-laplace}
+ \sum_{j=1}^k(-1)^{j+1}\alpha_j(v_1)\det A_{\widehat j,\widehat1}
+ =\det A.
+\end{equation}
+这是沿\emph{第一列}的 Laplace 展开：删去第 $j$ 行和第一列，剩下的行对应除 $\alpha_j$ 外的协向量，
+剩下的列对应 $v_2,\ldots,v_k$。$(-1)^{j+1}=(-1)^{j-1}$，两种写法相同。
+测试项张成 $\Lambda^{k-1}V$，配对非退化，故左右元素相等。这保留了 11 月 18 日课堂证明的完整比较步骤。
+
+再取可分解 $\alpha$ 为 $p$ 次、$\beta$ 为 $q$ 次。对其拼接的 $p+q$ 个协向量应用所证公式：
+前 $p$ 项的和是 $(i_u\alpha)\wedge\beta$；后 $q$ 项中 $j=p+l$，
+$(-1)^{j-1}=(-1)^p(-1)^{l-1}$，所以其和为 $(-1)^p\alpha\wedge i_u\beta$。
+由线性推广到全部齐次 $\alpha$ 和任意 $\beta$，即得反导子法则。
+零次输入的结果为零，与法则一致。最后的插入公式直接由转置定义与交错形式的识别得到。
+\end{proof}
+\teacherdifference 课堂在行列式方向上曾反复改写。固定 $A_{ij}=\alpha_i(v_j)$ 后，使用第一列展开即可；
+若整体转置矩阵，也可沿第一行展开，但不能只交换一部分指标。
+W9 的证明中一处把 $i_u$ 的作用空间写成 $\Lambda^kV$，应为 $\Lambda^k(V^*)$。
+W9 将生成元展开写成反导子判据时，本章也明确补上 $D(1)=0$：它由单位处的乘积法则推出，
+反向使用展开式时必须包括零次。对正次数的可分解项逐次用法则展开，便得到逐因子带符号求和；
+反过来把求和按前后两块分开，就是乘积法则。
+
+\Needspace{10\baselineskip}
+\begin{corollary}[Successive contractions]\label{ch07-sec07-cor-order}
+For $u,v\in\Lambda(V)$, $i_{u\wedge v}=i_v i_u$.
+For vectors $u,v\in V$, $i_ui_v=-i_vi_u$ and $i_u^2=0$.
+\end{corollary}
+\begin{proof}
+因为 $\ell_{u\wedge v}=\ell_u\ell_v$，取转置时顺序反向，得到第一式。
+对向量用 $u\wedge v=-v\wedge u$ 得反交换，令两向量相同并利用 $u\wedge u=0$ 得平方为零。
+\end{proof}
+这条推论是线性内乘定义的直接补充，供后面流形上的内乘统一符号，不额外假定度量或内积。
+
+\Needspace{20\baselineskip}
+\section{Maps Induced on Exterior Algebras}\label{ch07-sec08-induced}
+\Needspace{12\baselineskip}
+\begin{proposition}[Exterior powers of a linear map]\label{ch07-sec08-prop-induced}
+A linear map $f:V\to W$ induces a unique unital graded algebra homomorphism
+$\Lambda f:\Lambda(V)\to\Lambda(W)$ such that
+$(\Lambda^k f)(v_1\wedge\cdots\wedge v_k)=f(v_1)\wedge\cdots\wedge f(v_k)$ and $\Lambda^0f=\operatorname{id}_{\R}$.
+It preserves identities and composition.
+The dual map $f^*:W^*\to V^*$ induces the contravariant map $\Lambda f^*$, satisfying
+\begin{equation}\label{ch07-sec08-eq-adjoint}
+ \langle\Lambda^k f^*(\alpha),v\rangle
+ =\langle\alpha,\Lambda^k f(v)\rangle.
+\end{equation}
+\end{proposition}
+\begin{proof}
+逐因子施加 $f$，先由张量积的万有性质构造 $C(f):C(V)\to C(W)$，它保持拼接乘法与单位。
+每个生成关系 $a\otimes v\otimes v\otimes b$ 的像含 $f(v)\otimes f(v)$，故落入 $I(W)$。
+因此该映射下降到外代数的商，得到良定义代数同态。
+在所有向量因子上的取值已固定，且这些因子与单位生成整个代数，所以它唯一；恒等与复合也在生成元上验证。
+对偶映射满足 $(f^*\beta)(v)=\beta(f(v))$，同样构造其外幂。
+对简单外积，\cref{ch07-sec08-eq-adjoint} 两边都是矩阵 $(\beta_i(f(v_j)))$ 的行列式，故相等；由双线性推广。
+零次两边均为标量乘法。这证明 $\Lambda f^*$ 正是相应外幂映射的转置。
+\end{proof}
+这是 W9“线性变换的作用”和 Warner 2.13 的内容，为下一章形式的拉回准备。
+箭头必须反向：$f:V\to W$，而 $f^*:W^*\to V^*$。
+这里只是线性空间层面的构造，没有提前把任意张量的拉回与微分形式的拉回混为一谈。
+
+\Needspace{20\baselineskip}
+\section{Classroom Exercises and Questions}\label{ch07-sec09-exercises}
+这里汇集教材／课件已安排的任务和课堂问答；完整证明已放在相应定理附近，避免把所有推导推迟到习题中。
+
+\Needspace{10\baselineskip}
+\begin{exercise}[Universal factorization and canonical isomorphisms]\label{ch07-sec09-exer-universal}
+Prove the uniqueness of the factorization through $V\otimes W$, the uniqueness of a universal solution up to its compatible isomorphism,
+and the canonical flip and associativity isomorphisms.
+\end{exercise}
+\begin{proof}
+先看纯张量的像，再由张成性得线性分解唯一；对两组万有解分别诱导正反向映射，再用唯一性证明两个复合是恒等。
+交换和结合按\cref{ch07-sec02-prop-functor} 的构造。所有良定义步骤与正反向验证见\cref{ch07-sec02-thm-universal,ch07-sec02-thm-unique}，
+对应 Warner 2.2(a)--(c) 及 11 月 11 日、13 日的安排。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{exercise}[Tensor bases and the Hom model]\label{ch07-sec09-exer-hom}
+Prove $V^*\otimes W\cong\operatorname{Hom}(V,W)$, determine a basis of $V\otimes W$, and compute its dimension.
+Explain how factorwise dual evaluation proves independence of a mixed tensor basis.
+\end{exercise}
+\begin{proof}
+\cref{ch07-sec02-prop-hom} 给出 $A$ 与显式逆映射 $T\mapsto\sum_i\varepsilon^i\otimes T(e_i)$；
+\cref{ch07-sec02-thm-basis} 用双线性坐标函数提取每个系数，给出基及维数 $mn$。
+混合张量的每个因子都用对应对偶基配对，Kronecker 符号乘积只留下指定系数，见\cref{ch07-sec05-prop-tensor-pair}。
+这是 Warner 2.2(d)--(e)、W9 Hom 题及 11 月 18 日补充基题的完整解法。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{exercise}[Exterior bases and the alternating universal property]\label{ch07-sec09-exer-exterior}
+Prove graded commutativity, the increasing-index basis and dimension formulas for $\Lambda^kV$, and its universal property for alternating maps.
+Include $k=0,1$ and $k>\dim V$.
+\end{exercise}
+\begin{proof}
+先用取商关系交换相邻向量，累计 $kl$ 次交换得分次符号。
+交错映射先下降到 $V^{\otimes k}$，再因其消灭 $I_k$ 下降到外幂。
+递增指标的外积张成，再用行列式坐标函数或顶次补指标法证明独立。
+零次基为 $1$，一次基为原基，超过维数必重复而为零。
+上述构造与推导分别见\cref{ch07-sec04-prop-graded,ch07-sec04-thm-universal,ch07-sec04-thm-basis}；对应 Warner 2.6(a)--(c) 和 W9 的练习部分。
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{problem}[The classroom type and transpose questions]\label{ch07-sec09-prob-types}
+Is a Lie bracket itself a pure tensor? Can a universal factor be obtained by inverting the canonical multilinear map?
+For interior multiplication, which factor space is dualized, and which column or row is used in the determinant expansion?
+\end{problem}
+\begin{proof}
+李括号首先是实双线性映射，由万有性质诱导 $\mathfrak g\otimes\mathfrak g\to\mathfrak g$ 的线性映射；
+对有限维 $\mathfrak g$，它可进一步视作某个 Hom 模型中的张量，但这不表示它是 $\mathfrak g\otimes\mathfrak g$ 中的一个纯张量。
+典则多线性映射一般不可逆，诱导映射必须按消灭商关系构造。
+内乘是 $\ell_u:\Lambda(V)\to\Lambda(V)$ 的转置，作用在 $\Lambda(V)^*\cong\Lambda(V^*)$ 上。
+固定 $A_{ij}=\alpha_i(v_j)$ 时沿第一列展开；若全矩阵转置，则改为第一行，不能只对部分行列换向。
+\end{proof}
+
+\noindent\textbf{作业索引中的待核对项。}
+已确认大纲登记过 linear Hodge star（线性 Hodge 星）作业线索，但现有 W9、两份答案 PDF 与本段课堂记录没有给出完整原题。
+本章保留这一入口，未生成臆测的题号、条件或解答。Hodge 星的具体定义还需明确内积、定向及符号约定，不能由“第 111 页出现内积动机”推断已讲 Hodge 星。
+\todo{待核对：线性 Hodge 星作业的原题、题号和要求。取得原题后按本章外积及行列式归一化补入；当前不冒充已核准内容。}
+
+\Needspace{20\baselineskip}
+\section{Summary, Essential Formulas and Terminology}\label{ch07-sec10-review}
+\Needspace{16\baselineskip}
+\subsection{What should be retained}\label{ch07-sec10-subsec-summary}
+\textbf{本章小结。}
+张量积的构造把逐位置线性编码为商关系，万有性质保证双线性运算能唯一变成线性映射。
+混合张量需要同时记住因子顺序、对偶关系及有限直和的约定；可分解只是特殊情况。
+外代数进一步消去重复向量，产生分次交换、递增基和组合数维数。
+非退化配对把对偶具体化：张量逐因子求值，外幂取行列式。
+内乘是左外乘的转置，Laplace 展开给出逐项符号，分块求和给出反导子法则。
+下一章将这些线性空间放到每个切空间上，再讨论它们随基点光滑变化。
+
+\Needspace{22\baselineskip}
+\begin{table}[H]
+\caption{Essential formulas and conventions.}\label{ch07-sec10-tab-formulas}
+\small\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}X@{}}
+\toprule 对象 & 必记结论\\\midrule
+张量积万有性质 & $B=\widetilde B\tau$；先延拓自由空间，再验证关系落入核。\\
+张量基 & $\{e_i\otimes f_j\}$，$\dim(V\otimes W)=mn$。\\
+Hom 模型 & $\alpha\otimes w\mapsto(v\mapsto\alpha(v)w)$；逆为 $T\mapsto\sum_i\varepsilon^i\otimes T(e_i)$。\\
+混合张量 & $V_{r,s}=V^{\otimes r}\otimes(V^*)^{\otimes s}$，$V_{0,0}=\R$。\\
+外代数 & $\Lambda(V)=C(V)/\langle v\otimes v\rangle_{\mathrm{ideal}}$；$\Lambda^0V=\R$、$\Lambda^1V=V$。\\
+分次符号 & $u\wedge v=(-1)^{kl}v\wedge u$，$\deg u=k$、$\deg v=l$。\\
+外幂维数 & $\dim\Lambda^kV=\binom dk$；$k>d$ 时为零；$\dim\Lambda(V)=2^d$。\\
+张量对偶 & $(V_{r,s})^*\cong(V^*)_{r,s}$，逐因子配对。\\
+外幂配对 & $\langle\alpha_1\wedge\cdots\wedge\alpha_k,v_1\wedge\cdots\wedge v_k\rangle=\det(\alpha_i(v_j))$。\\
+归一化 & $\alpha\wedge\beta=\frac{(p+q)!}{p!q!}\operatorname{Alt}(\alpha\otimes\beta)$。\\
+内乘 & $\langle i_u\alpha,w\rangle=\langle\alpha,u\wedge w\rangle$；$i_u$ 的逐项式见\cref{ch07-sec07-eq-contraction}。\\
+反导子 & $i_u(\alpha\wedge\beta)=i_u\alpha\wedge\beta+(-1)^p\alpha\wedge i_u\beta$。\\
+诱导映射 & $\Lambda^kf(v_1\wedge\cdots\wedge v_k)=f(v_1)\wedge\cdots\wedge f(v_k)$。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{16\baselineskip}
+\subsection{Common mistakes}\label{ch07-sec10-subsec-pitfalls}
+\textbf{易错点与常见误区。}
+\begin{enumerate}
+\item 自由空间生成符号之间没有分量加法关系；关系是在取商后才成立。
+\item 定义从商空间出发的映射，必须证明代表元选择无关；仅写纯张量的像不够。
+\item $\tau$、$q_k$ 不是可逆坐标映射。万有性质的唯一分解也不表示所有空间之间的同构唯一。
+\item 典则交换同构不等于张量积交换律。外积才有带次数的交换符号。
+\item 齐次不等于可分解；一般张量与一般外幂元素都应允许有限和。
+\item 外积的重复指标为零，外幂基严格递增；张量基的指标则可重复且无需排序。
+\item $\Lambda^0V$ 为一维，不是零维；次数超过维数才为零空间。
+\item 配对非退化需双向。利用对偶基提取系数前要确认配对良定义，不能循环证明基。
+\item $(V_{r,s})^*$ 与 $(V^*)_{r,s}$ 的星号位置不同；张量类型决定接受向量还是协向量输入。
+\item 行列式配对不带 $1/k!$；交错算子的归一化因子必须另记。
+\item 不同阶配对在整体外代数中定义为零，转置才能对一般非齐次元素完整定义。
+\item 内乘不需要度量，作用在协向量外代数上；在零次上为零，不是“没有定义”。
+\item 转置反转复合次序；内乘的符号由前一块次数决定，删去的是协向量因子。
+\item Laplace 展开须同时删去相应行和列；只说某个对角项为零不能推出行列式为零。
+\item 全部外代数的对偶用有限直和，是因为 $\dim V$ 有限；一般无限直和的对偶应为直积。
+\end{enumerate}
+
+\Needspace{23\baselineskip}
+\begin{table}[H]
+\caption{Terminology used in the course.}\label{ch07-sec10-tab-terms}
+\small\renewcommand{\arraystretch}{1.19}
+\begin{tabularx}{\linewidth}{@{}p{.51\linewidth}X@{}}
+\toprule English & 中文（依课堂叫法）\\\midrule
+bilinear / multilinear map & 双线性／多线性映射\\
+free vector space; quotient space & 自由向量空间；商空间\\
+generator; relation; coset & 生成元；关系；陪集\\
+tensor product; pure tensor & 张量积；纯张量／可分解张量\\
+universal mapping property & 万有性质／万有映射性质\\
+well-defined; induced map & 良定义；诱导映射\\
+canonical isomorphism & 典则同构\\
+homogeneous; bidegree; direct sum & 齐次；双次数；直和\\
+tensor algebra; tensor of type $(r,s)$ & 张量代数；$(r,s)$ 型张量\\
+two-sided ideal & 双边理想\\
+exterior algebra; exterior / wedge product & 外代数；外积／楔积\\
+alternating; cancellation & 交错；消去性质\\
+exterior power; graded commutativity & 外幂／各次外积空间；分次交换\\
+pairing; non-singular / nondegenerate & 配对；非奇异／非退化\\
+dual basis; normalized alternation & 对偶基；归一化交错化\\
+left multiplication; transpose & 左外乘；转置\\
+interior multiplication & 内乘\\
+derivation; antiderivation; degree & 导子；反导子；次数\\
+Laplace expansion; shuffle & Laplace 展开；保序置换（补充术语）\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\Needspace{20\baselineskip}
+\section{Textbook Correspondence and Switching Notes}\label{ch07-sec11-sources}
+\textbf{教材对应与切换说明。}
+本章主线为 Warner 第 2 章 \emph{Tensor and Exterior Algebras}，对应条目 2.1--2.13：
+2.1--2.2 为张量积商构造、万有性质、交换、结合、Hom 与基；2.3 为混合张量和乘法；
+2.4--2.6 为外代数、交错映射、外幂基及万有性质；2.7--2.10 为非退化配对、张量对偶、外幂对偶及归一化说明；
+2.11--2.12 为左外乘、转置内乘、反导子及 Laplace 证明；2.13 为线性映射诱导的外代数同态。
+这里是教材条目编号，未伪写为节号。Warner 本地学习排印本的扉页信息见\cref{ch01-sec10-textbook}。
+
+梅加强第二版 §2.4“张量丛”的定义 2.4.1、2.4.2 和引理 2.4.1，给出同样的型别、多线性解释、乘法及基的对读；
+§2.5“微分形式”开头的交错协变张量、简单协向量外积和置换和，与本章外幂对偶及归一化相衔接。
+这些页面直接在切空间上讲述，本章只抽取固定线性空间层面的内容；张量丛、换坐标、截面、形式拉回和外微分保留在下一章。
+
+11 月 13 日、18 日的转写明确比较 Warner 的 $V_{r,s}$ 与梅加强的 $\bigotimes^{r,s}V$ 记号。
+这是可以确认的\emph{记号对读}，不据此编造正式整段改换教材的日期。
+本章保持 Warner 的商构造主线，并用梅加强的多线性模型核对型别。
+现有大纲中的线性 Hodge 星线索仍待原题，未扩成课堂讲授记录。
+
+\textbf{证明范围与证据边界。}
+自由空间与关系的解释、万有性质的订正构造、两组万有解之间的互逆证明、Hom 模型的矩阵单位解释、
+外积消去与反交换、递增指标与维数、双向配对同构、张量及外幂的系数提取、内乘转置和 Laplace 比较均已保留。
+结合律、基独立性、外幂万有性质和诱导同态等课件／教材要求读者验证的部分给出完整补充证明；
+不将“课堂不展开”解释为“不考”。掌握范围疑问和 Hodge 星原题疑问均保留 TODO。
+张量丛进入第 128 页下半，作为下一章起点，不算作本章遗漏。
+课堂音频内容按现有转写核对；板书被遮挡处用相邻页、课件与教材交叉定位，不声称辨认未能看清的字迹。

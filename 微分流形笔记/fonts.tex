@@ -1,0 +1,9 @@
+% Common Latin and math fonts for the book and its standalone figures.
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Pagella Math}
+% Pagella Math has no U+22D4; supply this transversality symbol only.
+\setmathfont{STIXTwoMath-Regular.otf}[range={\pitchfork}]

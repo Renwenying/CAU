@@ -1,0 +1,743 @@
+\addtocontents{toc}{\protect\Needspace{5\protect\baselineskip}}
+\chapter{The Lie Derivative and Interior Multiplication}
+\label{ch09-lie-derivative}
+
+\noindent\textbf{本章导读。}
+沿一条积分曲线比较张量场时，不同点的张量属于不同的线性空间，不能直接相减。
+Lie derivative（李导数）的办法是先用流将邻近点的张量运回同一纤维，再对时间求导。
+对切向量，回程使用逆流的切映射；对余切向量，回程使用正流的转置，即拉回。
+本章先将这两种方向写清楚，再证明核心结论 $\mathcal L_XY=[X,Y]$，继而研究乘积、配对、与外微分的交换性以及 Cartan formula（Cartan 公式）。
+interior multiplication（内乘）与外微分把形式的李导数变成可直接计算的运算。
+
+\noindent\textbf{课堂顺序说明。}
+11 月 25 日先从流回顾李导数的定义，按切向量、纯逆变张量、余切向量、一般混合张量及形式逐步展开。
+随后证明函数情形、用二元和三元辅助函数证明向量场情形，最后以配对法证明 $\mathcal L_X(df)=d(Xf)$。
+11 月 27 日继续讲张量积与外积法则，把交换性从函数推广到 $f\,dg$ 和一般形式；然后回顾逐纤维内乘，验证 Cartan 公式右侧的导子性质。
+最后的配对展开式 (e) 和外微分展开式 (f) 留作作业，其中 (e) 课堂也给出了思路。
+正文将乘积和配对的差商证明前置，以避免在证明交换性时调用尚未建立的法则；Cartan 公式之后再沿课堂路线解释 (f) 式的归纳证明。
+第八章已独立证明 (f) 式，两章保持同一符号约定。第 135 页下半开始的定向与积分进入下一章。
+
+\begin{keyidea}{知识地图}
+局部流与纤维运输 $\longrightarrow$ 李导数定义、存在与光滑性
+$\longrightarrow \mathcal L_Xf=Xf$、$\mathcal L_XY=[X,Y]$
+$\longrightarrow$ 张量积／外积／配对的乘积法则
+$\longrightarrow \mathcal L_Xd=d\mathcal L_X$
+$\longrightarrow$ 逐纤维内乘、反导子与次数
+$\longrightarrow$ Cartan 公式及课堂两项展开式。
+\end{keyidea}
+
+令 $M$ 为 $n$ 维光滑流形，$X\in\mathfrak X(M)$，$\Phi_t$ 表示 $X$ 的局部流。
+本章沿用第八章的 $\mathcal T^{r,s}M$、$\Omega^k(M)$ 和先 $r$ 个切向量因子、后 $s$ 个余切向量因子的约定。
+记 $\partial_i=\partial/\partial x^i$，$\mathcal L_X$ 也常记成 $L_X$。
+
+\Needspace{18\baselineskip}
+\section{Transport Along a Local Flow}
+\label{ch09-sec01-transport}
+
+由 \cref{ch06-sec05-thm-flow}，每点 $p$ 都有邻域 $U$ 和 $\varepsilon>0$，使 $\Phi_t(q)$ 对
+$(t,q)\in(-\varepsilon,\varepsilon)\times U$ 联合光滑，且 $\Phi_{-t}$ 是 $\Phi_t$ 在其像上的逆映射。
+这已足以定义 $t=0$ 处的导数，不需要 $X$ 完备，也不需要整条流对所有实数时间存在。
+
+\begin{definition}[Return maps on tangent and cotangent fibers]\label{ch09-sec01-def-return}
+For $q=\Phi_t(p)$, let
+\begin{equation}\label{ch09-sec01-eq-return}
+\begin{split}
+A_{t,p}&=(d\Phi_t)_p:T_pM\longrightarrow T_qM,\\
+B_{t,p}&=(d\Phi_{-t})_q=A_{t,p}^{-1}:T_qM\longrightarrow T_pM,\\
+C_{t,p}&=A_{t,p}^*:T_q^*M\longrightarrow T_p^*M.
+\end{split}
+\end{equation}
+The transpose is specified by $(C_{t,p}\alpha)(v)=\alpha(A_{t,p}v)$.
+The return map for a tensor of type $(r,s)$ is
+$\mathscr R^{r,s}_{t,p}=B_{t,p}^{\otimes r}\otimes C_{t,p}^{\otimes s}$.
+It acts on general tensors by linear extension. Empty tensor products act on scalars as the identity.
+\end{definition}
+
+这是课堂“余切映射是切映射的转置”的具体应用。
+一般光滑映射 $F:M\to N$ 给出 $(dF_p)^*:T^*_{F(p)}N\to T_p^*M$，其定义正是
+$((dF_p)^*\alpha)(v)=\alpha(dF_pv)$，方向与切映射相反。
+对于逆流，$(d\Phi_{-t})_q^*:T_p^*M\to T_q^*M$ 反而向前运送余切向量，不能用它把 $\alpha_q$ 运回 $p$。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.86\linewidth]{figures/lie-transport.pdf}
+\caption{Tangent vectors return by the inverse differential; covectors return by the transpose of the forward differential.}
+\label{ch09-sec01-fig-transport}
+\end{figure}
+
+\begin{definition}[Lie derivatives]\label{ch09-sec01-def-lie}
+For a smooth tensor field $T$ of type $(r,s)$, define
+\begin{equation}\label{ch09-sec01-eq-lie-tensor}
+(\mathcal L_XT)_p
+=\left.\frac{d}{dt}\right|_{t=0}\mathscr R^{r,s}_{t,p}(T_{\Phi_t(p)})
+=\lim_{t\to0}\frac{\mathscr R^{r,s}_{t,p}(T_{\Phi_t(p)})-T_p}{t}.
+\end{equation}
+For $\omega\in\Omega^k(M)$ and $f\in C^\infty(M)$, this gives
+\begin{equation}\label{ch09-sec01-eq-lie-forms}
+\mathcal L_X\omega=\left.\frac{d}{dt}\right|_0\Phi_t^*\omega,\qquad
+(\mathcal L_Xf)(p)=\left.\frac{d}{dt}\right|_0 f(\Phi_t(p)).
+\end{equation}
+For a vector field $Y$, the return map is $B_{t,p}$.
+\end{definition}
+
+形式的式子在 $p$ 处表示
+$(\Phi_t^*\omega)_p=\Lambda^k C_{t,p}(\omega_{\Phi_t(p)})$。
+一般形式、一般张量可以是多个可分解项的和；上述运输先由线性映射的张量积／外幂定义，再对整个元素作用，故不依赖所选分解。
+所有差商均在固定的 $T_pM$、$\mathcal T_p^{r,s}M$ 或 $\Lambda^kT_p^*M$ 中进行，不能省去运输后直接跨纤维作差。
+
+\Needspace{12\baselineskip}
+\begin{proposition}[Existence, smoothness and locality]\label{ch09-sec01-prop-smoothness}
+The derivatives in \cref{ch09-sec01-def-lie} exist and define smooth fields of the same tensor type or exterior degree.
+They are $\R$-linear in the differentiated field and local in both $X$ and that field.
+\end{proposition}
+\begin{proof}
+固定 $p$ 后缩小 $U$ 及时间，使 $q$ 和 $\Phi_t(q)$ 落在一组共同局部坐标系内。
+流的坐标分量和 Jacobian 对 $(t,q)$ 光滑；逆 Jacobian 也光滑，因为其行列式非零。
+运输后张量的各分量由 $T$ 在 $\Phi_t(q)$ 的系数与这些矩阵的分量作有限次乘加得到。
+因此它对 $(t,q)$ 联合光滑，对 $t$ 在零处求导得到随 $q$ 光滑变化的系数；形式情形改用外幂子式，同理成立。
+线性来自运输与微分的实线性。
+若 $X$ 和 $T$ 在一点的邻域内给定，其充分短时间的局部积分曲线和局部流由唯一性确定；比较两组相同的局部数据，所得差商相同。
+这说明运算只依赖相应的局部数据，并与开集限制相容。
+\end{proof}
+
+\teacheremphasis 不同点的函数值都是实数，可以直接作差；不同点的张量值属于不同纤维，必须先运回同一个线性空间。
+这里的“沿向量场求导”不是单独沿每个系数求方向导数：运输还会改变局部基。
+
+\begin{example}[Opposite transport weights]\label{ch09-sec01-ex-dilation}
+On $\R$, let $X=x\partial_x$, so $\Phi_t(x)=e^t x$.
+For $Y=\partial_x$ and $\alpha=dx$,
+$B_{t,p}Y_{\Phi_t(p)}=e^{-t}\partial_x|_p$ and
+$C_{t,p}\alpha_{\Phi_t(p)}=e^t dx|_p$.
+Hence $\mathcal L_XY=-\partial_x$ while $\mathcal L_X\alpha=dx$.
+\end{example}
+\begin{proof}
+$d\Phi_t$ 为乘 $e^t$，$d\Phi_{-t}$ 为乘 $e^{-t}$，转置在一维仍为乘 $e^t$。
+分别对 $t$ 求导即得结论。
+即使 $p=0$ 是流的固定点，运输的线性映射仍随 $t$ 变化，所以李导数未必为零。
+本例用于核对回程方向，是补充算例。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Functions and Vector Fields}
+\label{ch09-sec02-functions-vectors}
+
+\begin{proposition}[The Lie derivative of a function]\label{ch09-sec02-prop-function}
+For $f\in C^\infty(M)$, $\mathcal L_Xf=Xf$.
+\end{proposition}
+\begin{proof}
+按课堂的积分曲线路线，记 $\gamma_p(t)=\Phi_t(p)$。
+由 $\dot\gamma_p(t)=X_{\gamma_p(t)}$ 及切映射定义，
+\[
+\left.\frac{d}{dt}\right|_0 f(\Phi_t(p))
+=d\gamma_{p,0}(\partial_t|_0)(f)
+=\dot\gamma_p(0)(f)=X_p(f).
+\]
+函数拉回 $\Phi_t^*f=f\circ\Phi_t$，所以这也正是定义中的函数差商。
+每点成立即得全局等式；特别地 $\mathcal L_Xf$ 光滑。
+\end{proof}
+
+\Needspace{14\baselineskip}
+\begin{theorem}[The Lie derivative is the Lie bracket]\label{ch09-sec02-thm-bracket}
+For $X,Y\in\mathfrak X(M)$,
+\begin{equation}\label{ch09-sec02-eq-bracket}
+\mathcal L_XY=[X,Y].
+\end{equation}
+In local coordinates $X=\sum_iX^i\partial_i$, $Y=\sum_iY^i\partial_i$,
+\begin{equation}\label{ch09-sec02-eq-coordinate}
+\mathcal L_XY=\sum_j\left(\sum_iX^i\partial_iY^j-Y^i\partial_iX^j\right)\partial_j.
+\end{equation}
+\end{theorem}
+\begin{proof}
+这是 11 月 25 日课堂用时最多的核心证明，以下保留二元、三元辅助函数的路线。
+固定 $p$，任取 $p$ 附近的光滑函数 $f$；要比较 $p$ 处两个切向量，只需比较它们对所有这样的 $f$ 的作用。
+设 $\Psi_u$ 是 $Y$ 的局部流。缩小时间范围后，下面的复合在 $(t,u,s)=(0,0,0)$ 附近都有定义且光滑。
+由切映射定义，
+\[
+(\mathcal L_XY)_p(f)=\left.\frac{d}{dt}\right|_0
+ Y_{\Phi_t(p)}(f\circ\Phi_{-t}).
+\]
+定义
+\begin{equation}\label{ch09-sec02-eq-auxiliary}
+H(t,u)=f\bigl(\Phi_{-t}(\Psi_u(\Phi_t(p)))\bigr),\qquad
+K(t,u,s)=f\bigl(\Phi_s(\Psi_u(\Phi_t(p)))\bigr).
+\end{equation}
+对 $u$ 在零处求导，积分曲线的定义给出
+$\partial_uH(t,0)=Y_{\Phi_t(p)}(f\circ\Phi_{-t})$，因此
+$(\mathcal L_XY)_p(f)=\partial_t\partial_uH(0,0)$。
+又 $H(t,u)=K(t,u,-t)$，链式法则给出
+\begin{equation}\label{ch09-sec02-eq-chain-rule}
+\partial_t\partial_uH(0,0)
+=\partial_t\partial_uK(0,0,0)-\partial_s\partial_uK(0,0,0).
+\end{equation}
+这一负号来自第三个参数 $s=-t$，不能只对复合的最里面一处 $t$ 求导。
+
+第一项可先固定 $s=0$，得到
+$K(t,u,0)=f(\Psi_u(\Phi_t(p)))$。
+先对 $u$ 在零处求导，得到 $(Yf)(\Phi_t(p))$，再对 $t$ 在零处求导，得到 $X_p(Yf)$。
+第二项可先固定 $t=0$，得到 $K(0,u,s)=f(\Phi_s(\Psi_u(p)))$。
+由光滑性可交换两个偏导：先对 $s$ 在零处求导，得到 $(Xf)(\Psi_u(p))$；再对 $u$ 在零处求导，得到 $Y_p(Xf)$。
+因此
+$(\mathcal L_XY)_p(f)=X_p(Yf)-Y_p(Xf)=[X,Y]_p(f)$。
+对每个函数芽成立，故切向量相等；$p$ 任意，得到全局结论。
+局部坐标式由 \cref{ch06-sec02-eq-coordinate} 的李括号公式给出。
+\end{proof}
+
+\begin{corollary}[Function coefficients]\label{ch09-sec02-cor-coefficients}
+For $h\in C^\infty(M)$,
+\begin{equation}\label{ch09-sec02-eq-coefficients}
+\mathcal L_X(hY)=X(h)Y+h\mathcal L_XY,\qquad
+\mathcal L_{hX}Y=h\mathcal L_XY-Y(h)X.
+\end{equation}
+The Lie derivative of a vector field is not generally $C^\infty(M)$-linear in either vector-field argument.
+\end{corollary}
+\begin{proof}
+将刚证得的 $\mathcal L_XY=[X,Y]$ 代入第六章的
+$[fX,gY]=fg[X,Y]+f(Xg)Y-g(Yf)X$，分别令 $f=1$ 或 $g=1$ 即得两式。
+额外的函数导数项说明不能将任意光滑函数从李导数的任一位置直接提出。
+\end{proof}
+
+\begin{example}[Locality without completeness]\label{ch09-sec02-ex-locality}
+On $M=(0,1)$, the vector field $X=\partial_x$ is not complete, but
+$\mathcal L_Xf=f'$ and $\mathcal L_X(a(x)\partial_x)=a'(x)\partial_x$ are defined on all of $M$.
+On $\R$, $X=x\partial_x$ has $X(0)=0$ but $(\mathcal L_X\partial_x)_0=-\partial_x|_0$.
+\end{example}
+\begin{proof}
+对任意 $p\in(0,1)$，只要 $|t|<\min(p,1-p)$，局部流 $\Phi_t(p)=p+t$ 就存在，所以定义可用。
+两条计算式分别来自函数公式与括号公式。
+后一例由 $[x\partial_x,\partial_x]=-\partial_x$ 得到；它说明作用于向量场时，不能仅凭 $X(p)=0$ 判断李导数为零。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Products, Pairings and Coordinate Formulas}
+\label{ch09-sec03-products}
+
+\begin{lemma}[Differentiating a bilinear operation]\label{ch09-sec03-lem-bilinear}
+Let $b:E\times F\to G$ be a bilinear map of finite-dimensional real vector spaces.
+For differentiable curves $u(t)\in E$, $v(t)\in F$,
+\[
+\left.\frac{d}{dt}\right|_0 b(u(t),v(t))
+=b(u'(0),v(0))+b(u(0),v'(0)).
+\]
+\end{lemma}
+\begin{proof}
+课堂要求“中间减一项、加一项”的差商计算为
+\[
+\frac{b(u(t),v(t))-b(u(0),v(0))}{t}
+=b\left(\frac{u(t)-u(0)}t,v(t)\right)
+ +b\left(u(0),\frac{v(t)-v(0)}t\right).
+\]
+有限维双线性映射连续，令 $t\to0$ 即得。
+一般多线性运算依次增减中间项，也可逐次应用此式证明相同的逐因子求导规则。
+\end{proof}
+
+\begin{theorem}[Product rules and compatibility with evaluation]\label{ch09-sec03-thm-products}
+The Lie derivative preserves tensor type and exterior degree and satisfies
+\begin{equation}\label{ch09-sec03-eq-products}
+\begin{split}
+\mathcal L_X(S\otimes T)&=(\mathcal L_XS)\otimes T+S\otimes\mathcal L_XT,\\
+\mathcal L_X(\alpha\wedge\beta)&=(\mathcal L_X\alpha)\wedge\beta+\alpha\wedge\mathcal L_X\beta,\\
+\mathcal L_X(hT)&=X(h)T+h\mathcal L_XT.
+\end{split}
+\end{equation}
+The tensor product here uses the ordered regrouping convention of Chapter 7.
+For $\alpha\in\Omega^1(M)$ and $Y\in\mathfrak X(M)$,
+\begin{equation}\label{ch09-sec03-eq-pairing}
+X(\alpha(Y))=(\mathcal L_X\alpha)(Y)+\alpha([X,Y]).
+\end{equation}
+More generally, for $\omega\in\Omega^k(M)$,
+\begin{equation}\label{ch09-sec03-eq-evaluation}
+\begin{split}
+X\!\left(\omega(Y_1,\ldots,Y_k)\right)
+={}&(\mathcal L_X\omega)(Y_1,\ldots,Y_k)\\
+&+\sum_{a=1}^k\omega(Y_1,\ldots,Y_{a-1},[X,Y_a],Y_{a+1},\ldots,Y_k).
+\end{split}
+\end{equation}
+Thus $\mathcal L_X$ is a derivation of degree zero on $\Omega^*(M)$.
+\end{theorem}
+\begin{proof}
+运输与张量积、固定因子重排及外积相容；例如 $\Phi_t^*(\alpha\wedge\beta)=\Phi_t^*\alpha\wedge\Phi_t^*\beta$。
+在固定纤维内用上一引理对其两因子求导，即得前两式；函数因子运回时为 $h(\Phi_t(p))$，其导数为 $X_p(h)$，得到第三式。
+逐因子迭代也给出课堂所写简单混合张量及若干一形式外积的展开；对一般场用局部有限项基展开和实线性求和。
+
+配对方面，$C=A^*$、$B=A^{-1}$ 保证
+$(C\alpha)(Bv)=\alpha(ABv)=\alpha(v)$。
+因此对 $q=\Phi_t(p)$，
+\[
+(\Phi_t^*\alpha)_p\bigl(B_{t,p}Y_q\bigr)=\alpha_q(Y_q)
+=\bigl(\alpha(Y)\bigr)(\Phi_t(p)).
+\]
+对 $t$ 在零处求导，左边用双线性引理，右边用函数情形，即得配对法则；再代入 $\mathcal L_XY=[X,Y]$。
+一般形式的求值同样在每个输入位置使用 $AB=\operatorname{id}$，得到
+\[
+(\Phi_t^*\omega)_p(B_{t,p}Y_{1,q},\ldots,B_{t,p}Y_{k,q})
+=\omega_q(Y_{1,q},\ldots,Y_{k,q}).
+\]
+对这个有限维多线性运算逐因子求导，即得 \cref{ch09-sec03-eq-evaluation}。
+这里给出课堂 (e) 式及配对留证的完整证明，不预用与外微分交换的结论。
+\end{proof}
+
+\Needspace{15\baselineskip}
+\subsection{Reading the coordinate components}
+\label{ch09-sec03-subsec-components}
+
+\begin{proposition}[Coordinate formulas for covectors and tensors]\label{ch09-sec03-prop-components}
+If $\alpha=\sum_i\alpha_i dx^i$, then
+\begin{equation}\label{ch09-sec03-eq-covector}
+\mathcal L_X\alpha=\sum_i\left(X(\alpha_i)+\sum_j\alpha_j\partial_iX^j\right)dx^i.
+\end{equation}
+For a tensor field $T$ of type $(r,s)$, with repeated $m$ summed from $1$ to $n$,
+\begin{equation}\label{ch09-sec03-eq-tensor-components}
+\begin{split}
+(\mathcal L_XT)^{i_1\cdots i_r}_{j_1\cdots j_s}
+={}&X^m\partial_mT^{i_1\cdots i_r}_{j_1\cdots j_s}\\
+&-\sum_{a=1}^r(\partial_mX^{i_a})T^{i_1\cdots i_{a-1}m i_{a+1}\cdots i_r}_{j_1\cdots j_s}\\
+&+\sum_{b=1}^s(\partial_{j_b}X^m)T^{i_1\cdots i_r}_{j_1\cdots j_{b-1}m j_{b+1}\cdots j_s}.
+\end{split}
+\end{equation}
+\end{proposition}
+\begin{proof}
+在配对式中取 $Y=\partial_i$。
+因 $[X,\partial_i]=-\sum_j(\partial_iX^j)\partial_j$，得到
+$(\mathcal L_X\alpha)(\partial_i)=X(\alpha_i)+\sum_j\alpha_j\partial_iX^j$。
+特别地 $\mathcal L_Xdx^j=\sum_i\partial_iX^j dx^i$。
+一般张量在局部坐标基中展开，对系数求导产生第一行；对每个 $\partial_{i_a}$ 因子求导产生一项负号，对每个 $dx^{j_b}$ 因子求导产生一项正号。
+按相同局部基收集系数并改名哑指标，就得到所列公式。这是运输定义及乘积法则的计算性补充。
+\end{proof}
+
+\begin{example}[Constant components do not imply zero Lie derivative]\label{ch09-sec03-ex-weights}
+On $\R^n$ let $E=\sum_i x^i\partial_i$.
+If $T$ is a constant-component tensor field of type $(r,s)$ in Cartesian coordinates, then
+$\mathcal L_ET=(s-r)T$.
+For $A\in\Gamma(\mathcal T^{1,1}M)$, the general component formula reads
+$\mathcal L_XA=X(A)-(DX)A+A(DX)$, where $(DX)^i_j=\partial_jX^i$.
+\end{example}
+\begin{proof}
+对 $E$ 有 $\partial_jE^i=\delta^i_j$；常系数的方向导数为零，每个切向量指标贡献 $-T$，每个余切指标贡献 $+T$，相加为 $(s-r)T$。
+在一般公式中取 $r=s=1$，负项为 $-(DX)A$，正项为 $A(DX)$。
+它也核对了第八章矩阵分量的约定，而非将所有张量分量一律当作标量求方向导数。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Commutation with Exterior Differentiation}
+\label{ch09-sec04-commutation}
+
+\begin{lemma}[Exact one-forms]\label{ch09-sec04-lem-exact}
+For every local smooth function $f$,
+\begin{equation}\label{ch09-sec04-eq-exact}
+\mathcal L_X(df)=d(Xf)=d(\mathcal L_Xf).
+\end{equation}
+\end{lemma}
+\begin{proof}
+按 11 月 25 日课堂的配对方法，对任意局部光滑向量场 $Y$，
+\[
+X(Yf)=(\mathcal L_Xdf)(Y)+df([X,Y])
+      =(\mathcal L_Xdf)(Y)+X(Yf)-Y(Xf).
+\]
+消去两边相同的 $X(Yf)$，得到 $(\mathcal L_Xdf)(Y)=Y(Xf)=d(Xf)(Y)$。
+任意点的任意切向量均可由局部光滑场实现，因此两边一形式相等。
+这个证明使用的是上一节已经从差商建立的配对法则，不预用要证明的交换性。
+\end{proof}
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Commutation with the exterior derivative]\label{ch09-sec04-thm-commutation}
+On differential forms of every degree,
+\begin{equation}\label{ch09-sec04-eq-commutation}
+\mathcal L_X\circ d=d\circ\mathcal L_X.
+\end{equation}
+\end{theorem}
+\begin{proof}
+先保留 11 月 27 日的课堂推广路线。
+零形式情形就是上一引理。对一形式的典型局部项 $\alpha=f\,dg$，有
+\begin{align*}
+\mathcal L_X(d\alpha)
+ &=\mathcal L_X(df\wedge dg)
+ =d(Xf)\wedge dg+df\wedge d(Xg),\\
+d(\mathcal L_X\alpha)
+ &=d\bigl((Xf)dg+f\,d(Xg)\bigr)
+ =d(Xf)\wedge dg+df\wedge d(Xg).
+\end{align*}
+后一行用到 $d^2g=d^2(Xg)=0$。
+每个局部一形式可写成有限和 $\sum_i a_i dx^i$，各项取 $f=a_i$、$g=x^i$，因而所有一形式都满足交换式。
+并非每个一形式都能写成单个 $f\,dg$，课堂的“假设”是在取一个典型项。
+
+为了将“一形式外积后仍成立”写完整，记 $C=\mathcal L_Xd-d\mathcal L_X$。
+对 $\alpha\in\Omega^k$ 和任意 $\beta$，将两次乘积法则逐项展开，
+\begin{align*}
+\mathcal L_Xd(\alpha\wedge\beta)
+ &=\mathcal L_Xd\alpha\wedge\beta+d\alpha\wedge\mathcal L_X\beta
+   +(-1)^k\mathcal L_X\alpha\wedge d\beta+(-1)^k\alpha\wedge\mathcal L_Xd\beta,\\
+d\mathcal L_X(\alpha\wedge\beta)
+ &=d\mathcal L_X\alpha\wedge\beta+(-1)^k\mathcal L_X\alpha\wedge d\beta
+   +d\alpha\wedge\mathcal L_X\beta+(-1)^k\alpha\wedge d\mathcal L_X\beta.
+\end{align*}
+中间两组交叉项抵消，所以
+$C(\alpha\wedge\beta)=C\alpha\wedge\beta+(-1)^k\alpha\wedge C\beta$。
+已经知道 $C$ 在所有函数和一形式上为零，对外积因子数归纳，便知它在每个
+$a_I dx^{i_1}\wedge\cdots\wedge dx^{i_k}$ 上为零；对有限和线性相加即可得到一般局部形式。
+由运算的局部性，得到全局结论。
+\end{proof}
+
+\noindent\textbf{用第八章自然性作独立核对。}
+由 \cref{ch08-sec07-thm-naturality}，每个充分小的 $t$ 都有
+$d\Phi_t^*\omega=\Phi_t^*d\omega$。
+运输后的局部系数对 $(t,p)$ 联合光滑，所以时间偏导与 $d$ 所含的空间偏导可交换。
+对上式在 $t=0$ 求导，即得 $d\mathcal L_X\omega=\mathcal L_Xd\omega$。
+这条证明和课堂路线得出同一结果，均未调用后面的 Cartan 公式。
+
+\Needspace{18\baselineskip}
+\section{Interior Multiplication by Vector Fields}
+\label{ch09-sec05-interior}
+
+\begin{definition}[Interior multiplication]\label{ch09-sec05-def-interior}
+For $X\in\mathfrak X(M)$ and $\omega\in\Omega^k(M)$, $k\ge1$, define
+\begin{equation}\label{ch09-sec05-eq-insertion}
+(\iota_X\omega)_p(v_1,\ldots,v_{k-1})
+=\omega_p(X_p,v_1,\ldots,v_{k-1}).
+\end{equation}
+Set $\iota_Xf=0$ for zero-forms. Equivalently, $(\iota_X\omega)_p=i_{X_p}(\omega_p)$, using the linear interior multiplication of Chapter 7.
+The operator is also denoted by $i_X$ or $i(X)$.
+\end{definition}
+
+内乘把第一个输入位置固定为 $X$，所以次数降低一。
+第七章通过左外乘的转置得到同一运算，\cref{ch07-sec07-eq-contraction} 给出了其行列式展开；现在逐点取 $u=X_p$。
+在第八章约定 $\Omega^{-1}(M)=0$ 之后，$\iota_Xf=0$ 是在整个分次空间上定义好的零作用，而不是留下函数上的作用未定义。
+内乘是 contraction（收缩），并非 inner product（内积）；不需要选择度量。
+
+\Needspace{15\baselineskip}
+\begin{proposition}[Smoothness, degree and antiderivation]\label{ch09-sec05-prop-antiderivation}
+Interior multiplication is a $C^\infty(M)$-linear antiderivation of degree $-1$.
+For $\alpha\in\Omega^k(M)$,
+\begin{equation}\label{ch09-sec05-eq-antiderivation}
+\iota_X(\alpha\wedge\beta)
+=(\iota_X\alpha)\wedge\beta+(-1)^k\alpha\wedge\iota_X\beta.
+\end{equation}
+If $\omega=\sum_{|I|=k}a_I dx^I$ and $X=\sum_iX^i\partial_i$, then
+\begin{equation}\label{ch09-sec05-eq-coordinate}
+\iota_X\omega=\sum_{|I|=k}\sum_{a=1}^k
+ (-1)^{a-1}a_I X^{i_a}
+ dx^{i_1}\wedge\cdots\wedge\widehat{dx^{i_a}}\wedge\cdots\wedge dx^{i_k}.
+\end{equation}
+In particular, $\iota_X\alpha=\alpha(X)$ for a one-form and $\iota_Xdf=Xf$.
+\end{proposition}
+\begin{proof}
+在每个纤维，第七章已从非退化配对和 Laplace 展开证明内乘的逐因子公式及反导子法则。
+将该公式用于 $dx^{i_1}\wedge\cdots\wedge dx^{i_k}$，得到所列坐标式；每个 $dx^{i_a}(X)=X^{i_a}$ 都是光滑函数，所以整个结果光滑。
+逐点应用第七章的法则就得到全局带符号乘积式，函数因子在求值中直接提出，故为函数线性。
+当左因子次数为零时，$\iota_X(f\beta)=f\iota_X\beta$ 与公式一致；当两因子均为函数时两边都为零。
+一次情形的输出是零形式，即 $\alpha(X)$；对 $df$ 使用定义即得 $Xf$。
+\end{proof}
+
+\begin{corollary}[Successive contractions]\label{ch09-sec05-cor-identities}
+For $h\in C^\infty(M)$ and vector fields $X,Y$,
+$\iota_{hX}=h\iota_X$, $\iota_X(h\omega)=h\iota_X\omega$, and
+\begin{equation}\label{ch09-sec05-eq-identities}
+\iota_X\iota_Y+\iota_Y\iota_X=0,\qquad \iota_X^2=0.
+\end{equation}
+\end{corollary}
+\begin{proof}
+前两式由求值的函数线性得到。
+对次数至少二的形式，$\iota_X\iota_Y\omega$ 的前两个输入是 $(Y,X)$，
+$\iota_Y\iota_X\omega$ 的前两个输入是 $(X,Y)$，交错性使其互为相反数；低次时相应两次收缩均为零。
+令 $Y=X$，或直接用两个相同输入使交错形式为零，得到平方为零。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{Cartan's Formula}
+\label{ch09-sec06-cartan}
+
+\begin{lemma}[A degree-zero derivation]\label{ch09-sec06-lem-sum}
+Let $D_X=d\iota_X+\iota_Xd$. Then $D_X$ is a local derivation of degree zero:
+\begin{equation}\label{ch09-sec06-eq-sum-derivation}
+D_X(\alpha\wedge\beta)=D_X\alpha\wedge\beta+\alpha\wedge D_X\beta.
+\end{equation}
+\end{lemma}
+\begin{proof}
+次数为 $+1$ 与 $-1$ 的复合各自保持总次数，局部性由 $d$ 和内乘的局部性得到。
+以下完整保留 11 月 27 日课堂的四项加四项计算。设 $\alpha$ 为 $k$ 形式，简记 $i=\iota_X$：
+\begin{align*}
+id(\alpha\wedge\beta)
+ &=(id\alpha)\wedge\beta+(-1)^{k+1}d\alpha\wedge i\beta
+    +(-1)^k i\alpha\wedge d\beta+\alpha\wedge id\beta,\\
+di(\alpha\wedge\beta)
+ &=(di\alpha)\wedge\beta+(-1)^{k-1}i\alpha\wedge d\beta
+    +(-1)^k d\alpha\wedge i\beta+\alpha\wedge di\beta.
+\end{align*}
+对 $k\ge1$，两组交叉项分别有相邻的整数指数而相消；剩下的头尾项恰为结论。
+对 $k=0$，$i\alpha=0$，直接使用 $i(df\wedge\beta)=(Xf)\beta-df\wedge i\beta$，其余交叉项仍抵消，得到同一结论。
+所以是两种复合\emph{相加后的算子}具有导子性质，不能仅凭次数相加为零就跳过交叉项的检查。
+\end{proof}
+
+\begin{example}[One composition alone need not be a derivation]\label{ch09-sec06-ex-composition}
+On $\R$, take $X=\partial_x$ and $D=d\iota_X$.
+Then $D(x\,dx)=dx$, but $D(x)\,dx+xD(dx)=0$.
+Thus $d\iota_X$ is not a derivation by itself.
+\end{example}
+\begin{proof}
+$\iota_X(x\,dx)=x$，再作 $d$ 得 $dx$。
+另一方面 $\iota_Xx=0$、$\iota_Xdx=1$，因此 $D(x)=0$、$D(dx)=d1=0$。
+\end{proof}
+
+\teacherdifference 课堂口述“两个反导子复合”的说法须结合此处的和 $d\iota_X+\iota_Xd$ 理解。
+准确结论是这个和为零次导子；单个复合的次数虽为零，却未必满足导子法则，以上反例说明了区别。
+
+\begin{lemma}[Local generators determine a derivation]\label{ch09-sec06-lem-generators}
+Two local degree-zero derivations on $\Omega^*(M)$ are equal if they agree on all local functions $f$ and all local exact one-forms $dg$.
+\end{lemma}
+\begin{proof}
+在局部坐标系中，每个形式是有限和 $\sum_I a_I dx^{i_1}\wedge\cdots\wedge dx^{i_k}$。
+两算子对系数 $a_I$ 及每个生成元 $dx^i=d(x^i)$ 的作用相同；逐次用无额外符号的导子法则，对外积因子数归纳，便知其在每个单项上相同。
+由实线性对有限和相加，再用局部性，得到全局相等。
+这里明确允许局部函数；不能误称每个全局形式都是单个全局外积。
+\end{proof}
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Cartan's formula]\label{ch09-sec06-thm-cartan}
+For every vector field $X$ and every differential form $\omega$,
+\begin{equation}\label{ch09-sec06-eq-cartan}
+\mathcal L_X\omega=d(\iota_X\omega)+\iota_X(d\omega).
+\end{equation}
+\end{theorem}
+\begin{proof}
+已经分别证明两边是局部的零次导子，故只需比较局部生成元。
+对函数 $f$，右侧为 $d0+\iota_Xdf=Xf=\mathcal L_Xf$。
+对 $dg$，右侧为 $d(Xg)+\iota_Xd^2g=d(Xg)=\mathcal L_Xdg$，最后一步使用已独立证明的交换性。
+由上一引理，得到所有形式上的等式。
+
+课堂还将一形式典型项 $f\,dg$ 的比较留给同学自行计算，现将两边完整写出：
+\begin{align*}
+\mathcal L_X(f\,dg)&=(Xf)dg+f\,d(Xg),\\
+d\iota_X(f\,dg)&=d(fXg)=(Xg)df+f\,d(Xg),\\
+\iota_Xd(f\,dg)&=\iota_X(df\wedge dg)=(Xf)dg-(Xg)df.
+\end{align*}
+后两行相加时 $\pm(Xg)df$ 抵消，正好是第一行。
+这也说明课堂路线中并未将“自行验证”当作可不掌握的证明而删除。
+\end{proof}
+
+\begin{remark}[Domain of Cartan's formula]\label{ch09-sec06-rem-domain}
+Cartan's formula is an identity on the exterior algebra of differential forms.
+It does not define an exterior derivative on arbitrary mixed tensor fields.
+\end{remark}
+
+这里的 $d$ 始终是第八章的外微分。一般混合张量的李导数应使用流运输定义或本章的坐标公式。
+
+\begin{example}[Computing a Lie derivative without solving the flow]\label{ch09-sec06-ex-radial-form}
+On $\R^2$, let $X=x\partial_x+y\partial_y$ and $\omega=x\,dy-y\,dx$.
+Then $\iota_X\omega=0$, $d\omega=2dx\wedge dy$, and $\mathcal L_X\omega=2\omega$.
+\end{example}
+\begin{proof}
+代入 $\omega(X)=xy-yx=0$；外微分为 $dx\wedge dy-dy\wedge dx=2dx\wedge dy$。
+内乘公式给 $\iota_X(dx\wedge dy)=x\,dy-y\,dx$，所以 Cartan 公式给出 $2\omega$。
+这与 $\mathcal L_Xdx=dx$、$\mathcal L_Xdy=dy$ 及系数的方向导数相符。
+本例是为展示 Cartan 公式计算用途补写的例子。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\section{The Classroom Expansion Formulas}
+\label{ch09-sec07-expansions}
+
+\begin{proposition}[Recovering the exterior derivative formula]\label{ch09-sec07-prop-koszul}
+The evaluation identity \cref{ch09-sec03-eq-evaluation}, together with Cartan's formula, implies the vector-field formula for $d\omega$ in \cref{ch08-sec07-eq-vector-formula}.
+Use indices $0,\ldots,k$ for a $k$-form, and place $[Y_i,Y_j]$ in the first argument.
+\end{proposition}
+\begin{proof}
+这是课堂将 (f) 式由 (e) 式和 Cartan 公式推出的路线，也是对第八章独立证明的核对。
+$k=0$ 时结论为 $df(Y_0)=Y_0f$。
+设结论对 $(k-1)$ 形式成立，对 $k$ 形式 $\omega$ 令 $\beta=\iota_{Y_0}\omega$。
+用配对展开式与 Cartan 公式，整理为
+\begin{equation}\label{ch09-sec07-eq-induction}
+\begin{split}
+d\omega(Y_0,\ldots,Y_k)
+={}&Y_0\bigl(\omega(Y_1,\ldots,Y_k)\bigr)-d\beta(Y_1,\ldots,Y_k)\\
+&-\sum_{r=1}^k\omega(Y_1,\ldots,Y_{r-1},[Y_0,Y_r],Y_{r+1},\ldots,Y_k).
+\end{split}
+\end{equation}
+归纳展开 $d\beta$。它的第一类项为
+$\sum_{r=1}^k(-1)^{r-1}Y_r\bigl(\omega(Y_0,Y_1,\ldots,\widehat Y_r,\ldots,Y_k)\bigr)$；
+外面再乘负号后，系数为 $(-1)^r$，与目标公式中 $i=r$ 的项相符。
+它的第二类项为
+\[
+\sum_{1\le r<s\le k}(-1)^{r+s}
+\omega\bigl(Y_0,[Y_r,Y_s],Y_1,\ldots,\widehat Y_r,\ldots,\widehat Y_s,\ldots,Y_k\bigr).
+\]
+把括号移到第一位产生负号，与 $-d\beta$ 外面的负号抵消，于是得到目标中所有 $1\le i<j\le k$ 的项。
+最后，\cref{ch09-sec07-eq-induction} 的末项将 $[Y_0,Y_r]$ 从第 $r$ 个位置移到首位，共 $r-1$ 次交换，再加外面的负号，总符号为 $(-1)^r$，正是 $(i,j)=(0,r)$ 的项。
+加上首项 $i=0$，已经穷尽所有项，完成归纳。
+该证明只用本章已建立的 (e) 式和 Cartan 公式；第八章则从局部定义直接证明 (f)，两条路线没有相互循环依赖。
+\end{proof}
+
+\Needspace{15\baselineskip}
+\subsection{Related identities for comparison}
+\label{ch09-sec07-subsec-related}
+
+\begin{corollary}[Commutator identities on forms]\label{ch09-sec07-cor-commutators}
+For vector fields $X,Y$, the ordinary operator commutators satisfy
+\begin{equation}\label{ch09-sec07-eq-commutators}
+[\mathcal L_X,\iota_Y]=\iota_{[X,Y]},\qquad
+[\mathcal L_X,\mathcal L_Y]=\mathcal L_{[X,Y]}.
+\end{equation}
+Here $[A,B]=A\circ B-B\circ A$.
+\end{corollary}
+\begin{proof}
+第一式在函数上两边均为零。对 $k\ge1$，用 \cref{ch09-sec03-eq-evaluation} 分别计算
+\[
+(\mathcal L_X\iota_Y\omega)(Z_1,\ldots,Z_{k-1}),\qquad
+(\iota_Y\mathcal L_X\omega)(Z_1,\ldots,Z_{k-1}).
+\]
+两者中 $X(\omega(Y,Z_1,\ldots))$ 相同，所有涉及 $[X,Z_a]$ 的项相消，差恰为
+$\omega([X,Y],Z_1,\ldots,Z_{k-1})$，即 $\iota_{[X,Y]}\omega$。
+对第二式，用 Cartan 公式以及 $\mathcal L_Xd=d\mathcal L_X$，在算子代数中展开：
+\[
+[\mathcal L_X,d\iota_Y+\iota_Yd]
+=d[\mathcal L_X,\iota_Y]+[\mathcal L_X,\iota_Y]d
+=d\iota_{[X,Y]}+\iota_{[X,Y]}d=\mathcal L_{[X,Y]}.
+\]
+这里未把两次外微分当作一般“二阶导数”，而是逐项使用已经证明的算子等式。
+\end{proof}
+
+上述交换子恒等式作为梅加强 §2.5 的补充对读及符号核对；未将其冒充课堂新增定理。
+\todo{待核对：一般混合张量坐标公式及上述交换子恒等式的考试掌握要求。现有记录未明确列出，本章标为教材／计算补充并保留证明。}
+
+\Needspace{18\baselineskip}
+\section{Classroom Exercises and Questions}
+\label{ch09-sec08-exercises}
+
+\begin{exercise}[The evaluation identity]\label{ch09-sec08-ex-evaluation}
+Prove the classroom identity (e), namely \cref{ch09-sec03-eq-evaluation}, by differentiating the transported evaluation.
+Do not assume the product rule for pairings without justification.
+\end{exercise}
+\begin{proof}
+这是 11 月 27 日登记的作业 (e)。完整解答已写在 \cref{ch09-sec03-thm-products}：
+先用 $C=A^*$、$B=A^{-1}$ 验证运输保持求值，再对有限维多线性运算用差商逐因子求导，并代入 $\mathcal L_XY_a=[X,Y_a]$。
+双线性差商的加减项见 \cref{ch09-sec03-lem-bilinear}。
+该解答也落实了 11 月 25 日课堂要求自行补出的配对乘积法则。
+\end{proof}
+
+\begin{exercise}[Exterior differentiation and omission signs]\label{ch09-sec08-ex-exterior}
+Derive the classroom identity (f), \cref{ch08-sec07-eq-vector-formula}, from (e) and Cartan's formula.
+Check that for a one-form $\alpha$ it gives
+$d\alpha(Y_0,Y_1)=Y_0\alpha(Y_1)-Y_1\alpha(Y_0)-\alpha([Y_0,Y_1])$.
+\end{exercise}
+\begin{proof}
+一般次数的归纳证明见 \cref{ch09-sec07-prop-koszul}，其中逐一核对了删项和括号移到首位的符号。
+取 $k=1$ 时，第一类求和有两项，唯一括号项 $(i,j)=(0,1)$ 的系数为 $-1$，即得题给公式。
+第八章另有不借助李导数的证明，见 \cref{ch08-sec07-thm-vector-formula}；本章保留课堂所指的推导关系。
+\end{proof}
+
+\begin{problem}[Comparing transports and checking a typical one-form]\label{ch09-sec08-problem-classroom}
+Explain why tangent vectors return by $d\Phi_{-t}$ but covectors return by $(d\Phi_t)^*$.
+Then compute both sides of Cartan's formula for a local one-form $f\,dg$.
+\end{problem}
+\begin{proof}
+这是课堂反复解释的方向问题和课末留给同学展开的计算。
+若 $q=\Phi_t(p)$，$d\Phi_{-t}$ 从 $T_qM$ 到 $T_pM$，而 $(d\Phi_t)^*$ 从 $T_q^*M$ 到 $T_p^*M$；
+$(d\Phi_{-t})^*$ 的定义域是 $T_p^*M$，所以方向不合。
+对 $f\,dg$，左侧为 $(Xf)dg+f\,d(Xg)$；右侧两项分别为 $(Xg)df+f\,d(Xg)$ 与 $(Xf)dg-(Xg)df$，相加得到同一结果。
+完整计算及推广到一般形式的局部生成元证明见 \cref{ch09-sec06-thm-cartan}。
+\end{proof}
+
+\sourcehint{本节只整理已有作业与课堂留证。课堂行政记录单独登记：11 月 25 日提议第 15 周考试；11 月 27 日细化为周三第二大节，教室待通知。其与自然日期的换算不在数学正文中自行认定。}
+
+\Needspace{18\baselineskip}
+\section{Summary, Essential Formulas and Terminology}
+\label{ch09-sec09-review}
+
+\noindent\textbf{本章小结。}
+李导数以局部流为比较规则，先把不同点的张量放回同一纤维，再进行差商。
+向量和余切向量使用不同的回程映射，但它们兼容配对，因此统一得到张量积、外积与求值的乘积法则。
+对函数是方向导数，对向量场是李括号，对形式则是零次导子并与 $d$ 交换。
+逐纤维内乘是降一次的反导子；它与升一次的 $d$ 通过 Cartan 公式组合成李导数。
+课堂两项展开式分别表达求值的乘积规则和外微分的内在公式，前者在本章完整证明，后者与第八章的独立路线交叉核对。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Essential formulas and degree conventions.}\label{ch09-sec09-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+对象 & 必记公式或条件\\\midrule
+切向量回程 & $B_{t,p}=(d\Phi_{-t})_{\Phi_t(p)}$。\\
+余切向量回程 & $C_{t,p}=(d\Phi_t)_p^*$，$(C\alpha)(Bv)=\alpha(v)$。\\
+混合张量运输 & $\mathscr R^{r,s}_{t,p}=B_{t,p}^{\otimes r}\otimes C_{t,p}^{\otimes s}$。\\
+李导数定义 & $\mathcal L_XT=\left.\frac d{dt}\right|_0\mathscr R_tT$；形式用 $\left.\frac d{dt}\right|_0\Phi_t^*\omega$。\\
+函数与向量 & $\mathcal L_Xf=Xf$，$\mathcal L_XY=[X,Y]$。\\
+函数系数 & $\mathcal L_X(hT)=X(h)T+h\mathcal L_XT$。\\
+张量积／外积 & $\mathcal L_X$ 逐因子求导，无额外次数符号。\\
+配对 & $X(\alpha(Y))=(\mathcal L_X\alpha)(Y)+\alpha([X,Y])$。\\
+交换性 & $\mathcal L_Xd=d\mathcal L_X$。\\
+内乘 & $(\iota_X\omega)(Y_1,\ldots)=\omega(X,Y_1,\ldots)$；$\iota_Xf=0$。\\
+内乘法则 & $\iota_X(\alpha\wedge\beta)=\iota_X\alpha\wedge\beta+(-1)^k\alpha\wedge\iota_X\beta$。\\
+次数 & $\deg d=+1$，$\deg\iota_X=-1$，$\deg\mathcal L_X=0$。\\
+Cartan & $\mathcal L_X=d\iota_X+\iota_Xd$（作用于形式）。\\
+两次内乘 & $\iota_X\iota_Y+\iota_Y\iota_X=0$，$\iota_X^2=0$。\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{15\baselineskip}
+\subsection{Common mistakes}
+\label{ch09-sec09-subsec-mistakes}
+\begin{enumerate}
+\item 不能将 $T_{\Phi_t(p)}$ 与 $T_p$ 直接相减；先回到同一纤维。
+\item 切向量用逆流微分，余切向量用正流拉回，必须同时写清基点和定义域。
+\item 向量场求值仍在 $\Phi_t(p)$，不能把它误写成 $\Phi_{-t}(p)$。
+\item “对每个 $p$ 附近的短时间存在”已足够，不要求流完备。
+\item $X(p)=0$ 不保证 $\mathcal L_XY|_p=0$；局部基的运输也会变化。
+\item 一般张量和形式是有限项之和，不将课堂典型单项当成所有元素。
+\item 函数拉回是复合 $f\circ\Phi_t$，不再把标量误当成余切向量。
+\item $\mathcal L_XY=[X,Y]$ 的顺序与回程负号配套，交换 $X,Y$ 会变号。
+\item 辅助函数 $H(t,u)=K(t,u,-t)$ 对两个含 $t$ 的位置都要求导。
+\item 李导数是实线性的，通常不能把光滑函数系数直接提出。
+\item $\mathcal L_X$ 是零次导子，$d$ 和 $\iota_X$ 是反导子，三者乘积法则的符号不同。
+\item $\Lambda^kT_p^*M$ 是一个纤维；$\Omega^k(M)$ 是光滑截面空间，不混用两类符号。
+\item “内乘”不是内积，不需要度量；$\iota_Xdf=Xf$，但 $\iota_Xf=0$。
+\item 单个 $d\iota_X$ 一般不是导子；必须与 $\iota_Xd$ 相加后检查交叉项抵消。
+\item Cartan 公式在形式上使用，不能未经定义直接把 $d$ 作用于任意混合张量场。
+\item 检查函数和 $dg$ 后，要说明局部生成元与有限和，才能推广到一般形式。
+\item 在 (f) 式中固定 $0,\ldots,k$、括号置首及帽的省略顺序，再讨论符号。
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Terminology used in this chapter.}\label{ch09-sec09-tab-terms}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+English & 中文（课堂用语优先）\\\midrule
+Lie derivative & 李导数\\
+local flow; integral curve & 局部流；积分曲线\\
+inverse flow; tangent map & 逆流；切映射\\
+cotangent map; transpose; pullback & 余切映射；转置；拉回\\
+tensor field; differential form & 张量场；微分形式\\
+fiber; return map & 纤维；回程映射（整理用语）\\
+Lie bracket; commutator & 李括号；交换子\\
+pairing; evaluation & 配对；求值\\
+product rule; Leibniz rule & 乘积法则；Leibniz 法则\\
+derivation; antiderivation & 导子；反导子\\
+degree; locality & 次数；局部性\\
+interior multiplication; contraction & 内乘；收缩\\
+exterior derivative & 外微分\\
+Cartan's formula & Cartan 公式\\
+local generators; omission & 局部生成元；省略（加帽）\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{18\baselineskip}
+\section{Textbook Correspondence and Switching Notes}
+\label{ch09-sec10-textbooks}
+
+\noindent\textbf{教材对应与切换说明。}
+本章主线对照 Warner 第 2 章 \emph{The Lie Derivative}：Definition 2.24 的向量、形式与一般张量定义，以及 Proposition 2.25(a)--(f) 的各项性质与证明。
+逐纤维内乘对应 2.21，流的基础回指第 1 章 1.48，形式拉回与自然性对应 2.22--2.23。
+2.25(b) 的辅助函数法、2.25(c) 的函数与局部生成元路线、2.25(d) 的导子比较均与课堂证法相符。
+2.25(e) 的作业在本章完整证明；2.25(f) 在第八章给出独立证明，本章再保留课堂所指的 Cartan 归纳推导。
+上述为教材条目号，不伪写成节号；本地排印本沿用它们。
+
+梅加强第二版 §2.5“微分形式”中，定义 2.5.5 给形式的 Lie 导数，定义 2.5.6 给内乘，命题 2.5.10 给 Cartan 公式；其前后的性质及混合张量说明与本章对读。
+梅书由拉回与外微分自然性证明交换性，Cartan 公式则在局部 $f dx^I$ 上展开。
+本章保留课堂的配对／$f\,dg$ 路线，并用拉回自然性独立核对。
+一般张量坐标计算和交换子恒等式明确标为补充，不视为课堂逐字讲授内容。
+
+实际材料为手写第 133--135 页、11 月 25 日两份转写及 11 月 27 日的李导数／内乘部分。
+现有 PPT 目录止于 W10 的外微分，未提供独立李导数课件；因此本章不虚构 PPT 页码或标题。
+11 月 25 日和 27 日记录未出现新的明确换书宣告，沿用此前的双教材对读，不猜测新的切换时刻。
+
+\noindent\textbf{证明范围与待核对。}
+课堂已讲的运输方向、函数与向量场证明、乘积法则解释、函数层面的配对证明、$f\,dg$ 的交换性和八项抵消均保留。
+配对差商、Cartan 对 $f\,dg$ 的比较、一般形式的局部生成元推广及作业 (e)、(f) 已补齐。
+现有记录没有据以删除证明的“不考”说明；对补充坐标式及交换子掌握要求留 TODO。
+手写第 135 页下半的定向、链及 Stokes 内容归入下一章，不因本章范围而丢失该材料入口。
+

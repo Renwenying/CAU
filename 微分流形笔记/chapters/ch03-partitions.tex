@@ -1,0 +1,618 @@
+\chapter[Second Countability and Partitions of Unity]{Second Countability\\and Partitions of Unity}
+\label{ch03-partitions}
+
+\subsection*{本章导读}
+局部坐标系让我们在流形的一小块上定义光滑函数。要把各块上的信息合起来，需要控制每一点附近同时出现多少项。
+本章从第二可数性出发，将空间写成由相对紧开集逐层扩大的并。每层只选有限多个开集或鼓包函数，
+再把各层的选择合在一起，由此得到仿紧性和从属于任意开覆盖的单位分解。
+
+\begin{keyidea}{知识地图}
+\textbf{第二可数与局部紧}\ $\longrightarrow$\ 紧闭包拓扑基 $\longrightarrow$\ 开集穷竭
+
+\textbf{紧层与开环带}\ $\longrightarrow$\ 局部有限的开细化 $\longrightarrow$\ 仿紧性
+
+\textbf{一维鼓包}\ $\longrightarrow$\ 欧氏鼓包与零延拓 $\longrightarrow$\ 流形上的局部鼓包
+
+\textbf{有限子覆盖与正分母}\ $\longrightarrow$\ 单位分解 $\longrightarrow$\ 光滑隔离与拼接
+\end{keyidea}
+
+\subsection*{课堂顺序说明}
+9 月 30 日讲完微分同胚后，课堂先用单位分解说明局部与整体的关系，再定义细化、局部有限与仿紧性，
+并证明第二可数局部紧 Hausdorff 空间的仿紧性。10 月 9 日先复习穷竭，再讲单位分解的定义、鼓包函数、
+存在性定理和闭集隔离推论。本章按证明所需的次序，先讲拓扑部分，再构造鼓包函数，最后完成单位分解。
+课堂笔记第 42 页起的切向量与函数芽进入下一章。
+
+\section{Covers, Local Finiteness and Paracompactness}
+\label{ch03-sec01-covers}
+
+\subsection{Covers and refinements}
+\label{ch03-sec01-subsec-refinements}
+\begin{definition}[Cover, subcover and refinement]
+\label{ch03-sec01-def-cover}
+Let $W\subseteq X$ in a topological space. A family $\{U_\alpha\}_{\alpha\in A}$ is a cover of $W$
+if $W\subseteq\bigcup_\alpha U_\alpha$. It is an open cover if every $U_\alpha$ is open in $X$.
+A subcover is a subfamily that still covers $W$.
+A refinement is another cover $\{V_\beta\}_{\beta\in B}$ of $W$ such that for every $\beta$
+there is an $\alpha$ with $V_\beta\subseteq U_\alpha$.
+\end{definition}
+cover（覆盖）与 subcover（子覆盖）沿用 \cref{ch01-sec05-def-compactness} 的用法。
+refinement（细化，课堂也说加细）可以把原来的开集切小，也可以用许多小开集覆盖同一块。
+例如在 $\R$ 上，$\{(n-1,n+1)\}_{n\in\mathbb Z}$ 是 $\{\R\}$ 的开细化。
+验证细化要同时检查覆盖条件和每个新成员的包含关系。
+
+\begin{definition}[Locally finite family]
+\label{ch03-sec01-def-locally-finite}
+A family $\{A_\alpha\}_{\alpha\in A}$ of subsets of $X$ is locally finite if
+every $p\in X$ has an open neighborhood meeting $A_\alpha$ for only finitely many $\alpha$.
+\end{definition}
+locally finite（局部有限）的条件落在点的同一个邻域上。
+例如上面的区间族，与任一有界开邻域相交的成员只有有限多个。
+相反，$\{(1/(n+1),1/n)\}_{n\ge1}$ 的成员彼此不交，每点至多落在一个成员中，
+但原点的任意邻域都与其中无穷多个相交。
+\teacheremphasis 单位分解的和要在一个邻域内成为有限和，才能直接在该邻域上求导。
+
+\begin{lemma}[Locally finite closures and unions]
+\label{ch03-sec01-lem-locally-finite-closed}
+If $\{A_\alpha\}_{\alpha\in A}$ is locally finite, then
+$\{\cl{A_\alpha}\}_{\alpha\in A}$ is locally finite, and
+\[
+  \cl{\bigcup_{\alpha\in A}A_\alpha}=\bigcup_{\alpha\in A}\cl{A_\alpha}.
+\]
+In particular, a locally finite union of closed sets is closed.
+\end{lemma}
+\begin{proof}
+开集若与 $\cl{A_\alpha}$ 相交，由 \cref{ch01-sec06-prop-closure}，也与 $A_\alpha$ 相交。
+因此原来只遇到有限多个 $A_\alpha$ 的开邻域也只遇到有限多个闭包。
+设 $p$ 不属于任一 $\cl{A_\alpha}$，取这样的开邻域 $O$，
+从 $O$ 中去掉与它相交的有限多个闭包，得到含 $p$ 且与全体 $A_\alpha$ 都不交的开邻域。
+这给出等式中从左到右的包含。另一包含由闭包的单调性得到。
+\end{proof}
+
+\subsection{The open-refinement condition}
+\label{ch03-sec01-subsec-paracompact}
+\begin{definition}[Paracompactness]
+\label{ch03-sec01-def-paracompact}
+A space $X$ is paracompact if every open cover of $X$ has a locally finite open refinement.
+\end{definition}
+paracompactness（仿紧性）只要求局部有限，允许使用不同于原覆盖的开集。
+紧空间中，原开覆盖的有限子覆盖已经是所需的开细化。$\R$ 仿紧且不紧，由下一节的定理和
+\cref{ch01-sec05-def-compactness} 后的区间反例可见两者有别。
+\teacherdifference 板书和 W3/W4 定义页略写「局部有限细化」。按 Warner 1.7，细化还必须由开集组成，
+课堂构造出的正是开集族。
+
+\section{Exhaustion and the Paracompactness Theorem}
+\label{ch03-sec02-exhaustion}
+
+\subsection{A countable basis with compact closures}
+\label{ch03-sec02-subsec-relatively-compact}
+\begin{lemma}[A countable relatively compact basis]
+\label{ch03-sec02-lem-basis}
+Every locally compact second-countable Hausdorff space has a countable basis of open sets with compact closures.
+\end{lemma}
+\begin{proof}
+从一组可数拓扑基 $\mathcal B$ 中选出闭包为紧集的成员。给定 $p\in O$ 且 $O$ 开，
+由 \cref{ch01-sec05-prop-relative-compactness}，可取开集 $V$ 使
+$p\in V\subseteq\cl V\subseteq O$ 且 $\cl V$ 紧。
+再选原基中的 $B$ 满足 $p\in B\subseteq V$，于是 $\cl B$ 是紧集 $\cl V$ 的闭子集，仍紧。
+这样的 $B$ 保留下来，因此筛选后的子族仍是拓扑基。作为可数族的子族，它仍可数。
+\end{proof}
+\sourcehint{9 月 30 日课堂回指先前习题，并讲解了怎样从原拓扑基中筛选。课件也将这一环节列作练习。}
+
+\begin{definition}[Open exhaustion]
+\label{ch03-sec02-def-exhaustion}
+An open exhaustion with compact closures of $X$ is a sequence of open sets
+$(G_j)_{j\ge1}$ such that
+\begin{equation}
+ \cl G_j\text{ is compact},\qquad
+ \cl G_j\subseteq G_{j+1},\qquad
+ X=\bigcup_{j\ge1}G_j .
+ \label{ch03-sec02-eq-exhaustion}
+\end{equation}
+\end{definition}
+open exhaustion（开集穷竭，课堂简称穷竭）允许等号。若某个 $G_j$ 已等于全空间，
+后续各项均可取全空间。
+
+\begin{proposition}[Existence of an open exhaustion]
+\label{ch03-sec02-prop-exhaustion}
+Every locally compact second-countable Hausdorff space has an open exhaustion with compact closures.
+\end{proposition}
+\begin{proof}
+空空间取全体 $G_j=\varnothing$。对非空空间，将 \cref{ch03-sec02-lem-basis} 的拓扑基列成
+$B_1,B_2,\ldots$。基若有限，可以重复基元素来延续序列。
+取 $j_1=1$，令 $G_1=B_1$。设 $G_k=\bigcup_{n=1}^{j_k}B_n$ 已定义。
+有限并的闭包为各闭包的有限并，所以 $\cl G_k$ 紧。由基的开覆盖选出它的有限子覆盖，
+再取最大下标，便能找到 $j>j_k$ 使 $\cl G_k\subseteq \bigcup_{n=1}^j B_n$。
+取满足这一条件的最小 $j$ 作 $j_{k+1}$。
+构造保证每个 $\cl G_k$ 紧，且包含在 $G_{k+1}$ 中。又因 $j_k$ 严格递增，
+每个 $B_n$ 最终都在某个 $G_k$ 中，所以这些开集确实穷竭 $X$。
+\end{proof}
+\begin{remark}[The enumeration must advance]
+\label{ch03-sec02-rem-index}
+In the exhaustion construction, the indices must satisfy $j_{k+1}>j_k$.
+\end{remark}
+课件简写为取满足覆盖条件的最小下标。若不限制下标前进，当 $G_k$ 已是闭集时可能一直停在原处。
+Warner 的原构造明确要求 $j_{k+1}>j_k$。
+
+\subsection{Compact layers and open bands}
+\label{ch03-sec02-subsec-layers}
+\begin{theorem}[Paracompactness from local compactness and second countability]
+\label{ch03-sec02-thm-paracompactness}
+Let $X$ be locally compact, Hausdorff and second countable.
+Every open cover of $X$ has a countable locally finite open refinement
+whose members have compact closures. In particular, $X$ is paracompact.
+\end{theorem}
+\begin{proof}
+取 \cref{ch03-sec02-prop-exhaustion} 给出的穷竭，并令 $G_i=\varnothing$ 对所有 $i\le0$。
+设
+\begin{equation}
+ K_i=\cl G_i\setminus G_{i-1},\qquad
+ S_i=G_{i+1}\setminus\cl G_{i-2}\qquad(i\ge1).
+ \label{ch03-sec02-eq-layers}
+\end{equation}
+$K_i$ 是紧集 $\cl G_i$ 的闭子集。由 $\cl G_i\subseteq G_{i+1}$ 和
+$\cl G_{i-2}\subseteq G_{i-1}$ 知 $K_i\subseteq S_i$。$S_i$ 是开集。
+每个点都有最先落入的 $G_i$，因而落在相应的 $K_i$ 中。
+最内两层对应 $S_1=G_2$、$S_2=G_3$，也可按课件将 $\cl G_2$ 合用 $G_3$ 处理。
+\Cref{ch03-fig-layers} 示意课堂所说的逐层取覆盖。
+
+给定 $X$ 的开覆盖 $\{U_\alpha\}$，用 $\{U_\alpha\cap S_i\}_{\alpha\in A}$ 覆盖每个 $K_i$，
+并从中选有限多个。把各层选出的开集合在一起，即为可数的开细化。
+每个成员的闭包都是紧集 $\cl G_{i+1}$ 的闭子集。
+
+最后，给定 $p$，取 $m$ 使 $p\in G_m$。若 $i\ge m+2$，则 $G_m\subseteq\cl G_{i-2}$，
+所以 $G_m$ 与 $S_i$ 不交。于是同一个邻域 $G_m$ 只可能与最初有限层的开细化成员相交。
+每层只选了有限多个，故整个细化局部有限。
+\end{proof}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=.66\linewidth]{figures/exhaustion-layers.pdf}
+ \caption{A compact layer inside an open band in the exhaustion.}
+ \label{ch03-fig-layers}
+\end{figure}
+
+\teacheremphasis 刘老师用一层层的「洋葱皮」解释为何每层能选有限多个。
+证明要同时用到紧层 $K_i$ 与容纳它的开环带 $S_i$。若从 $S_i$ 中改挖 $\cl G_{i-1}$，
+就可能丢掉位于 $\cl G_{i-1}\setminus G_{i-1}$ 的边界点。局部有限性由上面选出的共同邻域保证。
+
+\begin{corollary}[Paracompactness of manifolds]
+\label{ch03-sec02-cor-manifolds}
+Every differentiable manifold is paracompact.
+\end{corollary}
+\begin{proof}
+Hausdorff 性和第二可数性来自 \cref{ch02-sec02-def-manifold}。
+在任一点的局部坐标系内取闭小球，它在坐标映射下的原像是该点的紧邻域。
+故流形局部紧，可用 \cref{ch03-sec02-thm-paracompactness}。
+\end{proof}
+
+
+\section{Smooth Bump Functions}
+\label{ch03-sec03-bumps}
+
+\subsection{A flat function and a smooth step}
+\label{ch03-sec03-subsec-flat}
+\begin{lemma}[A function flat at the origin]
+\label{ch03-sec03-lem-flat}
+The function
+\begin{equation}
+ f(t)=
+ \begin{cases}
+  e^{-1/t^2},&t>0,\\
+  0,&t\le0
+ \end{cases}
+ \label{ch03-sec03-eq-flat}
+\end{equation}
+is smooth on $\R$, and $f^{(m)}(0)=0$ for every $m\ge0$.
+\end{lemma}
+\begin{proof}
+$t>0$ 时令 $u=1/t$。在正半轴上，$f^{(m)}(t)=P_m(u)e^{-u^2}$，
+其中 $P_0=1$。由 $du/dt=-u^2$ 求导得到
+\[
+ P_{m+1}(u)=2u^3P_m(u)-u^2P_m'(u),
+\]
+所以每个 $P_m$ 都是多项式。对每个固定的整数 $q\ge0$，取 $2N>q$，
+由 $e^{u^2}\ge u^{2N}/N!$ 知 $u^q e^{-u^2}\to0$ 当 $u\to+\infty$。
+这证明了上述导数表达式在 $t\downarrow0$ 时的极限均为零，也证明了将这些表达式除以 $t$ 后的极限仍为零。
+
+$f$ 先在零点连续。若已知第 $m$ 阶导数在零点为零，则其在零点的右差商为
+$f^{(m)}(t)/t$，极限为零，左差商恒为零。由此得到第 $m+1$ 阶导数在零点存在且为零。
+结合两侧导数极限可知它在零点连续。归纳得到结论。
+\end{proof}
+课堂还观察到 $f'(t)=2t^{-3}e^{-1/t^2}>0$（$t>0$），以及 $\lim_{t\to+\infty}f(t)=1$。
+这种在一点所有阶导数都为零的性质称为 flatness（平坦性）。$f$ 在 $0$ 点的 Taylor 级数恒为零，
+但它在右侧为正，给出 \cref{ch02-sec02-rem-analytic} 中光滑未必实解析的例子。
+
+\begin{definition}[Smooth step and one-dimensional bump]
+\label{ch03-sec03-def-step}
+The function $f$ in \cref{ch03-sec03-eq-flat} gives the smooth step $g$ and the bump $h$:
+\begin{equation}
+ g(t)=\frac{f(t)}{f(t)+f(1-t)},\qquad h(t)=g(t+2)\,g(2-t).
+ \label{ch03-sec03-eq-step-bump}
+\end{equation}
+\end{definition}
+分母为正。若同时有 $f(t)=f(1-t)=0$，便要 $t\le0$ 且 $t\ge1$，不可能。
+因此 $g$ 光滑。$t\le0$ 时分子为零，$t\ge1$ 时分母等于分子，$0<t<1$ 时两项都正。
+这给出过渡函数（smooth step function）$g$ 在三段上的取值：$0$、介于 $0$ 与 $1$ 之间、$1$。
+对 $h$，若 $|t|\le1$，两个自变量均至少为 $1$，所以 $h=1$。
+若 $|t|\ge2$，其中一个自变量不大于零，所以 $h=0$。
+其余部分有 $0<h<1$，因此 $\operatorname{supp}h=[-2,2]$。函数 $h$ 关于原点对称。
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=.72\linewidth]{figures/bump-profile.pdf}
+ \caption{The one-dimensional bump is flat at the ends of its plateau and support.}
+ \label{ch03-fig-bump}
+\end{figure}
+
+\subsection{Cubical and radial bumps}
+\label{ch03-sec03-subsec-bumps}
+\begin{definition}[Bump function and coordinate cube]
+\label{ch03-sec03-def-bump}
+For $a>0$ let $C(a)=(-a,a)^d$. A bump function is a smooth
+compactly supported function with values in $[0,1]$ that is identically $1$ on a prescribed smaller region.
+\end{definition}
+课堂称 bump function 为「鼓包函数」。这里的 $a$ 是半边长，手写笔记用 $C(1)$ 与 $C(2)$
+表示从各轴截取 $[-1,1]$ 与 $(-2,2)$ 的两层立方体。坐标整体缩放可改用其他边长。
+
+\begin{proposition}[Cubical and radial bump functions]
+\label{ch03-sec03-prop-euclidean-bumps}
+For $d\ge0$ there are smooth functions $\rho_{\mathrm c},\rho_{\mathrm b}\colon\R^d\to[0,1]$
+equal to $1$ on $\cl{C(1)}$ and $\cl{B_0(1)}$, respectively, and equal to $0$
+outside $C(2)$ and $B_0(2)$, respectively.
+\end{proposition}
+\begin{proof}
+令 $x=(x_1,\ldots,x_d)$。按课堂的两种构造，取
+\begin{equation}
+ \rho_{\mathrm c}(x)=\prod_{i=1}^{d} h(x_i),
+ \qquad \rho_{\mathrm b}(x)=h(\|x\|).
+ \label{ch03-sec03-eq-euclidean-bumps}
+\end{equation}
+第一个函数是有限乘积。在较小的闭立方体内所有因子为 $1$，
+在较大的开立方体外至少有一个因子为 $0$。其非零集恰为 $C(2)$。
+第二个函数在原点之外由光滑函数复合得到。在原点附近，它恒为 $1$，因而也光滑。
+它的非零集恰为 $B_0(2)$，平顶部分为 $\cl{B_0(1)}$。
+在 $d=0$ 时，空间只有一个点，两种鼓包都取值 $1$，空乘积也取 $1$。
+\end{proof}
+
+\begin{noteattention}
+支集取非零集的闭包。\cref{ch03-sec03-eq-euclidean-bumps} 的支集分别为
+$\cl{C(2)}$ 与 $\cl{B_0(2)}$。若要让支集落在一个给定的开集内，应先把这两个较大的闭集放进开集。
+球形鼓包的光滑性在原点要用常值邻域，不能在原点对模长直接套用链式法则。
+\end{noteattention}
+
+\section{Partitions of Unity and Zero Extension}
+\label{ch03-sec04-definitions}
+
+\subsection{Partitions and subordination}
+\label{ch03-sec04-subsec-subordination}
+\begin{definition}[Smooth partition of unity]
+\label{ch03-sec04-def-partition}
+A smooth partition of unity on a smooth manifold $M$ is a family
+$\{\varphi_i\}_{i\in I}$ of nonnegative smooth real-valued functions on $M$
+such that $\{\operatorname{supp}\varphi_i\}_{i\in I}$ is locally finite and
+$\sum_{i\in I}\varphi_i(p)=1$ for every $p\in M$.
+\end{definition}
+partition of unity（单位分解）把常函数 $1$ 写成局部有限的和。非负性与和为 $1$ 推出 $0\le\varphi_i\le1$。
+对每点 $p$，有同一个开邻域，使在其中仅有有限多个成员可能非零。因此可以在这个邻域内按有限和做微分。
+只知道每个点的非零项有限，不能得到这样的邻域。
+
+\Needspace{8\baselineskip}
+\begin{definition}[Subordination to a cover]
+\label{ch03-sec04-def-subordination}
+Let $\{U_\alpha\}_{\alpha\in A}$ be an open cover of $M$.
+A partition $\{\varphi_i\}_{i\in I}$ is subordinate to this cover if each
+$\operatorname{supp}\varphi_i$ is contained in some $U_\alpha$.
+For a partition $\{\varphi_\alpha\}_{\alpha\in A}$ with the same index set,
+subordination with the same indices means
+$\operatorname{supp}\varphi_\alpha\subseteq U_\alpha$ for every $\alpha$.
+\end{definition}
+课堂称 subordinate 为「从属于」。若不要求同指标，同一个开集可以容纳多个函数的支集。
+允许 $\varphi_\alpha$ 恒为零，其支集是空集。
+对从属关系，要求闭的支集整个包含在某个开集中。只在开集外取零，
+非零点仍可能趋近该开集的边界。
+
+\subsection{Extension by zero in local coordinates}
+\label{ch03-sec04-subsec-extension}
+\begin{lemma}[Smooth extension by zero]
+\label{ch03-sec04-lem-zero}
+Let $V\subseteq M$ be open and $u$ smooth on $V$. If $u$ vanishes on $V\setminus K$
+for a set $K$ closed in $M$ and contained in $V$, then its extension by zero
+to $M$ is smooth and has support contained in $K$.
+\end{lemma}
+\begin{proof}
+延拓在 $V$ 上是原函数，在开集 $M\setminus K$ 上恒为零。
+这两个开集覆盖 $M$，因此由 \cref{ch02-sec07-cor-local-source} 的局部判据，延拓光滑。
+非零集包含在 $K$ 中，而 $K$ 在 $M$ 中闭，故支集也包含在 $K$ 中。
+\end{proof}
+在典型应用中，设 $(V,\tau)$ 是以 $p$ 为中心的局部坐标系，且 $\tau(V)\supset\cl{C(2)}$。
+$K=\tau^{-1}(\cl{C(2)})$ 是紧集，因 $M$ 为 Hausdorff 而闭。
+将 $\rho_{\mathrm c}\circ\tau$ 从 $V$ 作零延拓（extension by zero），
+可得到支集包含在 $K$、在 $W_p=\tau^{-1}(C(1))$ 上恒为 $1$ 的光滑函数。
+这个坐标条件总可在给定的开邻域中安排：先取中心化的小立方体坐标，
+再把坐标映射乘以正数，使像包含 $\cl{C(2)}$。
+
+
+\section{Existence of Subordinate Partitions of Unity}
+\label{ch03-sec05-existence}
+
+\subsection{Countable partitions with compact supports}
+\label{ch03-sec05-subsec-compact}
+\begin{theorem}[Existence of subordinate partitions of unity]
+\label{ch03-sec05-thm-partition}
+Let $M$ be a smooth manifold and $\{U_\alpha\}_{\alpha\in A}$ an open cover of $M$.
+\begin{enumerate}[label=\textnormal{(\alph*)}]
+ \item There exists a countable smooth partition of unity subordinate to the cover,
+       each of whose members has compact support.
+ \item There exists a smooth partition of unity $\{\widetilde\varphi_\alpha\}_{\alpha\in A}$
+       subordinate with the same index set, with at most countably many nonzero members.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\textbf{构造局部鼓包。}
+取 \cref{ch03-sec02-prop-exhaustion} 的开集穷竭，令 $G_j=\varnothing$ 当 $j\le0$。
+对每个 $p\in M$，按板书定义
+\begin{equation}
+ \ell(p)=\max\{j\ge0:p\notin\cl G_j\}.
+ \label{ch03-sec05-eq-point-index}
+\end{equation}
+集合含 $0$，且因 $p$ 最终进入某个 $G_j$ 而有上界。
+最大性给出 $p\in\cl G_{\ell(p)+1}\subseteq G_{\ell(p)+2}$，所以
+$p\in G_{\ell(p)+2}\setminus\cl G_{\ell(p)}$。
+选一个含 $p$ 的 $U_{\alpha(p)}$，在
+$U_{\alpha(p)}\cap (G_{\ell(p)+2}\setminus\cl G_{\ell(p)})$ 内取以 $p$ 为中心的局部坐标系
+$(V_p,\tau_p)$，并缩放使 $\tau_p(V_p)\supset\cl{C(2)}$。
+按 \cref{ch03-sec04-lem-zero}，将 $\rho_{\mathrm c}\circ\tau_p$ 从 $V_p$ 零延拓为 $\psi_p$。
+它非负，在 $W_p=\tau_p^{-1}(C(1))$ 上恒为 $1$，且
+\[
+ \operatorname{supp}\psi_p=\tau_p^{-1}(\cl{C(2)})
+ \subseteq V_p\subseteq U_{\alpha(p)} .
+\]
+支集等式来自 \cref{ch03-sec03-prop-euclidean-bumps} 的非零集与闭包，
+并且右边是 $M$ 中的闭紧集。
+
+\textbf{逐层抽取与局部有限。}
+对 $K_i=\cl G_i\setminus G_{i-1}$，用 $\{W_p:p\in K_i\}$ 覆盖并选有限多个，
+同时保留相应的 $\psi_p$ 及其已选指标 $\alpha(p)$。
+当 $p\in K_i$ 且 $i\ge2$ 时，由
+$\cl G_{i-2}\subseteq G_{i-1}$ 及 $p\in\cl G_i$ 知
+$i-2\le\ell(p)\le i-1$，所以
+$G_{\ell(p)+2}\setminus\cl G_{\ell(p)}\subseteq S_i$。
+当 $i=1$ 时，$\ell(p)=0$，支集也落在 $S_1=G_2$。
+因此第 $i$ 层所选函数的支集都落在 \cref{ch03-sec02-eq-layers} 的同一个开环带中。
+对任一点取一个含它的 $G_m$，第 $i\ge m+2$ 层的支集均与 $G_m$ 不交。
+剩余每层只有有限项，故所选支集在邻域意义下局部有限。
+
+\textbf{用正分母归一化。}
+把选出的函数列为 $\{\psi_j\}_{j\in J}$，其中 $J$ 可数。
+它们恒为 $1$ 的开邻域覆盖 $M$，所以
+\begin{equation}
+ \Psi=\sum_{j\in J}\psi_j>0,\qquad
+ \varphi_j=\frac{\psi_j}{\Psi}.
+ \label{ch03-sec05-eq-normalization}
+\end{equation}
+和在每点附近是有限个光滑函数之和。除以处处为正的 $\Psi$ 后，
+$\operatorname{supp}\varphi_j=\operatorname{supp}\psi_j$，且 $\sum_j\varphi_j=1$。
+这得到 (a)。若 $M$ 为空，取空族即可。
+
+\textbf{按原开覆盖指标归并。}
+每个 $j$ 只取一个已经选定的指标 $\alpha(j)$，满足 $\operatorname{supp}\varphi_j\subseteq U_{\alpha(j)}$。
+令
+\begin{equation}
+ J_\alpha=\{j\in J:\alpha(j)=\alpha\},\qquad
+ \widetilde\varphi_\alpha=\sum_{j\in J_\alpha}\varphi_j
+ \label{ch03-sec05-eq-regroup}
+\end{equation}
+并约定空和为零。各 $J_\alpha$ 将 $J$ 分组，每一项仅出现一次，因此新的总和仍为 $1$。
+由非负性，新函数的非零集是该组各非零集的并。
+再由 \cref{ch03-sec01-lem-locally-finite-closed}，
+\[
+  \operatorname{supp}\widetilde\varphi_\alpha
+  =\bigcup_{j\in J_\alpha}\operatorname{supp}\varphi_j
+  \subseteq U_\alpha.
+\]
+原来只遇到有限个支集的开邻域也只遇到有限个归并后的支集，所以新族局部有限，
+每个归并函数也光滑。至多有可数多个 $\alpha$ 对应非空的 $J_\alpha$。这得到 (b)。
+\end{proof}
+
+\subsection{Why regrouping needs a choice}
+\label{ch03-sec05-subsec-regroup}
+\teacheremphasis 刘老师在证明第二部分时提醒，如果一个支集同时落在多个开覆盖成员中，
+对应的函数在总和中只能算一次。用选择关系 $j\mapsto\alpha(j)$，无需假设原开覆盖已有顺序。
+
+\begin{remark}[Regrouping and compactness]
+\label{ch03-sec05-rem-regroup}
+Same-index subordination does not in general give compact supports.
+If $M$ is compact, the compactly supported partition in part (a) may be taken finite.
+\end{remark}
+例如以 $\{\R\}$ 覆盖 $\R$，同指标的唯一成员必须是恒等于 $1$ 的函数，其支集为整个 $\R$。
+若 $M$ 紧，从所有 $W_p$ 中直接取有限子覆盖，然后作同样的归一化，即得到有限的单位分解。
+归并只需要局部有限性保证和光滑、支集的并为闭集，不能由此推出该并紧。
+
+\begin{example}[A partition subordinate to overlapping intervals]
+\label{ch03-sec05-ex-line-partition}
+The open cover $U_j=(j-3,j+3)$ of $\R$, for $j\in\mathbb Z$, admits the same-index
+partition given by $\varphi_j(x)=h(x-j)/\sum_{k\in\mathbb Z}h(x-k)$.
+\end{example}
+每个分子的支集是 $[j-2,j+2]\subset U_j$。在一个有界邻域内只遇到有限多个这样的区间。
+又因任意 $x$ 距某个整数不超过 $1$，至少有一个分子等于 $1$，故分母为正。
+这个一维例子直接展示了归一化中支集、局部有限性与正分母各自的作用。
+
+\Needspace{12\baselineskip}
+\section{Applications and Course Exercises}
+\label{ch03-sec06-applications}
+
+\subsection{Smooth separation and gluing}
+\label{ch03-sec06-subsec-separation}
+\begin{corollary}[Smooth separation of a closed set from the outside of an open set]
+\label{ch03-sec06-cor-separation}
+Let $A$ be a closed subset of a smooth manifold $M$, and let $G$ be open with $A\subseteq G$.
+There exists $\chi\in C^\infty(M)$ with
+\begin{equation}
+ 0\le\chi\le1,\qquad \chi|_A=1,\qquad \operatorname{supp}\chi\subseteq G.
+ \label{ch03-sec06-eq-separation}
+\end{equation}
+\end{corollary}
+\sourcehint{10 月 9 日课堂给出两开集的证明思路，将核验留给同学。下面按 Warner 和课件补出。}
+\begin{proof}
+$G$ 与 $M\setminus A$ 构成开覆盖。由 \cref{ch03-sec05-thm-partition} 的同指标版本，
+取 $\{\chi,\zeta\}$，其中 $\operatorname{supp}\chi\subseteq G$，
+$\operatorname{supp}\zeta\subseteq M\setminus A$。在 $A$ 上 $\zeta=0$，故 $\chi=1$。
+在 $M\setminus G$ 上 $\chi=0$，且所需的支集包含关系已由从属性给出。
+两个函数都非负且和为 $1$，因此 $0\le\chi\le1$。
+\end{proof}
+
+\begin{proposition}[Combining local smooth functions]
+\label{ch03-sec06-prop-glue}
+Let $\{\varphi_\alpha\}$ be a same-index partition subordinate to $\{U_\alpha\}$
+and let $u_\alpha\in C^\infty(U_\alpha)$.
+The sum of the zero extensions of $\varphi_\alpha u_\alpha$ is a smooth function on $M$.
+If the $u_\alpha$ agree on all overlaps, the sum restricts to $u_\alpha$ on every $U_\alpha$.
+\end{proposition}
+\begin{proof}
+对每个 $\alpha$，以 $\operatorname{supp}\varphi_\alpha$ 作 \cref{ch03-sec04-lem-zero} 中的 $K$，
+所以乘积可光滑零延拓，延拓后的支集仍包含在 $K$ 中。
+这些支集局部有限，故求和得到光滑函数。若各 $u_\alpha$ 在交集上一致，则对 $p\in U_\alpha$，
+每个非零权重处的 $u_\beta(p)$ 都等于 $u_\alpha(p)$。利用权重之和为 $1$ 得到限制结论。
+\end{proof}
+9 月 30 日和 10 月 9 日课堂以局部光滑函数、黎曼度量及 Stokes 公式说明这个思路。
+对度量可逐点作同样的非负加权，局部正定性由至少一个正权重保留。
+在积分中则可利用同一单位分解把微分形式化为局部项，相关论证留到定向与积分部分。
+下一章用 \cref{ch03-sec06-cor-separation} 将一点附近的光滑函数乘以截断函数后零延拓，从而保持该点的函数芽。
+
+\subsection{Exercises from the course materials}
+\label{ch03-sec06-subsec-exercises}
+\sourcehint{以下收录 W3/W4 明列的练习、10 月 9 日课堂布置的光滑性核验，以及 W5 第 5 题的前两问。
+Warner 在本节提出的正规性阅读题列在其后。}
+
+\begin{exercise}[A countable basis with compact closures]
+\label{ch03-sec06-exer-basis}
+Prove that a locally compact second-countable Hausdorff space has a countable
+basis of open sets with compact closures.
+\end{exercise}
+筛选原基后的逐点验证见 \cref{ch03-sec02-lem-basis}。
+
+\begin{exercise}[Smoothness at the gluing point]
+\label{ch03-sec06-exer-flat}
+Verify that the function in \cref{ch03-sec03-eq-flat} is smooth at $0$.
+\end{exercise}
+分别验证各阶差商与导数的连续性，见 \cref{ch03-sec03-lem-flat}。
+
+\begin{exercise}[Cutoffs in a finite cubical cover]
+\label{ch03-sec06-exer-whitney-cutoffs}
+Let $M$ be a compact smooth $d$-manifold. Find a finite family of coordinate systems
+$(U_i,\varphi_i)$ with $\varphi_i(U_i)=C(2)$ whose smaller sets $V_i=\varphi_i^{-1}(C(1/2))$
+still cover $M$. For each $i$, find a smooth function $f_i$ that equals $1$ on $V_i$
+and satisfies $\operatorname{supp}f_i\subseteq\varphi_i^{-1}(C(1))$.
+\end{exercise}
+在每一点取中心化并缩放到 $C(2)$ 的局部坐标系。相应的 $C(1/2)$ 的原像仍包含该点。
+由紧性抽取有限子覆盖。对每个 $i$，令
+$A_i=\varphi_i^{-1}(\cl{C(1/2)})$、$G_i=\varphi_i^{-1}(C(1))$。
+$A_i$ 是 $M$ 中的闭紧集，且 $A_i\subseteq G_i$，故可用 \cref{ch03-sec06-cor-separation}。
+原题用这些截断函数构造嵌入的第三问在后续相应章节处理。
+
+\Needspace{7\baselineskip}
+\begin{problem}[Normality of smooth manifolds]
+\label{ch03-sec06-prob-normal}
+Show that disjoint closed subsets of a smooth manifold have disjoint open neighborhoods.
+\end{problem}
+对不交闭集 $A,B$，在 \cref{ch03-sec06-cor-separation} 取 $G=M\setminus B$。
+所得 $\chi$ 在 $A$ 取 $1$、在 $B$ 取 $0$。于是
+$\{\chi>2/3\}$ 和 $\{\chi<1/3\}$ 是所求的两个开邻域。
+Warner 同时提及流形的可度量化并转引其他著作，课堂用到的重点是仿紧性与单位分解。
+
+
+\section{Chapter Review}
+\label{ch03-sec07-review}
+
+\subsection{本章小结}
+\label{ch03-sec07-subsec-summary}
+把第二可数性与局部紧性结合，可从可数拓扑基中筛出带紧闭包的基，再把整个空间穷竭。
+每个紧层允许取有限子覆盖，每个点又有同一个开邻域避开所有足够靠外的开环带，这就得到局部有限性。
+在流形上，将欧氏鼓包移入局部坐标系并零延拓。有限子覆盖保证至少一个鼓包等于 $1$，
+局部有限性保证总和光滑。归一化得到紧支集版，再按已选指标归并得到同指标版。
+闭集隔离只需对两个开集使用同指标版。
+
+\Needspace{15\baselineskip}
+\subsection{必记结论与公式}
+\label{ch03-sec07-subsec-formulas}
+\begin{table}[H]
+\centering
+\caption{本章必记结论与公式}
+\label{ch03-tab-formulas}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+概念 & 核心公式或条件\\
+\midrule
+开集穷竭 & $\cl G_i$ 紧，$\cl G_i\subseteq G_{i+1}$，$\bigcup_i G_i=X$。\\
+紧层与开环带 & $K_i=\cl G_i\setminus G_{i-1}\subseteq G_{i+1}\setminus\cl G_{i-2}=S_i$。\\
+局部有限 & 取 $p\in G_m$，$i\ge m+2$ 时 $S_i\cap G_m=\varnothing$。\\
+欧氏鼓包 & $g(t)=f(t)/(f(t)+f(1-t))$，$h(t)=g(t+2)g(2-t)$，见 \cref{ch03-sec03-eq-euclidean-bumps}。\\
+归一化 & $\varphi_j=\psi_j/\sum_k\psi_k$，分母光滑且处处为正。\\
+同指标归并 & $\widetilde\varphi_\alpha=\sum_{j:\alpha(j)=\alpha}\varphi_j$，每项只用一次。\\
+光滑隔离 & $A$ 闭、$A\subseteq G$ 开时，$\chi|_A=1$，$\operatorname{supp}\chi\subseteq G$，$0\le\chi\le1$。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{11\baselineskip}
+\subsection{易错点与常见误区}
+\label{ch03-sec07-subsec-pitfalls}
+\begin{noteattention}
+\begin{itemize}
+ \item \textbf{子覆盖与开细化。} 子覆盖保留原成员。开细化允许切小，仍须覆盖全空间。
+ \item \textbf{穷竭与环带。} 指标必须前进。$K_i$ 前半取闭包，$S_i$ 后半去掉的是 $\cl G_{i-2}$。
+ \item \textbf{支集与零延拓。} 非零集包含于一个开集，并不能保证其闭包也包含于该开集。
+ \item \textbf{局部有限与逐点有限。} 要在整个开邻域内排除其余项，才可对局部和求导。
+ \item \textbf{归一化与归并。} 抽取的是鼓包恒为 $1$ 的邻域。归并时每项只分配一次，归并后的支集未必紧。
+\end{itemize}
+\end{noteattention}
+
+\Needspace{21\baselineskip}
+\subsection{术语表}
+\label{ch03-sec07-subsec-glossary}
+\begin{table}[H]
+\centering
+\caption{本章英文术语与课堂中文叫法}
+\label{ch03-tab-glossary}
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+English & 中文 & English & 中文\\
+\midrule
+cover / open cover & 覆盖／开覆盖 & subcover & 子覆盖\\
+refinement & 细化（加细） & locally finite & 局部有限\\
+paracompactness & 仿紧性 & locally compact & 局部紧\\
+second countability & 第二可数性 & compact closure & 紧闭包\\
+open exhaustion & 开集穷竭 & compact layer & 紧层\\
+support & 支集 & compact support & 紧支集\\
+bump function & 鼓包函数 & smooth step function & 过渡函数\\
+extension by zero & 零延拓 & partition of unity & 单位分解\\
+subordinate to a cover & 从属于一个覆盖 & with the same index set & 同指标\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{教材对应与切换说明}
+\label{ch03-sec08-textbook}
+\noindent\textbf{Warner。}
+第 1 章 \textit{The Second Axiom of Countability}。Definitions 1.7、1.8 对应开细化、局部有限、仿紧性和单位分解。
+Lemma 1.9 对应带紧闭包的可数基、穷竭及仿紧性。Lemma 1.10 对应立方体鼓包。
+Theorem 1.11 及紧随其后的 Corollary 对应两种单位分解和光滑隔离。
+球形鼓包也在 W3/W4 课件和课堂笔记第 37 页中给出。
+
+\noindent\textbf{梅加强。}
+《流形与几何初步》第二版 \S1.3「单位分解」。引理 1.3.1、1.3.2 对应鼓包函数和穷竭，
+定义 1.3.1、定理 1.3.3 对应单位分解的定义和存在性，推论 1.3.4 对应光滑隔离。
+该节也称同指标版本为「广义单位分解」。课件和课堂称「同指标从属于开覆盖的单位分解」。
+
+\noindent\textbf{课堂采用情况。}
+本章仍以 Warner 为主。9 月 30 日 R07、10 月 9 日 R08–R09、手写笔记第 30–41 页和 W3/W4
+均与 Warner 的证明次序和记号相呼应。现有本章材料未记载教材切换。
+W5 第 5 题的前两问用于说明截断函数在后续嵌入构造中的作用。
+
+

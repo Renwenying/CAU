@@ -1,0 +1,28 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{fonts.tex}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Latex,line width=.6pt,font=\small]
+  \begin{scope}
+    \clip (-.62,2.0) ellipse (1.45 and .62);
+    \fill[black!15] (.62,2.0) ellipse (1.45 and .62);
+  \end{scope}
+  \draw (-.62,2.0) ellipse (1.45 and .62);
+  \draw (.62,2.0) ellipse (1.45 and .62);
+  \node at (-1.23,2.02) {$U$};
+  \node at (1.23,2.02) {$V$};
+  \node[font=\scriptsize] at (0,2.02) {$U\cap V$};
+
+  \draw (-2.80,-.03) ellipse (1.58 and .58);
+  \draw (2.80,-.03) ellipse (1.58 and .58);
+  \filldraw[fill=black!15] (-2.80,-.03) ellipse (.97 and .32);
+  \filldraw[fill=black!15] (2.80,-.03) ellipse (.97 and .32);
+  \node[font=\scriptsize] at (-2.80,-.03) {$\varphi(U\cap V)$};
+  \node[font=\scriptsize] at (2.80,-.03) {$\psi(U\cap V)$};
+  \node at (-2.80,-.84) {$\varphi(U)$};
+  \node at (2.80,-.84) {$\psi(V)$};
+  \draw[->] (-1.33,1.39) -- node[left] {$\varphi$} (-2.56,.59);
+  \draw[->] (1.33,1.39) -- node[right] {$\psi$} (2.56,.59);
+  \draw[->] (-1.78,-.03) -- node[above] {$\psi\circ\varphi^{-1}$} (1.78,-.03);
+\end{tikzpicture}
+\end{document}

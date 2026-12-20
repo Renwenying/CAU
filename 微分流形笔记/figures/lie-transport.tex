@@ -1,0 +1,19 @@
+% !TeX program = xelatex
+\documentclass[tikz,border=9pt]{standalone}
+\input{fonts.tex}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Latex,line width=.6pt,font=\small]
+\node (tp) at (0,2.5) {$T_pM$};
+\node (tq) at (6.3,2.5) {$T_qM$};
+\draw[->] (tp) to[bend left=20] node[above] {$A_{t,p}=(d\Phi_t)_p$} (tq);
+\draw[->,thick] (tq) to[bend left=20] node[below] {$B_{t,p}=(d\Phi_{-t})_q=A_{t,p}^{-1}$} (tp);
+\node (cp) at (0,.55) {$T_p^*M$};
+\node (cq) at (6.3,.55) {$T_q^*M$};
+\draw[->,thick] (cq)--node[above] {$C_{t,p}=(d\Phi_t)_p^*$} (cp);
+\node (p) at (0,-.65) {$p$};
+\node (q) at (6.3,-.65) {$q=\Phi_t(p)$};
+\draw[->] (p)--node[above] {$\Phi_t$} (q);
+\node[align=center] at (3.15,-1.5) {compare in the fixed fiber over $p$\\then differentiate at $t=0$};
+\end{tikzpicture}
+\end{document}
