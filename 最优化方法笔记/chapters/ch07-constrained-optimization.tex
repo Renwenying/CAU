@@ -1,0 +1,598 @@
+\chapter{约束最优化的理论与方法}\label{ch07}
+
+\subsection*{本章导读}
+在有约束的问题里，判断一个点能否改进，需要同时考虑目标函数的变化和约束允许的移动方向。前半章从可行方向入手，把“局部极小点附近没有可行的下降方向”转化为可计算的 KKT 条件。后半章通过二次罚项将可行性要求写进目标函数，进而调用前面学过的无约束优化方法。
+
+\begin{keyidea}{知识地图}
+\textbf{可行几何}\enspace 标准形、有效约束、三类方向及方向集的关系（\cref{ch07-sec01-optimality}）\\
+\textbf{必要性与充分性}\enspace 可行下降方向、法卡斯引理、约束规范、KKT 条件和严格局部极小点（\cref{ch07-sec01-sub-kkt,ch07-sec01-sub-sufficiency}）\\
+\textbf{课堂计算}\enspace 规范化题面，按乘子分类，回代检验，判别最优性（\cref{ch07-sec01-sub-examples}）\\
+\textbf{二次罚函数}\enspace 构造罚项、内外层迭代、等式约束下的收敛结论（\cref{ch07-sec02-penalty}）
+\end{keyidea}
+
+\begin{examnote}
+\textbf{考点与考试要求}\quad 12 月 11 日结课小结突出 KKT 定理与二次罚函数的表达式。应会把题目化为极小化标准形，列出并检验五组 KKT 条件，以及给等式和不等式约束正确构造罚项。计算题以课堂和作业的题型为参照。答疑说明末题考等式推导，教材原定理的证明保留供理解和推导。教材带星号的 §7.3 内点障碍函数法、§7.4 序列二次规划方法列为未讲、不考。
+\end{examnote}
+
+\subsection*{课堂顺序说明}
+12 月 8 日从可行域与有效集讲到三类可行方向、两个必要性引理、法卡斯推论及 KKT 条件，并手算一元区间例。12 月 11 日先回顾 KKT 并手算对数例，再证明一阶充分条件并布置课堂练习，随后讲二次罚函数。罚函数收敛证明横跨当天两段转写，结课前讲完混合约束的罚项。
+全书缺课补记对应第三章。本章依据批注课件 7-1 第 1--26 页、7-2 第 1--10 页，以及两日的完整授课转写。
+
+\section{约束最优化问题与最优性条件}\label{ch07-sec01-optimality}
+
+\subsection{标准形式、极小点与有效约束}\label{ch07-sec01-sub-model}
+\begin{definition}[约束最优化标准形与可行域]\label{ch07-sec01-def-feasible}
+给定 $x\in\R^n$、目标函数 $f$、约束函数 $c_i$，以
+$\mathcal E=\{1,\ldots,m'\}$ 和 $\mathcal I=\{m'+1,\ldots,m\}$ 分别记等式和不等式指标集。标准形与可行域为
+\begin{equation}\label{ch07-sec01-eq-standard}
+\begin{aligned}
+ \min_{x}\quad &f(x),\\
+ \text{约束}\quad &c_i(x)=0\quad(i\in\mathcal E),\\
+ &c_i(x)\ge0\quad(i\in\mathcal I),
+\end{aligned}
+\qquad
+F=\{x:c_i(x)=0\ (i\in\mathcal E),\ c_i(x)\ge0\ (i\in\mathcal I)\}.
+\end{equation}
+默认在各函数的共同定义域内取 $x$。教材以 $X$ 记可行域，本章沿用课堂记号 $F$。
+\end{definition}
+极大化改为最小化相反的目标函数，不等式 $g(x)\le b$ 写为 $b-g(x)\ge0$。等式两侧移到同一边。由于乘子的符号约定依赖标准形，列 KKT 方程之前要先写清规范化后的各式。
+
+\begin{definition}[全局与局部极小点]\label{ch07-sec01-def-minima}
+设 $x^\ast\in F$。若 $f(x^\ast)\le f(x)$ 对所有 $x\in F$ 成立，则 $x^\ast$ 为全局（总体）极小点。若存在 $\delta>0$，使该不等式对 $F\cap\{x:\|x-x^\ast\|_2\le\delta\}$ 中所有点成立，则为局部极小点。在各自比较集合中，若对每个 $x\ne x^\ast$ 都有 $f(x^\ast)<f(x)$，则分别称严格全局、严格局部极小点。
+\end{definition}
+全局极小点必是局部极小点，严格全局极小点必是严格局部极小点。与第一章一样，比较只在可行点之间进行。
+
+\begin{definition}[有效约束集]\label{ch07-sec01-def-active}
+在 $x\in F$ 处，记
+\begin{equation}\label{ch07-sec01-eq-active}
+\mathcal I(x)=\{i\in\mathcal I:c_i(x)=0\},
+\qquad
+\mathcal A(x)=\mathcal E\cup\mathcal I(x).
+\end{equation}
+$\mathcal A(x)$ 称为有效（积极）约束指标集，简称有效集。等式约束总是有效。不等式中，$c_i(x)=0$ 的约束有效，$c_i(x)>0$ 的约束无效。
+\end{definition}
+
+\begin{proposition}[无效约束的局部作用]\label{ch07-sec01-prop-inactive}
+若 $x^\ast$ 是局部极小点，且 $c_j$ 在 $x^\ast$ 连续、$c_j(x^\ast)>0$，那么删去这一条不等式仍保留 $x^\ast$ 的局部极小性。
+\end{proposition}
+\begin{proof}
+连续性使 $c_j$ 在某个足够小的邻域内恒正。缩小到该邻域和原极小邻域的交集，在其中删去 $c_j$ 前后的可行点相同，故目标函数的局部比较关系保留。若原来是严格局部极小点，同理保持严格性。
+\end{proof}
+
+\begin{example}[圆盘约束在最优点处无效]\label{ch07-sec01-ex-disk}
+极小化 $x_1$，约束为
+\[
+c_1=1-(x_1-1)^2-x_2^2\ge0,\qquad
+c_2=x_1-x_2-1\ge0,\qquad c_3=x_2\ge0.
+\]
+第一条给出圆心 $(1,0)$、半径 $1$ 的圆盘。第二条的边界 $x_2=x_1-1$ 经过 $(1,0)$ 与 $(0,-1)$，取 $x_2\le x_1-1$ 一侧。第三条取横轴上方。由后两条有 $x_1\ge1+x_2\ge1$，故唯一极小点为 $(1,0)$，函数值为 $1$。在该点三条约束的值依次为 $1,0,0$，有效集为 $\{2,3\}$。删掉圆盘约束后，可行域变成无界角域，仍由同一组不等式得到唯一极小点 $(1,0)$。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.05cm,y=2.05cm]
+\fill[NoteDefinitionBack] (1,0)--(2,0) arc[start angle=0,end angle=45,radius=1]--cycle;
+\draw[->,NoteMuted] (-.22,0)--(2.36,0) node[right] {$x_1$};
+\draw[->,NoteMuted] (0,-1.12)--(0,1.18) node[above] {$x_2$};
+\draw[NoteMuted] (1,0) circle (1);
+\draw[NoteAccent] (.02,-.98)--(2.14,1.14) node[right] {$x_2=x_1-1$};
+\draw[very thick,NoteAccent] (1,0)--(2,0) arc[start angle=0,end angle=45,radius=1]--cycle;
+\fill[NoteAccent] (1,0) circle (1.3pt) node[below right] {$(1,0)$};
+\node at (1.66,.22) {$F$};
+\end{tikzpicture}
+\caption{由圆盘和两个半平面截出的可行域}\label{ch07-fig-active-disk}
+\end{figure}
+
+\begin{remark}[有效集的求解动机]\label{ch07-sec01-rem-active-method}
+若已知解处的 $\mathcal A(x^\ast)$，可考虑仅用 $c_i(x)=0$（$i\in\mathcal A(x^\ast)$）形成的等式子问题。课堂据此介绍了试猜有效集的思路，等式指标始终进入集合，随后检查候选点对原问题的可行性和最优性条件。此处给出思路，具体有效集算法见教材 §6.3 的未讲部分。无效约束的一般删减结论是局部结论，\cref{ch07-sec01-ex-disk} 中全局解恰好也能直接验证。
+\end{remark}
+
+\subsection{三类可行方向与下降方向}\label{ch07-sec01-sub-directions}
+以下均取 $x^\ast\in F$ 与非零方向 $d$。
+\begin{definition}[可行方向]\label{ch07-sec01-def-fd}
+若存在 $\delta>0$ 使 $x^\ast+td\in F$ 对所有 $t\in[0,\delta]$ 成立，则 $d$ 是可行方向。全体记为 $\mathrm{FD}(x^\ast,F)$。
+\end{definition}
+沿固定射线往前走一小段，每一点都要可行。在方形内部，各方向皆可行。位于边界时，朝区域外的方向不能使用。
+
+\begin{definition}[线性化可行方向]\label{ch07-sec01-def-lfd}
+若
+\begin{equation}\label{ch07-sec01-eq-linearized}
+ \grad c_i(x^\ast)^\T d=0\quad(i\in\mathcal E),\qquad
+ \grad c_i(x^\ast)^\T d\ge0\quad(i\in\mathcal I(x^\ast)),
+\end{equation}
+则 $d$ 为线性化可行方向。全体记为 $\mathrm{LFD}(x^\ast,F)$。
+\end{definition}
+沿 $d$ 的一阶展开为 $c_i(x^\ast+td)=c_i(x^\ast)+t\grad c_i(x^\ast)^\T d+o(t)$。等式约束的线性项必须为零，有效不等式的线性项必须非负。无效不等式在小邻域内已有正余量。线性化只检查一阶项，高阶项仍可能改变真实可行性。
+
+\begin{definition}[序列可行方向]\label{ch07-sec01-def-sfd}
+如果存在 $d_k\to d$ 和 $\delta_k>0$、$\delta_k\to0$，使 $x^\ast+\delta_kd_k\in F$ 对每个 $k$ 成立，则 $d$ 为序列可行方向。全体记为 $\mathrm{SFD}(x^\ast,F)$。
+\end{definition}
+若只看单位方向，可以等价地取可行点列 $x_k\ne x^\ast$、$x_k\to x^\ast$，并令
+\begin{equation}\label{ch07-sec01-eq-sequence-unit}
+ d_k=\frac{x_k-x^\ast}{\|x_k-x^\ast\|_2}\longrightarrow d,
+ \qquad
+ \delta_k=\|x_k-x^\ast\|_2 .
+\end{equation}
+一般非零 $d$ 归一化后得到 $d/\|d\|_2$。反过来，正比例放大方向可以通过重新缩放 $\delta_k$ 得到。序列可行方向允许使用弯曲可行边界上的点列。
+
+\begin{proposition}[三类方向集的包含关系]\label{ch07-sec01-prop-direction-inclusion}
+若各约束在 $x^\ast$ 处可微，则
+\begin{equation}\label{ch07-sec01-eq-inclusions}
+ \mathrm{FD}(x^\ast,F)\subseteq\mathrm{SFD}(x^\ast,F)
+ \subseteq\mathrm{LFD}(x^\ast,F).
+\end{equation}
+\end{proposition}
+\begin{proof}
+若 $d$ 为可行方向，取 $d_k=d$ 及 $\delta_k=\delta/(k+1)$ 即可。若 $x^\ast+\delta_k d_k$ 为序列定义中的可行点，则
+\[
+\frac{c_i(x^\ast+\delta_kd_k)-c_i(x^\ast)}{\delta_k}
+=\grad c_i(x^\ast)^\T d_k+o(1).
+\]
+余项成立是因为 $d_k$ 有界。左端对等式为零，对有效不等式非负。取极限得到 \cref{ch07-sec01-eq-linearized}。
+\end{proof}
+\sourcehint{课堂强调方向集的关系及其计算，上面给出了按定义核对第二个包含的简证。}
+
+\begin{example}[三次边界处的线性化多出一个方向]\label{ch07-sec01-ex-cubic}
+设 $c_1=x_1^3-x_2\ge0$，$c_2=x_2\ge0$，在原点考察三个方向集。可行域满足 $x_1\ge0$、$0\le x_2\le x_1^3$。两约束均有效，梯度为 $(0,-1)^\T$、$(0,1)^\T$，故线性化关系为 $-d_2\ge0$ 和 $d_2\ge0$，即 $d_2=0$。按单位方向计，$\mathrm{LFD}$ 有 $(1,0)^\T$ 和 $(-1,0)^\T$。
+从原点沿 $(1,0)^\T$ 走始终可行，例如取 $x_k=(1/k,0)^\T$。若沿边界取 $x_k=(s_k,s_k^3)^\T$，$s_k>0$、$s_k\to0$，则
+\[
+ \frac{x_k}{\|x_k\|_2}=
+ \frac{(1,s_k^2)^\T}{\sqrt{1+s_k^4}}\longrightarrow(1,0)^\T .
+\]
+任何可行点列的归一化第一分量非负，故 $(-1,0)^\T$ 不可能是序列可行方向。于是按单位方向计，$\mathrm{FD}=\mathrm{SFD}=\{(1,0)^\T\}$，且严格包含于 $\mathrm{LFD}$。一般非零方向按对应射线取正倍数。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.4cm,y=1.55cm]
+\fill[NoteDefinitionBack] (0,0)--(1.09,0)
+ -- plot[domain=1.09:0,samples=38] (\x,{\x*\x*\x}) -- cycle;
+\draw[->,NoteMuted] (-.8,0)--(1.36,0) node[right] {$x_1$};
+\draw[->,NoteMuted] (0,-.26)--(0,1.45) node[above] {$x_2$};
+\draw[NoteAccent,thick] plot[domain=-.55:1.10,samples=48] (\x,{\x*\x*\x});
+\node[anchor=west] at (1.12,1.18) {$x_2=x_1^3$};
+\draw[->,thick,NoteAccent] (0,0)--(.48,0) node[below] {$d_+$};
+\draw[->,thick,dashed,NoteMuted] (0,0)--(-.52,0) node[above] {$d_-$};
+\fill[NoteAccent] (0,0) circle (1.3pt) node[below left] {$O$};
+\node at (.91,.27) {$F$};
+\end{tikzpicture}
+\caption{三次边界原点的正、负横轴单位方向，虚线箭头仅满足线性化条件}\label{ch07-fig-cubic}
+\end{figure}
+
+\begin{definition}[一阶下降方向集]\label{ch07-sec01-def-descent}
+记 $D(x)=\{d:\grad f(x)^\T d<0\}$。其元素由一阶泰勒展开给出真正的下降方向。
+\end{definition}
+当 $\grad f(x)=0$，$D(x)=\varnothing$，仍可能因高阶项而下降。这里的方向集是用于一阶分析的集合，第一章按函数值定义的下降方向可以更广。
+
+\begin{lemma}[局部极小点无序列可行下降方向]\label{ch07-sec01-lem-sfd-descent}
+设 $x^\ast$ 是局部极小点，且 $f,c_i$ 在 $x^\ast$ 可微，则
+\[
+ \grad f(x^\ast)^\T d\ge0\quad(d\in\mathrm{SFD}(x^\ast,F)),
+ \qquad \mathrm{SFD}(x^\ast,F)\cap D(x^\ast)=\varnothing .
+\]
+\end{lemma}
+\begin{proof}
+反设某个序列可行方向满足 $\grad f(x^\ast)^\T d<0$。取 $x_k=x^\ast+\delta_kd_k$ 为相应的可行点列。由 $d_k\to d$ 和 $\delta_k\to0$，
+\[
+ f(x_k)-f(x^\ast)=\delta_k\bigl(\grad f(x^\ast)^\T d+o(1)\bigr).
+\]
+具体而言，一阶展开的余项为 $o(\|x_k-x^\ast\|_2)=o(\delta_k)$，而 $\delta_k\grad f(x^\ast)^\T(d_k-d)$ 同为 $o(\delta_k)$。充分大的 $k$ 使括号内严格为负，故邻近的可行点 $x_k$ 有更小的目标值，与局部极小性矛盾。
+\end{proof}
+
+\begin{lemma}[局部极小点无可行下降方向]\label{ch07-sec01-lem-fd-descent}
+在上一引理的条件下，
+\[
+ \grad f(x^\ast)^\T d\ge0\quad(d\in\mathrm{FD}(x^\ast,F)),
+ \qquad \mathrm{FD}(x^\ast,F)\cap D(x^\ast)=\varnothing .
+\]
+\end{lemma}
+\begin{proof}
+若 $d$ 同时可行且 $\grad f(x^\ast)^\T d<0$，则存在 $\delta_1>0$ 使 $0<t<\delta_1$ 时 $f(x^\ast+td)<f(x^\ast)$，又存在 $\delta_2>0$ 使 $0<t<\delta_2$ 时 $x^\ast+td\in F$。再使 $t\|d\|_2$ 小于局部极小邻域的半径，便得到矛盾。也可由 \cref{ch07-sec01-eq-inclusions,ch07-sec01-lem-sfd-descent} 直接推出。
+\end{proof}
+
+\subsection{法卡斯推论与 KKT 条件}\label{ch07-sec01-sub-kkt}
+\begin{corollary}[含等式和不等式的法卡斯推论]\label{ch07-sec01-cor-farkas}
+给定 $g,a_i\in\R^n$ 及有限指标集 $\mathcal E,\mathcal J$，系统
+\begin{equation}\label{ch07-sec01-eq-farkas-system}
+ d^\T g<0,\quad
+ a_i^\T d=0\ (i\in\mathcal E),\quad
+ a_i^\T d\ge0\ (i\in\mathcal J)
+\end{equation}
+无解，当且仅当存在实数 $\lambda_i$（$i\in\mathcal E$）和非负实数 $\lambda_i$（$i\in\mathcal J$）使
+\begin{equation}\label{ch07-sec01-eq-farkas-cone}
+ g=\sum_{i\in\mathcal E}\lambda_i a_i+\sum_{i\in\mathcal J}\lambda_i a_i.
+\end{equation}
+\end{corollary}
+\begin{proof}
+把每条等式写成 $-a_i^\T d\le0$ 和 $a_i^\T d\le0$，把 $\mathcal J$ 中每条不等式写成 $-a_i^\T d\le0$。令 $B$ 由这些行排成，系统即 $Bd\le0,\ (-g)^\T d>0$。由 \cref{ch01-sec02-lem-farkas}，它无解当且仅当存在 $y\ge0$ 使 $B^\T y=-g$。等式的两行分别配乘子 $u_i,v_i$，不等式的单行配乘子 $w_i$，则
+\[
+ -g=\sum_{i\in\mathcal E}(-u_i+v_i)a_i-\sum_{i\in\mathcal J}w_i a_i .
+\]
+令 $\lambda_i=u_i-v_i$（$i\in\mathcal E$）或 $\lambda_i=w_i$（$i\in\mathcal J$）。任意实数都可表示为两个非负数之差，因此上述变换可逆，得到 \cref{ch07-sec01-eq-farkas-cone}。
+\end{proof}
+
+\begin{definition}[约束规范条件]\label{ch07-sec01-def-cq}
+本章采用的约束规范条件（CQ）为
+\begin{equation}\label{ch07-sec01-eq-cq}
+ \mathrm{SFD}(x^\ast,F)=\mathrm{LFD}(x^\ast,F).
+\end{equation}
+它允许用线性化建模得到真正可由可行点列逼近的全部方向。
+\end{definition}
+
+\begin{definition}[拉格朗日函数与乘子]\label{ch07-sec01-def-lagrangian}
+记 $c(x)=(c_1(x),\ldots,c_m(x))^\T$、$\lambda\in\R^m$，定义
+\begin{equation}\label{ch07-sec01-eq-lagrangian}
+ L(x,\lambda)=f(x)-\lambda^\T c(x)=f(x)-\sum_{i=1}^m\lambda_i c_i(x).
+\end{equation}
+每个分量 $\lambda_i$ 为与第 $i$ 条约束对应的拉格朗日乘子。
+\end{definition}
+
+\begin{theorem}[KKT 一阶必要条件]\label{ch07-sec01-thm-kkt}
+设 $x^\ast$ 是 \cref{ch07-sec01-eq-standard} 的局部极小点，$f,c_i$ 在其邻域内一阶连续可微，且约束规范条件成立。则存在乘子 $\lambda^\ast$ 满足以下五组关系：
+\begin{equation}\label{ch07-sec01-eq-kkt}
+\begin{aligned}
+ \grad_x L(x^\ast,\lambda^\ast)
+   &=\grad f(x^\ast)-\sum_{i=1}^m\lambda_i^\ast\grad c_i(x^\ast)=0,
+      &&\text{（驻点条件）}\\
+ c_i(x^\ast)&=0 &&(i\in\mathcal E),\\
+ c_i(x^\ast)&\ge0 &&(i\in\mathcal I),\\
+ \lambda_i^\ast&\ge0 &&(i\in\mathcal I),\\
+ \lambda_i^\ast c_i(x^\ast)&=0 &&(i\in\mathcal I).
+\end{aligned}
+\end{equation}
+等式乘子无符号限制。后四行依次为等式可行性、不等式可行性、乘子非负性、互补松弛。
+\end{theorem}
+\begin{proof}
+等式和不等式可行性由 $x^\ast\in F$ 得到。因 \cref{ch07-sec01-lem-sfd-descent} 与 \cref{ch07-sec01-eq-cq}，每个线性化可行方向都满足 $d^\T\grad f(x^\ast)\ge0$。于是
+\[
+ d^\T\grad f(x^\ast)<0,\quad
+ d^\T\grad c_i(x^\ast)=0\ (i\in\mathcal E),\quad
+ d^\T\grad c_i(x^\ast)\ge0\ (i\in\mathcal I(x^\ast))
+\]
+无解。应用 \cref{ch07-sec01-cor-farkas}，取 $g=\grad f(x^\ast)$、$a_i=\grad c_i(x^\ast)$、$\mathcal J=\mathcal I(x^\ast)$，得到
+\[
+ \grad f(x^\ast)=
+ \sum_{i\in\mathcal E}\lambda_i^\ast\grad c_i(x^\ast)+
+ \sum_{i\in\mathcal I(x^\ast)}\lambda_i^\ast\grad c_i(x^\ast).
+\]
+其中有效不等式乘子非负。给每条无效不等式补上 $\lambda_i^\ast=0$，即可把右端扩充为全部约束的和。有效不等式有 $c_i(x^\ast)=0$，无效不等式有 $\lambda_i^\ast=0$，所以乘子非负性及互补松弛均成立。
+\end{proof}
+
+\begin{definition}[KKT 点]\label{ch07-sec01-def-kkt-point}
+若存在 $\lambda$ 使 $(x,\lambda)$ 满足 \cref{ch07-sec01-eq-kkt}，则称 $x$ 为 KKT 点，$(x,\lambda)$ 为 KKT 对。KKT 是卡鲁什、库恩、塔克三人姓氏的首字母。
+\end{definition}
+
+\begin{remark}[乘子与有效集]\label{ch07-sec01-rem-complementarity}
+若 $c_i(x)>0$，则 $\lambda_i=0$。若 $\lambda_i>0$，则 $c_i(x)=0$。一个有效不等式的乘子也可能为零。判断 KKT 点须分别检查驻点、可行性、乘子符号和互补松弛。无约束时驻点条件就是 $\grad f=0$，只有等式约束时则回到 \cref{ch06-sec02-eq-kkt} 的拉格朗日条件及其一般形式。课堂指出，手算可用 KKT 列出候选点，复杂问题中常以相关残差衡量停机点的一阶最优性。
+\end{remark}
+
+\begin{definition}[两类易检验的约束规范条件]\label{ch07-sec01-def-easy-cq}
+线性函数约束规范条件（LFCQ）要求各有效约束函数 $c_i$（$i\in\mathcal A(x^\ast)$）均为仿射函数，课堂简称线性函数。线性无关约束规范条件（LICQ）要求这些约束的梯度 $\{\grad c_i(x^\ast):i\in\mathcal A(x^\ast)\}$ 线性无关。
+\end{definition}
+
+\begin{theorem}[由易检验的条件得到 KKT]\label{ch07-sec01-thm-easy-cq}
+在 \cref{ch07-sec01-thm-kkt} 的可微性前提下，线性函数约束规范条件或线性无关约束规范条件均蕴含 \cref{ch07-sec01-eq-cq}。因此，满足任一条件的局部极小点都是 KKT 点。
+\end{theorem}
+\begin{proof}
+对于 LFCQ，线性化的等式和有效不等式沿 $x^\ast+td$ 正好等于原约束的变化，无效约束由连续性仍成立，故每个线性化可行方向都是可行方向。结合 \cref{ch07-sec01-eq-inclusions} 得所需等式。
+LICQ 蕴含 CQ 是教材第 204 页给出的判据，课堂给出结论并说明如何检验。任一判据成立后，由 \cref{ch07-sec01-thm-kkt} 得结果。
+\end{proof}
+\begin{noteattention}
+两种易检验条件都是 CQ 的充分条件。特别是，仿射约束即使存在重复约束或梯度相关，仍可满足 LFCQ。CQ 失败时，局部极小点能否满足 KKT 需要具体判断。
+\end{noteattention}
+
+
+\subsection{课堂例题与乘子分类}\label{ch07-sec01-sub-examples}
+\begin{algorithm}[用 KKT 条件手算候选点]\label{ch07-sec01-alg-candidates}
+\textbf{输入：}目标、约束及共同定义域。\\
+\textbf{输出：}满足 KKT 条件的候选点和对应乘子。
+\begin{enumerate}
+ \item 化为 \cref{ch07-sec01-eq-standard} 的标准形，写出 \cref{ch07-sec01-eq-lagrangian,ch07-sec01-eq-kkt}。若需据此列尽局部极小候选，检查适用的约束规范条件。
+ \item 对每个不等式乘子按 $0$ 或 $>0$ 分类。正乘子令对应约束取等号，所有分支都须保留原可行性要求。先用驻点式、定义域和互补松弛排除矛盾。
+ \item 求解每个可行分支，回代检查驻点、原约束、非负性与互补松弛。若有 $p$ 个不等式，处理完全部 $2^p$ 个分支即结束枚举。
+ \item 若题目还要求最优解，用目标值比较、几何、凸性或充分条件进一步判断。
+\end{enumerate}
+\end{algorithm}
+
+\Needspace{10\baselineskip}
+\begin{example}[区间上的一元极大化]\label{ch07-sec01-ex-interval}
+求 $\max_{1\le x\le6}(x-4)^2$ 的 KKT 点。改求 $\phi(x)=-(x-4)^2$ 的极小值，令 $c_1=x-1\ge0$、$c_2=6-x\ge0$。两约束均仿射，满足 LFCQ。拉格朗日函数为
+\[
+ L(x,\lambda)=-(x-4)^2-\lambda_1(x-1)-\lambda_2(6-x).
+\]
+驻点式为 $-2(x-4)-\lambda_1+\lambda_2=0$，其余关系为
+\[
+ 1\le x\le6,\quad \lambda_1,\lambda_2\ge0,\quad
+ \lambda_1(x-1)=0,\quad \lambda_2(6-x)=0.
+\]
+\end{example}
+\begin{enumerate}
+ \item $\lambda_1=\lambda_2=0$ 时，驻点式给 $x=4$，满足其余条件。
+ \item $\lambda_1>0,\lambda_2=0$ 时，互补松弛迫使 $x=1$，驻点式给 $\lambda_1=6>0$。
+ \item $\lambda_1=0,\lambda_2>0$ 时，互补松弛迫使 $x=6$，驻点式给 $\lambda_2=4>0$。
+ \item $\lambda_1,\lambda_2>0$ 时，须同时有 $x=1$ 与 $x=6$，此支无解。
+\end{enumerate}
+三个 KKT 对为 $(1;(6,0))$、$(4;(0,0))$、$(6;(0,4))$。原目标在三点的值为 $9,0,4$。两个端点是原问题的严格局部极大点，$x=1$ 是唯一全局极大点。$x=4$ 是原目标的极小点，也满足改写后极小化问题的 KKT 条件。由此可见，求出 KKT 点后还要判定最优性。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.80cm,y=.22cm]
+\draw[->,NoteMuted] (.42,0)--(6.85,0) node[right] {$x$};
+\draw[->,NoteMuted] (.56,-.8)--(.56,11.4) node[above] {$f(x)$};
+\draw[NoteAccent,thick] plot[domain=1:6,samples=50] (\x,{(\x-4)*(\x-4)});
+\foreach \t/\v in {1/9,4/0,6/4}{
+ \draw[dashed,NoteMuted] (\t,0)--(\t,\v);
+ \fill[NoteAccent] (\t,\v) circle (1.5pt);
+ \node[below] at (\t,0) {$\t$};
+}
+\end{tikzpicture}
+\caption{原目标在区间上的三个 KKT 候选点}\label{ch07-fig-interval}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\begin{example}[含三条不等式的对数极大化]\label{ch07-sec01-ex-log}
+课件原题为
+\[
+ \max\ \ln(x_1+x_2),\qquad x_1+2x_2\le5,\quad x_1\ge0,\quad x_2\ge0 .
+\]
+定义域要求 $s=x_1+x_2>0$。改求 $-\ln s$ 的极小值，取
+$c_1=5-x_1-2x_2$、$c_2=x_1$、$c_3=x_2$，均要求非负。仿射约束满足 LFCQ。写出
+\[
+ L=-\ln s-\lambda_1(5-x_1-2x_2)-\lambda_2x_1-\lambda_3x_2 .
+\]
+\end{example}
+对应的驻点式、可行性、非负性与互补松弛为
+\begin{equation}\label{ch07-sec01-eq-log-system}
+\begin{aligned}
+ -s^{-1}+\lambda_1-\lambda_2&=0,&
+ -s^{-1}+2\lambda_1-\lambda_3&=0,\\
+ 5-x_1-2x_2&\ge0,& x_1,x_2&\ge0,\quad s>0,\\
+ \lambda_1,\lambda_2,\lambda_3&\ge0,\\
+ \lambda_1(5-x_1-2x_2)&=0,&\lambda_2x_1&=\lambda_3x_2=0 .
+\end{aligned}
+\end{equation}
+前两式合起来给 $\lambda_1-\lambda_2=2\lambda_1-\lambda_3=1/s>0$。按课上的分类，符号“$+$”表示严格正。
+
+\begin{table}[H]
+\centering
+\caption{对数例的八个乘子分支}\label{ch07-tab-log-cases}
+\begin{tabularx}{\textwidth}{@{}cY@{}}
+\toprule
+$(\lambda_1,\lambda_2,\lambda_3)$ 的类型 & 驻点式或互补松弛给出的判断\\
+\midrule
+$(0,0,0)$ & 第一驻点式要求 $1/s=0$，矛盾。\\
+$(0,+,0)$ & 第一驻点式要求 $-\lambda_2=1/s>0$，矛盾。\\
+$(+,0,0)$ & 得 $\lambda_1=2\lambda_1$，与正性矛盾。\\
+$(0,0,+)$ & 第一驻点式要求 $1/s=0$，矛盾。\\
+$(+,+,0)$ & 得 $\lambda_1=-\lambda_2$，与正性矛盾。\\
+$(+,0,+)$ & 得 $\lambda_3=\lambda_1$，且 $c_1=0$、$x_2=0$，可求解。\\
+$(0,+,+)$ & 互补松弛给 $x_1=x_2=0$，违反 $s>0$。\\
+$(+,+,+)$ & 同样违反 $s>0$。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+唯一有解的分支给出
+\[
+ x^\ast=(5,0)^\T,\qquad \lambda^\ast=(1/5,0,1/5)^\T .
+\]
+回代得 $s=5$、$c=(0,5,0)^\T$，两个驻点式的左端为 $-1/5+1/5=0$、$-1/5+2/5-1/5=0$。各乘子均非负，三个互补乘积均为零。
+由 $x_1+x_2\le5-x_2\le5$，等号成立须 $x_2=0$ 且 $x_1=5$。对数严格递增，故原目标在 $(5,0)^\T$ 取得唯一全局极大值 $\ln5$。
+\sourcehint{对数目标采用课件第 21 页和黑板第 22 页的原式。两条驻点式的分母同为 $x_1+x_2$。}
+
+\subsection{严格局部极小的一阶充分条件}\label{ch07-sec01-sub-sufficiency}
+\begin{theorem}[序列可行方向上的严格一阶充分性]\label{ch07-sec01-thm-sufficient}
+设 $x^\ast\in F$，$f,c_i$ 在 $x^\ast$ 可微。若
+\begin{equation}\label{ch07-sec01-eq-sufficient}
+ \grad f(x^\ast)^\T d>0\qquad(0\ne d\in\mathrm{SFD}(x^\ast,F)),
+\end{equation}
+则 $x^\ast$ 是严格局部极小点。
+\end{theorem}
+\begin{proof}
+反设严格局部极小性不成立。对每个 $k$ 取 $x_k\in F$，满足 $0<\|x_k-x^\ast\|_2\le1/k$ 及 $f(x_k)\le f(x^\ast)$。令 $\delta_k=\|x_k-x^\ast\|_2$，$d_k=(x_k-x^\ast)/\delta_k$。单位球面紧，故有收敛子列。将子列重记为原序号，有 $d_k\to d$ 且 $\|d\|_2=1$。由 $x_k=x^\ast+\delta_kd_k\in F$ 及 $\delta_k\to0$ 得 $d\in\mathrm{SFD}(x^\ast,F)$。
+可微性给出
+\[
+ 0\ge f(x_k)-f(x^\ast)=\delta_k\grad f(x^\ast)^\T d_k+o(\delta_k).
+\]
+同除正数 $\delta_k$ 后取极限，得 $\grad f(x^\ast)^\T d\le0$，与 \cref{ch07-sec01-eq-sufficient} 矛盾。
+\end{proof}
+\begin{keyidea}{老师强调}
+反证时先选任意接近 $x^\ast$ 的反例点列，再对位移单位化。单位化保证子列极限仍是非零方向。充分条件要求对全部非零序列可行方向严格为正。
+\end{keyidea}
+
+\Needspace{9\baselineskip}
+\begin{exercise}[课堂留练：两个不等式]\label{ch07-sec01-ex-practice}
+求
+\[
+ \min\ (x_1-1)^2+x_2,\qquad 2-x_1-x_2\ge0,\quad x_2\ge0
+\]
+的 KKT 点。课件批注给出 $x^\ast=(1,0)^\T$，$\lambda^\ast=(0,1)^\T$，课堂要求自行练习，无需提交。
+\end{exercise}
+\textbf{解。} 由
+$L=(x_1-1)^2+x_2-\lambda_1(2-x_1-x_2)-\lambda_2x_2$
+得
+\[
+ 2(x_1-1)+\lambda_1=0,\qquad 1+\lambda_1-\lambda_2=0.
+\]
+因 $\lambda_1\ge0$，必有 $\lambda_2=1+\lambda_1>0$，所以 $x_2=0$。若 $\lambda_1>0$，则互补松弛迫使 $x_1=2$，而第一式给 $\lambda_1=-2$，矛盾。故 $\lambda_1=0$、$x_1=1$、$\lambda_2=1$。回代两约束值为 $1,0$，两乘子非负，两乘积及两驻点式均为零。可行域上目标非负，且 $f=0$ 仅在 $(1,0)^\T$ 取得，故其为唯一全局极小点。
+
+\section{二次罚函数方法}\label{ch07-sec02-penalty}
+\subsection{等式约束的罚函数}\label{ch07-sec02-sub-equality}
+罚函数把目标函数和约束违反度合并到无约束的子问题里。迭代起点可以不可行。可行点上罚项为零，不可行点的目标值会在原值基础上增加。对同一不可行点，加大罚项权重会增大罚函数值。
+
+\begin{definition}[等式约束的二次罚函数]\label{ch07-sec02-def-q}
+对 $\min f(x)$、$c_i(x)=0$（$i\in\mathcal E$），记 $c_{\mathcal E}(x)=(c_i(x))_{i\in\mathcal E}$，定义
+\begin{equation}\label{ch07-sec02-eq-penalty}
+ Q(x;\mu)=f(x)+\frac{1}{2\mu}\|c_{\mathcal E}(x)\|_2^2,\qquad \mu>0 .
+\end{equation}
+$\mu$ 为罚参数。本章的参数在分母上，故 $\mu\downarrow0$ 时对固定非零违反度的惩罚增强。
+\end{definition}
+若 $f,c_i$ 可微，则
+\begin{equation}\label{ch07-sec02-eq-penalty-gradient}
+ \grad_x Q(x;\mu)=\grad f(x)+\frac1\mu\sum_{i\in\mathcal E}c_i(x)\grad c_i(x).
+\end{equation}
+因子 $1/2$ 抵消求导时平方带来的 $2$。内层可以采用满足相应适用条件的无约束优化方法，例如课堂提到的最速下降、牛顿、共轭梯度、拟牛顿或信赖域方法。
+
+\begin{keyidea}{老师强调}
+不宜一开始便把 $\mu$ 取得极小。罚项可能在数值上压过原目标，子问题也可能因尺度失衡而变得病态。先用适中的参数，每次减小 $\mu$ 后，用上一轮的近似极小点作为下一轮初值。
+\end{keyidea}
+
+\Needspace{10\baselineskip}
+\begin{example}[圆周上的线性目标与四次罚函数]\label{ch07-sec02-ex-circle}
+教材例 7.2.1 的原题为
+\[
+ \min\ x_1+x_2,\qquad x_1^2+x_2^2-2=0 .
+\]
+由柯西不等式 $x_1+x_2\ge-\sqrt2\|x\|_2=-2$，等号在 $x=(-1,-1)^\T$ 取得。罚函数为
+\[
+ Q(x;\mu)=x_1+x_2+\frac1{2\mu}(x_1^2+x_2^2-2)^2.
+\]
+它关于 $x$ 为四次函数，惩罚项的“二次”指对约束残差取平方。
+\end{example}
+课堂依次取 $\mu=1,0.1,0.01,0.001$，每次用前一轮的点作为初值。为核算课堂结果，固定半径 $r=\|x\|_2$ 后，罚项固定，线性项在 $x_1=x_2=-r/\sqrt2$ 最小。令 $x_1=x_2=-s,\ s\ge0$，则
+\[
+ Q((-s,-s)^\T;\mu)=-2s+\frac2\mu(s^2-1)^2,\qquad
+ \frac{\mathrm d}{\mathrm ds}Q((-s,-s)^\T;\mu)=-2+\frac8\mu s(s^2-1).
+\]
+目标沿 $0\le s\le1$ 严格下降，而 $4s(s^2-1)$ 在 $s>1$ 上从零严格递增至无穷，因此每个参数唯一对应一个最优根，满足 $4s(s^2-1)=\mu$。约束违反度为 $2s^2-2=\mu/(2s)$。
+
+\begin{table}[H]
+\centering
+\caption{圆周例中的罚参数与约束残差}\label{ch07-tab-penalty-circle}
+\begin{tabularx}{\textwidth}{@{}cYc@{}}
+\toprule
+$\mu$ & 课件子问题极小点（四位小数） & 残差绝对值（按未舍入根）\\
+\midrule
+$1$     & $(-1.1072,-1.1072)^\T$ & $0.451606$\\
+$0.1$   & $(-1.0123,-1.0123)^\T$ & $0.049394$\\
+$0.01$  & $(-1.0012,-1.0012)^\T$ & $0.004994$\\
+$0.001$ & $(-1.0001,-1.0001)^\T$ & $0.000500$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+课件给出四轮子问题的结果，上述驻点方程用于核算。有限 $\mu$ 的点通常仍有非零约束残差。
+
+\subsection{内层求极小、外层降参数}\label{ch07-sec02-sub-algorithm}
+\begin{algorithm}[等式约束的二次罚函数法]\label{ch07-sec02-alg-penalty}
+\textbf{输入：} $f,c_{\mathcal E}$、适中的 $\mu_0>0$、外层容差 $\varepsilon>0$、初始点 $x_0^{\mathrm S}$。令 $k=0$，$\mathrm S$ 表示子问题的起点。\\
+\textbf{输出：} 满足外层约束容差的近似解 $x_k$。
+\begin{enumerate}
+ \item \textbf{内层。}以 $x_k^{\mathrm S}$ 为起点，调用无约束算法，求 $Q(\,\cdot\,;\mu_k)$ 的近似极小点 $x_k$。内层按所用算法的准则控制精度。
+ \item \textbf{外层。}若 $\|c_{\mathcal E}(x_k)\|_2\le\varepsilon$，停机并输出 $x_k$。单个等式时该范数就是绝对值。
+ \item 否则选 $0<\mu_{k+1}<\mu_k$，令 $x_{k+1}^{\mathrm S}=x_k$，令 $k\gets k+1$，回第 1 步。为满足理论的 $\mu_k\downarrow0$，可取固定比例 $\mu_{k+1}=\theta\mu_k,\ 0<\theta<1$。
+\end{enumerate}
+\end{algorithm}
+\teacherdiff\quad 教材算法 7.2.2 的主步骤列出罚函数梯度范数判据，随后也允许约束残差判据。课堂和批注采用 $\|c_{\mathcal E}(x_k)\|_2\le\varepsilon$ 作为外层停机判据。子问题近似驻点仍可能不可行，故需分别检查内层求解精度与外层可行性。
+
+\subsection{子问题精确求解时的聚点定理}\label{ch07-sec02-sub-convergence}
+\begin{theorem}[二次罚函数法的全局聚点结论]\label{ch07-sec02-thm-convergence}
+设 $f,c_i$ 连续，等式约束问题存在全局极小点。若 $\mu_k\downarrow0$ 且每个 $x_k$ 都是 $Q(\,\cdot\,;\mu_k)$ 的精确全局极小点，则 $\{x_k\}$ 的每个聚点都是原等式约束问题的全局极小点。
+\end{theorem}
+\begin{proof}
+设 $\bar x$ 是原问题的一个全局极小点。因 $\bar x$ 可行，$Q(\bar x;\mu_k)=f(\bar x)$。由子问题的精确全局极小性，
+\begin{equation}\label{ch07-sec02-eq-global-comparison}
+ f(x_k)+\frac1{2\mu_k}\sum_{i\in\mathcal E}c_i(x_k)^2
+ =Q(x_k;\mu_k)\le Q(\bar x;\mu_k)=f(\bar x).
+\end{equation}
+移项并乘 $2\mu_k>0$ 得
+\begin{equation}\label{ch07-sec02-eq-residual-bound}
+ 0\le\sum_{i\in\mathcal E}c_i(x_k)^2\le 2\mu_k[f(\bar x)-f(x_k)].
+\end{equation}
+取任一聚点 $x^\ast$ 及收敛到它的子列 $\{x_k\}_{k\in\mathcal K}$。沿该子列 $f(x_k)\to f(x^\ast)$，故括号内有界。由 $\mu_k\to0$ 及 $c_i$ 的连续性，得 $\sum_{i\in\mathcal E}c_i(x^\ast)^2=0$，即 $x^\ast$ 可行。
+由 \cref{ch07-sec02-eq-global-comparison} 中罚项非负可得 $f(x_k)\le f(\bar x)$。沿同一子列取极限得 $f(x^\ast)\le f(\bar x)$。原问题的全局极小性及 $x^\ast$ 的可行性给出反向不等式。故 $x^\ast$ 为原问题的全局极小点。
+\end{proof}
+\sourcehint{教材定理 7.2.3，纸面第 206--207 页。12 月 11 日第一段写出比较式，第二段约 00:00--07:55 补齐可行性与目标值比较。去掉非负罚项后即可取极限。}
+
+\begin{remark}[局部近似子问题的结论与前提]\label{ch07-sec02-rem-local}
+课件与教材提到，把实践中的内层求解放宽到局部近似极小点时，分析目标是聚点满足 KKT。为说明需要哪些条件，设沿子列 $x_k\to x^\ast$ 有 $c_{\mathcal E}(x^\ast)=0$、$\grad_x Q(x_k;\mu_k)\to0$，且 $\lambda_i^{(k)}=-c_i(x_k)/\mu_k$ 有共同收敛子列。若相应梯度连续，在 \cref{ch07-sec02-eq-penalty-gradient} 取极限可得
+$\grad f(x^\ast)-\sum_{i\in\mathcal E}\lambda_i^\ast\grad c_i(x^\ast)=0$。
+等式梯度在聚点线性无关且内层残差趋零时，约束梯度矩阵在聚点附近保持一致的满秩下界，因此可得到乘子有界性。仍须另外核对聚点的可行性。
+\end{remark}
+\todo{待核对：教材第 207 页与课件 7-2 第 6 页未列出局部近似子问题满足 KKT 的完整收敛假设。上面的条件化说明用于理解，课堂未展开一般定理。}
+
+\subsection{等式与不等式混合时的罚项}\label{ch07-sec02-sub-mixed}
+\begin{definition}[混合约束的二次罚函数]\label{ch07-sec02-def-mixed}
+对标准形中的 $c_i(x)\ge0$，采用课件记号 $[c_i(x)]^-=\min\{c_i(x),0\}$，定义
+\begin{equation}\label{ch07-sec02-eq-mixed}
+ Q(x;\mu)=f(x)+\frac1{2\mu}\sum_{i\in\mathcal E}c_i(x)^2
+                +\frac1{2\mu}\sum_{i\in\mathcal I}\bigl([c_i(x)]^-\bigr)^2 .
+\end{equation}
+等式有非零残差便惩罚，不等式仅在 $c_i(x)<0$ 时惩罚。非负违反量为 $\max\{-c_i(x),0\}=-[c_i(x)]^-$，平方后等价。
+\end{definition}
+记 $r(x)=\bigl((c_i(x))_{i\in\mathcal E},([c_i(x)]^-)_{i\in\mathcal I}\bigr)^\T$，则 $Q=f+\|r(x)\|_2^2/(2\mu)$，且 $\|r(x)\|_2=0$ 恰对应可行。
+函数 $z\mapsto(\min\{z,0\})^2$ 在零点两侧的一阶导数都趋于零。因此若 $f,c_i$ 一阶连续可微，混合罚函数仍一阶连续可微。使用二阶方法时还须检查切换边界处的光滑性。
+\begin{keyidea}{老师强调}
+先把不等式写为 $c_i(x)\ge0$，再取负部平方。书写二次罚函数是结课小结中与 KKT 定理并列的重点。
+\end{keyidea}
+
+\section{本章复习}\label{ch07-sec03-review}
+\subsection{本章小结}\label{ch07-sec03-sub-summary}
+从局部极小性出发，先排除序列可行下降方向。约束规范允许用线性化系统描述序列方向，法卡斯推论把方向系统无解转化为梯度的乘子表示。手算时由互补松弛分类，回代后还需判断最优性。二次罚函数把约束违反度加到目标中，外层调整参数、内层求无约束子问题。聚点定理先证明可行，再利用罚项非负证明最优。
+
+\subsection{必记结论与公式}\label{ch07-sec03-sub-formulas}
+\begin{table}[H]
+\centering
+\caption{第七章核心结论与公式}\label{ch07-tab-formulas}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+主题 & 公式或结论\\
+\midrule
+有效约束 & $\mathcal A(x)=\mathcal E\cup\{i\in\mathcal I:c_i(x)=0\}$\\
+方向集与 CQ & $\mathrm{FD}\subseteq\mathrm{SFD}\subseteq\mathrm{LFD}$，CQ 要求后两者相等\\
+局部极小必要性 & $d^\T\grad f(x^\ast)\ge0$ 对每个序列可行方向成立\\
+KKT & $\grad_x L=0$、原约束可行、不等式乘子非负及 $\lambda_i c_i=0$（\cref{ch07-sec01-eq-kkt}）\\
+严格一阶充分性 & $\grad f(x^\ast)^\T d>0$ 对每个非零序列可行方向成立\\
+二次罚函数 & $Q=f+\|r\|_2^2/(2\mu)$，等式用原残差，不等式用负部\\
+罚函数收敛 & 精确全局子问题解、$\mu_k\downarrow0$。用 \cref{ch07-sec02-eq-residual-bound} 证明可行，再比较目标值\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{易错点与常见误区}\label{ch07-sec03-sub-pitfalls}
+\begin{enumerate}
+ \item 极大化先取目标的相反数，约束统一为 $c_i=0$ 或 $c_i\ge0$，然后使用 $L=f-\lambda^\T c$。
+ \item 正乘子要求对应不等式有效。有效不等式仍允许零乘子，等式乘子无符号限制。
+ \item 回代检查定义域、原约束、驻点与互补松弛。求到 KKT 点后还需证明最优性。
+ \item 序列可行方向来自归一化位移的极限，线性化方向由梯度条件给出。两者相等需要 CQ。
+ \item 一阶严格正性须对所有非零序列可行方向成立。必要性引理只给出非负性。
+ \item 罚参数在分母。等式残差平方，不等式满足时罚项为零。外层检查约束残差，内层控制罚函数的求解精度。
+ \item 聚点定理只对序列已有的聚点作结论。把精确全局解换成局部近似解时须重新核对假设。
+\end{enumerate}
+
+\subsection{术语表}\label{ch07-sec03-sub-terms}
+\begin{table}[H]
+\centering
+\caption{术语对照}\label{ch07-tab-terms}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+中文 & 英文\\
+\midrule
+可行域、有效约束集 & feasible set, active set\\
+可行方向、序列可行方向 & feasible direction, sequential feasible direction\\
+线性化可行方向 & linearized feasible direction\\
+约束规范条件 & constraint qualification（CQ）\\
+线性无关约束规范条件 & linear independence constraint qualification（LICQ）\\
+拉格朗日乘子、互补松弛 & Lagrange multiplier, complementary slackness\\
+KKT 条件 & Karush--Kuhn--Tucker conditions\\
+二次罚函数、约束违反度 & quadratic penalty function, constraint violation\\
+全局极小点、聚点 & global minimizer, cluster point\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{教材与课程材料对应}\label{ch07-sec03-sub-materials}
+\begin{table}[H]
+\centering
+\caption{第七章讲授范围对照}\label{ch07-tab-sources}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+讲授主题 & 课件与课堂 & 第三版教材纸面范围\\
+\midrule
+可行域、有效集与方向 & 7-1 第 1--13 页，12 月 8 日第一段 & §7.1，第 199--202 页\\
+法卡斯推论与 KKT & 7-1 第 14--20 页，12 月 8 日第二段 & §7.1，第 202--204 页，推论 7.1.9、定理 7.1.10--7.1.11\\
+对数例、充分条件和留练 & 7-1 第 21--26 页，12 月 11 日第一段前半 & §7.1，第 204--205 页，定理 7.1.12，例题来自课件\\
+二次罚函数 & 7-2 第 1--10 页，12 月 11 日第一段后半与第二段前半 & §7.2，第 205--207 页，例 7.2.1、算法 7.2.2、定理 7.2.3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+教材 §7.1 末的二阶必要、充分条件未讲。教材带星号的 §7.3、§7.4 标为未讲／不考。第 207 页上半仍是 §7.2 的证明与说明。
+

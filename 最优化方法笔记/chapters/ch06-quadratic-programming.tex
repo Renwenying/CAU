@@ -1,0 +1,501 @@
+\chapter{二次规划}\label{ch06}
+
+\subsection*{本章导读}
+二次规划把二次目标函数与线性约束结合起来，是从无约束最优化走向一般约束最优化的自然过渡。前面已经熟悉正定二次函数的极小化和线性规划中的变量消去；这里把两种思路结合起来。等式约束限制了变量可以移动的方向，因此最优点的梯度未必为零，真正需要考察的是沿可行方向的变化。
+本章的主线是把等式约束二次规划转化为无约束二次问题，或者等价地求解一个带拉格朗日乘子的线性方程组。
+
+\begin{keyidea}{知识地图}
+\textbf{模型}\enspace 二次目标、线性约束、凸性与最优性（\cref{ch06-sec01-model}）\\
+\textbf{直接消去}\enspace 约束分块、变量代换、约化目标及其正定性（\cref{ch06-sec02-sub-eliminate}）\\
+\textbf{乘子法}\enspace 拉格朗日函数、KKT 条件、对称分块方程（\cref{ch06-sec02-sub-kkt}）\\
+\textbf{课堂计算}\enspace 同一问题的两种解法、原海塞矩阵与投影海塞矩阵的区别（\cref{ch06-sec02-sub-examples}）
+\end{keyidea}
+
+\begin{examnote}
+\textbf{考点与考试要求}\quad 12 月 4 日课堂依次讲解直接消去法和拉格朗日乘子法，二者均应会用；读出矩阵后，可以直接写出 KKT 分块方程。课末练习两种方法均可，直接消去法无需额外求乘子，该练习不必提交但应自行完成。
+重点掌握分块消元、一次和二次项的系数以及最优性的曲率判断。12 月 11 日说明教材星号节不考，证明题为等式推导而非原定理的背诵证明。本章已讲两节未被单独排除。教材 §6.3 有效集方法虽非星号节，但老师明确未讲，本笔记不展开。
+\end{examnote}
+
+\subsection*{课堂顺序说明}
+12 月 4 日课堂前段结束第五章，约 10 分 51 秒起讲二次规划模型，随后通过板书推导直接消去法，再讲拉格朗日乘子法、教材例 6.2.2 及课件最后的练习。
+本章无独立缺课时段；课程缺课补记位于第三章。主要材料为第六章批注课件第 1--10 页、12 月 4 日转写以及教材纸面第 184--192 页中对应内容。第 11 页为空白。
+
+\section{二次规划的模型与性质}\label{ch06-sec01-model}
+\begin{definition}[二次规划]\label{ch06-sec01-def-qp}
+带有二次目标函数和线性约束的最优化问题称为二次规划，通常写成
+\begin{equation}\label{ch06-sec01-eq-qp}
+ \begin{aligned}
+ \min_{x\in\R^n}\quad &q(x)=\frac12 x^\T Gx+g^\T x,\\
+ \text{约束}\quad &a_i^\T x=b_i,\quad i\in\mathcal E,\\
+ &a_i^\T x\ge b_i,\quad i\in\mathcal I .
+ \end{aligned}
+\end{equation}
+其中 $G\in\R^{n\times n}$ 为对称矩阵，$x,g,a_i\in\R^n$，$b_i\in\R$，$\mathcal E,\mathcal I$ 分别为等式和不等式约束的有限指标集。
+\end{definition}
+
+课件和教材采用 $\mathcal E,\mathcal I$ 的记法。小于等于型的不等式可以通过两边乘 $-1$ 变为大于等于型。目标函数的常数项不改变最优点的位置，故可不写；计算最优值时若原题有常数项，则应加回。
+
+\subsection{二次型系数与凸性}\label{ch06-sec01-sub-convex}
+任意实矩阵 $B$ 满足
+\[
+ x^\T Bx=x^\T\frac{B+B^\T}{2}x,
+\]
+因为 $x^\T Bx$ 是标量，等于其转置。因此写成对称矩阵 $G$ 不失一般性。对称性还使梯度和海塞矩阵分别为
+\begin{equation}\label{ch06-sec01-eq-gradient}
+ \grad q(x)=Gx+g,\qquad \hess q(x)=G.
+\end{equation}
+当目标函数已展开成多项式时，平方项 $x_i^2$ 的系数乘 $2$ 得 $G_{ii}$；交叉项 $x_ix_j$（$i\ne j$）的系数就是 $G_{ij}=G_{ji}$，因为矩阵乘开时交叉项出现两次而外面有 $1/2$。线性项的系数组成 $g$。也可以直接求海塞矩阵来确定 $G$。
+
+\begin{definition}[凸二次规划]\label{ch06-sec01-def-convex}
+若 $G\succeq0$，则称 \cref{ch06-sec01-eq-qp} 为凸二次规划。此时目标函数为凸函数，而线性约束确定的可行域为凸集。若 $G\succ0$，则目标函数严格凸。
+\end{definition}
+\begin{proposition}[凸性与全局最优性]\label{ch06-sec01-prop-global}
+凸二次规划的局部极小点都是全局极小点。若 $G\succ0$ 且可行域非空，则问题具有唯一全局极小点。
+\end{proposition}
+\begin{proof}
+等式约束和半空间都是凸集，它们的交集仍为凸集；由第一章已学的凸规划性质得到局部极小点的全局性。
+若 $G\succ0$，则 $q$ 严格凸，故不可能存在两个不同的极小点。另一方面，
+\[
+ q(x)\ge\frac12\lambda_{\min}(G)\|x\|_2^2-\|g\|_2\|x\|_2,
+\]
+当 $\|x\|_2\to\infty$ 时右端趋于 $+\infty$。可行域为非空闭集，因此连续目标函数可在其中取得极小值。
+\end{proof}
+上述存在性推导是第一章凸性结论在本模型上的直接应用，不另作课堂新证明归属。
+
+课件指出，二次规划的形式较一般约束非线性规划简单，适当的求解方法具有有限步求解或识别不可行性的性质，其效果取决于目标的曲率和不等式约束的数量。教材也将它作为其他约束最优化方法中的重要子问题。
+\begin{noteattention}
+有限步性质不能理解为每个二次规划必有最优解或不可行两种结果：问题也可能可行但目标无下界，例如 $q(x)=-x^2$、$x\ge0$。当 $G$ 不定时不能只根据驻点判断最优性；等式约束下尤其要区分原空间和可行方向上的二次型。
+\end{noteattention}
+
+\section{等式约束二次规划问题}\label{ch06-sec02-equality}
+\subsection{约束矩阵与自由度}\label{ch06-sec02-sub-feasible}
+考虑只含等式约束的问题
+\begin{equation}\label{ch06-sec02-eq-model}
+ \min_{x\in\R^n}\ q(x)=\frac12x^\T Gx+g^\T x,\qquad A^\T x=b,
+\end{equation}
+其中 $A\in\R^{n\times m}$，$b\in\R^m$，假设 $\operatorname{rank}(A)=m$，即 $A$ 列满秩而 $A^\T$ 行满秩。
+与第二章常用 $Ax=b$ 的记法不同，本章将每条等式的系数列向量排成矩阵 $A$ 的一列。于是 $m\le n$，且 $A^\T x=b$ 对任意 $b$ 都相容。
+
+若 $m=n$，则 $A^\T$ 可逆，唯一可行点 $x=(A^\T)^{-1}b$ 自然是唯一最优点，不必再极小化。
+通常 $m<n$，约束只确定了 $m$ 个相互独立的线性关系，仍有 $n-m$ 个自由度。
+
+\begin{definition}[可行方向与零空间]\label{ch06-sec02-def-nullspace}
+若 $x_p$ 满足 $A^\T x_p=b$，则保持等式可行的方向 $d$ 满足
+\begin{equation}\label{ch06-sec02-eq-null}
+ A^\T d=0 .
+\end{equation}
+它们构成 $\ker A^\T$，维数为 $n-m$。任意可行点均为 $x_p+d$，其中 $d\in\ker A^\T$。
+\end{definition}
+事实上，$A^\T(x_p+td)=b+tA^\T d$，因此沿这样的方向可任取实数 $t$ 而保持可行。等式约束的法向量与可行方向正交。
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=1.15cm]
+ \draw[NoteMuted,thin,->] (-.15,0)--(4.1,0) node[right] {$x_1$};
+ \draw[NoteMuted,thin,->] (0,-.15)--(0,2.7) node[above] {$x_2$};
+ \draw[NoteAccent,thick] (.2,.98)--(3.9,2.46);
+ \fill[NoteAccent] (1.55,1.52) circle (1.6pt) node[below] {$x_p$};
+ \draw[NoteAccent,thick,->] (1.55,1.52)--(2.8,2.02) node[below right] {$d$};
+ \draw[NoteMuted,thick,->] (1.55,1.52)--(1.15,2.52) node[above] {$a$};
+ \node[NoteMuted,anchor=north west] at (2.45,1.45) {$a^\T x=b$};
+\end{tikzpicture}
+\caption{二维等式约束的可行方向：沿直线移动保持约束成立。}\label{ch06-fig-feasible}
+\end{figure}
+
+\subsection{直接消去法}\label{ch06-sec02-sub-eliminate}
+\textbf{课堂推导的关键：}先找到 $m$ 个可独立求出的变量，再把目标函数改写成剩余自由变量的二次函数。这个方法与线性规划的基变量处理相似。
+
+由于 $A^\T$ 行满秩，适当重新排列变量，总能取其 $m$ 个线性无关的列组成可逆方阵 $A_B^\T$。把相应对象同时分块：
+\[
+ A=\begin{pmatrix}A_B\\A_N\end{pmatrix},\quad
+ x=\begin{pmatrix}x_B\\x_N\end{pmatrix},\quad
+ g=\begin{pmatrix}g_B\\g_N\end{pmatrix},\quad
+ G=\begin{pmatrix}G_{BB}&G_{BN}\\G_{NB}&G_{NN}\end{pmatrix}.
+\]
+这里 $A_B\in\R^{m\times m}$，$A_N\in\R^{(n-m)\times m}$，$x_B\in\R^m$，$x_N\in\R^{n-m}$，并且 $G_{NB}=G_{BN}^\T$。
+由约束
+\[
+ A_B^\T x_B+A_N^\T x_N=b
+\]
+得到
+\begin{equation}\label{ch06-sec02-eq-elimination}
+ x_B=A_B^{-\T}(b-A_N^\T x_N),
+ \qquad A_B^{-\T}:=(A_B^\T)^{-1}=(A_B^{-1})^\T .
+\end{equation}
+任取 $x_N$ 都能由此唯一确定一个可行的 $x$。这就是消去约束、将问题转为无约束优化的原因。
+
+记 $c=A_B^{-\T}b$，$D=-A_B^{-\T}A_N^\T$，
+则 $x_B=c+Dx_N$。按课堂板书，将目标的各块全部乘开：
+\begin{align*}
+ q(x)={}&\frac12 x_B^\T G_{BB}x_B+
+ \frac12 x_N^\T G_{NB}x_B\\
+ &+\frac12 x_B^\T G_{BN}x_N+
+ \frac12 x_N^\T G_{NN}x_N+g_B^\T x_B+g_N^\T x_N .
+\end{align*}
+将 $x_B=c+Dx_N$ 代入上式，逐项整理：
+\begin{align*}
+ \widehat q(x_N)={}&\frac12(c^\T+x_N^\T D^\T)G_{BB}(c+Dx_N)\\
+ &+\frac12 x_N^\T G_{NB}(c+Dx_N)
+  +\frac12(c^\T+x_N^\T D^\T)G_{BN}x_N\\
+ &+\frac12 x_N^\T G_{NN}x_N
+  +g_B^\T(c+Dx_N)+g_N^\T x_N\\
+ ={}&\frac12 x_N^\T\widehat Gx_N+\widehat g^\T x_N+\widehat c.
+\end{align*}
+其中利用 $G_{BB}=G_{BB}^\T$、$G_{NB}=G_{BN}^\T$ 合并两个转置相等的标量，系数为
+\begin{equation}\label{ch06-sec02-eq-reduced-compact}
+ \begin{aligned}
+ \widehat G&=D^\T G_{BB}D+G_{NB}D+D^\T G_{BN}+G_{NN},\\
+ \widehat g&=g_N+D^\T g_B+(G_{NB}+D^\T G_{BB})c,\\
+ \widehat c&=\frac12 c^\T G_{BB}c+g_B^\T c .
+ \end{aligned}
+\end{equation}
+将 $c,D$ 换回原分块，得到教材的完整表达式：
+\begin{equation}\label{ch06-sec02-eq-reduced-full}
+ \begin{aligned}
+ \widehat G={}&G_{NN}-G_{NB}A_B^{-\T}A_N^\T\\
+ &-A_NA_B^{-1}G_{BN}
+   +A_NA_B^{-1}G_{BB}A_B^{-\T}A_N^\T,\\
+ \widehat g={}&g_N-A_NA_B^{-1}g_B\\
+ &+(G_{NB}-A_NA_B^{-1}G_{BB})A_B^{-\T}b,\\
+ \widehat c={}&\frac12 b^\T A_B^{-1}G_{BB}A_B^{-\T}b+
+ g_B^\T A_B^{-\T}b .
+ \end{aligned}
+\end{equation}
+原板书先收集四个二次项，两个交叉块带负号，再提示类似整理一次项。这里把由 $b$ 产生的一次项也按教材补齐；否则 $\widehat g$ 一般不正确。
+\begin{keyidea}{老师强调}
+求 $\widehat q$ 的极小点，只需要 $\widehat G$ 与 $\widehat g$，因为
+$\grad\widehat q(x_N)=\widehat Gx_N+\widehat g$ 中不包含常数 $\widehat c$。常数项可以不整理；若题目要求最优目标值，仍须代回原函数计算。
+\end{keyidea}
+
+\subsection{约化海塞矩阵与最优性}\label{ch06-sec02-sub-curvature}
+\begin{definition}[投影（约化）海塞矩阵]\label{ch06-sec02-def-reduced}
+记
+\begin{equation}\label{ch06-sec02-eq-param}
+ x_p=\begin{pmatrix}c\\0\end{pmatrix},\quad
+ Z=\begin{pmatrix}D\\I_{n-m}\end{pmatrix},\quad
+ x=x_p+Zx_N .
+\end{equation}
+则 $A^\T x_p=b$，$A^\T Z=0$，且 $Z$ 的 $n-m$ 个列向量线性无关，构成 $\ker A^\T$ 的一组基。
+将目标以自由变量表示，得到
+\begin{equation}\label{ch06-sec02-eq-reduced}
+ \begin{aligned}
+ \widehat q(y)&=q(x_p+Zy)=\tfrac12 y^\T\widehat G y+\widehat g^\T y+\widehat c,\\
+ \widehat G&=Z^\T GZ,\quad
+ \widehat g=Z^\T(Gx_p+g),\quad \widehat c=q(x_p),
+ \end{aligned}
+\end{equation}
+其中 $y=x_N$。$\widehat G=Z^\T GZ$ 是沿可行方向的二次项矩阵，教材称投影 Hesse 矩阵，也称约化海塞矩阵。
+\end{definition}
+
+\begin{theorem}[可行方向上的正定性与唯一极小点]\label{ch06-sec02-thm-reduced}
+$\widehat G\succ0$ 等价于对所有非零的可行方向 $d\in\ker A^\T$ 有 $d^\T Gd>0$。
+当此条件成立时，原问题有唯一全局最优解，其自由变量为
+\begin{equation}\label{ch06-sec02-eq-solution}
+ x_N^\ast=-\widehat G^{-1}\widehat g,\qquad
+ x_B^\ast=A_B^{-\T}(b-A_N^\T x_N^\ast).
+\end{equation}
+\end{theorem}
+\begin{proof}
+任意 $d\in\ker A^\T$ 可唯一写作 $d=Zy$。由于 $Z$ 列满秩，$d\ne0$ 当且仅当 $y\ne0$，而 $d^\T Gd=y^\T\widehat Gy$。这就证明两种正定性等价。
+若 $\widehat G\succ0$，则 $\widehat q$ 是正定二次函数，令梯度为零得到唯一全局极小点。再由 \cref{ch06-sec02-eq-elimination} 回代得到原变量。
+\end{proof}
+
+\Needspace{6\baselineskip}
+\begin{remark}[半正定和不定的情形]\label{ch06-sec02-rem-semidefinite}
+教材第 185--186 页进一步说明：若 $\widehat G\succeq0$ 但奇异，$\widehat Gy=-\widehat g$ 相容时驻点为全局极小点，解一般不唯一；若不相容，则沿某个零曲率方向线性项使目标无下界。若 $\widehat G$ 有负特征值，沿对应方向的二次项使目标趋于 $-\infty$。
+这是本章曲率判断的数学边界，不将教材未展讲的广义逆求解公式作为课堂算法另行展开。
+\end{remark}
+
+\begin{algorithm}[直接消去法]\label{ch06-sec02-alg-eliminate}
+\textbf{输入：} 对称矩阵 $G$、向量 $g,b$ 及列满秩矩阵 $A$。\\
+\textbf{输出：} 若唯一极小点存在，给出最优点 $x^\ast$，需要时计算最优值。
+\begin{enumerate}
+ \item 若 $m=n$，直接求解 $A^\T x=b$ 并结束；否则选取可逆分块 $A_B^\T$。
+ \item 由 \cref{ch06-sec02-eq-elimination} 表示 $x_B$，代入目标并整理 $\widehat G,\widehat g$。手算时可直接在多项式中代入，不必强制乘出所有分块。
+ \item 若 $\widehat G\succ0$，解 $\widehat Gx_N=-\widehat g$，回代得到 $x_B$；若不正定，按 \cref{ch06-sec02-rem-semidefinite} 判断有无极小点及唯一性。
+ \item 检验原等式约束及约化梯度。正定情形通过检验即停止；半正定相容时保留解集，目标无下界时报告无有限最优解。
+\end{enumerate}
+\end{algorithm}
+整个方法是有限的代数消元，而非需要选步长的迭代法。教材提醒，当 $A_B$ 接近奇异时直接求逆和多次矩阵乘法可能引入较大误差；实际求解线性方程组时可用分解，不必显式求逆。
+
+\subsection{拉格朗日乘子法与 KKT 方程}\label{ch06-sec02-sub-kkt}
+另一种思路是保留所有变量，利用等式约束的最优性条件一次求解 $x$ 与乘子。按本章教材和课堂约定，
+\begin{equation}\label{ch06-sec02-eq-lagrangian}
+ L(x,\lambda)=\frac12x^\T Gx+g^\T x-\lambda^\T(A^\T x-b),
+ \qquad \lambda\in\R^m .
+\end{equation}
+每个等式约束对应一个乘子。将最后一项展开为 $-\lambda^\T A^\T x+\lambda^\T b$，分别对两组变量求列梯度，有
+\[
+ \grad_xL=Gx+g-A\lambda,\qquad
+ \grad_\lambda L=-(A^\T x-b).
+\]
+因此一阶条件为
+\begin{equation}\label{ch06-sec02-eq-kkt}
+ \begin{cases}
+ Gx^\ast+g-A\lambda^\ast=0,\\
+ A^\T x^\ast=b .
+ \end{cases}
+\end{equation}
+第一式表示目标梯度位于约束法向空间，第二式表示原问题可行性。这是第七章 KKT 条件在仅有等式约束时的特例。
+
+\begin{theorem}[等式约束的一阶必要条件]\label{ch06-sec02-thm-kkt}
+若 $x^\ast$ 是 \cref{ch06-sec02-eq-model} 的局部极小点，且 $A$ 列满秩，则存在唯一 $\lambda^\ast$ 使 \cref{ch06-sec02-eq-kkt} 成立。
+\end{theorem}
+\begin{proof}
+任取 $d\in\ker A^\T$，$x^\ast+td$ 总满足约束。于是 $q(x^\ast+td)$ 在 $t=0$ 处取得局部极小，求导得到 $d^\T(Gx^\ast+g)=0$。因此
+$Gx^\ast+g\in(\ker A^\T)^\perp=\operatorname{range}(A)$。存在 $\lambda^\ast$ 满足第一式，且 $A$ 列满秩保证乘子唯一。第二式来自可行性。
+\end{proof}
+此证明采用第一章等式约束必要条件的可行方向推导。
+
+将 \cref{ch06-sec02-eq-kkt} 第二式改写成 $-A^\T x=-b$，得到课件中的对称分块系统
+\begin{equation}\label{ch06-sec02-eq-kkt-matrix}
+ \underbrace{\begin{pmatrix}G&-A\\-A^\T&0_{m\times m}\end{pmatrix}}_{K}
+ \begin{pmatrix}x^\ast\\\lambda^\ast\end{pmatrix}
+ =-\begin{pmatrix}g\\b\end{pmatrix}.
+\end{equation}
+其中 $K$ 为 $(n+m)$ 阶 KKT 矩阵。也可直接保留第二式 $A^\T x=b$，此时矩阵下左块为 $A^\T$、右端下块为 $b$；两种形式只相差第二组方程乘 $-1$。
+\begin{keyidea}{老师强调}
+从题目正确读出 $G,g,A,b$ 后，可以直接列 \cref{ch06-sec02-eq-kkt-matrix}，无需每次重写拉格朗日函数并重新求导。但应理解每一块从何而来，特别是 $-A^\T$ 与 $-b$ 必须同时出现。
+\end{keyidea}
+
+\begin{theorem}[KKT 系统的非奇异性]\label{ch06-sec02-thm-nonsingular}
+若 $A$ 列满秩，且 $Z^\T GZ\succ0$，则 \cref{ch06-sec02-eq-kkt-matrix} 中的矩阵 $K$ 非奇异，KKT 对 $(x^\ast,\lambda^\ast)$ 唯一存在。
+\end{theorem}
+\begin{proof}
+教材定理 6.2.1 的证明如下。设 $K$ 的齐次方程有解 $(d,\mu)$，即
+$Gd-A\mu=0$、$A^\T d=0$。左乘第一式以 $d^\T$ 得
+$d^\T Gd=d^\T A\mu=0$。由 $d=Zy$ 与 $Z^\T GZ\succ0$ 得 $y=0$，从而 $d=0$。
+再由 $A\mu=0$ 及 $A$ 列满秩得到 $\mu=0$。故齐次系统只有零解，$K$ 非奇异。
+\end{proof}
+
+\begin{theorem}[KKT 点的全局最优性]\label{ch06-sec02-thm-sufficient}
+若 $(x^\ast,\lambda^\ast)$ 满足 \cref{ch06-sec02-eq-kkt}，则对任意可行点 $x=x^\ast+d$，
+\begin{equation}\label{ch06-sec02-eq-difference}
+ q(x)-q(x^\ast)=\frac12 d^\T Gd,\qquad A^\T d=0 .
+\end{equation}
+若 $G$ 在 $\ker A^\T$ 上半正定，则 $x^\ast$ 是全局极小点；若在该空间上正定，则 $x^\ast$ 是唯一全局极小点。
+\end{theorem}
+\begin{proof}
+由可行性 $A^\T d=0$，利用 $G$ 对称性和 KKT 第一式，
+\begin{align*}
+ q(x^\ast+d)-q(x^\ast)
+ &=d^\T(Gx^\ast+g)+\tfrac12d^\T Gd\\
+ &=d^\T A\lambda^\ast+\tfrac12d^\T Gd
+ =\tfrac12d^\T Gd .
+\end{align*}
+若在可行方向上半正定，差值非负；若正定，则当 $d\ne0$ 时差值严格为正，结论成立。
+\end{proof}
+\sourcehint{以上两条结论分别对应教材定理 6.2.1 和定理 6.2.6 的核心内容；保留简洁的标准证明，用于说明课堂方程组为何能得到最优解。}
+\sourcehint{12 月 11 日答疑明确原定理证明不直接考察，证明题为基于已有结论的等式推导。本节仍保留标准证明以便理解与推导。}
+
+\begin{algorithm}[拉格朗日乘子法]\label{ch06-sec02-alg-kkt}
+\textbf{输入：} $G=G^\T,g,A,b$，其中 $A$ 列满秩。\\
+\textbf{输出：} KKT 点及相应乘子，结合曲率判定全局最优性。
+\begin{enumerate}
+ \item 读出目标和约束系数，列出 \cref{ch06-sec02-eq-kkt-matrix}。
+ \item 解线性方程组，得到 $x,\lambda$；若系统不相容，则无 KKT 点，因必要条件知无极小解。
+ \item 验算 $A^\T x=b$ 和 $Gx+g-A\lambda=0$；检验 $\ker A^\T$ 上的二次型。
+ \item 若 $Z^\T GZ\succ0$，报告唯一最优解并停止；若半正定，报告全局极小点及可能的非唯一性；若有负曲率，则目标无下界。
+\end{enumerate}
+\end{algorithm}
+
+\begin{remark}[两种方法的联系]\label{ch06-sec02-rem-equivalence}
+直接消去法的驻点条件 $Z^\T(Gx+g)=0$ 等价于梯度属于 $\operatorname{range}(A)$，即存在乘子满足 KKT 第一式；消去法的参数化自动满足第二式。故两法本质相同。
+若用消去法求出了 $x^\ast$，需要乘子时可由 $A\lambda=Gx^\ast+g$ 得到，或直接利用前 $m$ 个分块分量
+$\lambda^\ast=A_B^{-1}(g_B+G_{BB}x_B^\ast+G_{BN}x_N^\ast)$。
+等式约束的乘子可以为负，不要求非负性。
+\end{remark}
+
+\Needspace{13\baselineskip}
+\subsection{课堂例题与练习}\label{ch06-sec02-sub-examples}
+\begin{example}[正定二次目标的等式约束问题]\label{ch06-sec02-ex-textbook}
+求解教材例 6.2.2：
+\[
+ \begin{aligned}
+ \min\quad &3x_1^2+2x_1x_2+x_1x_3+\tfrac52x_2^2
+  +2x_2x_3+2x_3^2-8x_1-3x_2-3x_3,\\
+ \text{约束}\quad &x_1+x_3=3,\qquad x_2+x_3=0 .
+ \end{aligned}
+\]
+由平方项、交叉项与线性项读得
+\[
+ G=\begin{pmatrix}6&2&1\\2&5&2\\1&2&4\end{pmatrix},\
+ g=\begin{pmatrix}-8\\-3\\-3\end{pmatrix},\
+ A^\T=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix},\
+ b=\begin{pmatrix}3\\0\end{pmatrix}.
+\]
+注意两条约束的系数分别构成 $A$ 的两列。直接检查 $G$ 的顺序主子式为 $6,26,83$，均为正，所以 $G\succ0$，可行域上的极小点唯一。
+\end{example}
+
+\textbf{方法一：拉格朗日乘子法（课堂先讲）。}
+按 \cref{ch06-sec02-eq-kkt} 列出五元线性方程组
+\[
+ \begin{cases}
+ 6x_1+2x_2+x_3-8-\lambda_1=0,\\
+ 2x_1+5x_2+2x_3-3-\lambda_2=0,\\
+ x_1+2x_2+4x_3-3-\lambda_1-\lambda_2=0,\\
+ x_1+x_3=3,\quad x_2+x_3=0.
+ \end{cases}
+\]
+将最后两式代入前三式，令 $t=x_3$，得到
+\[
+ \lambda_1=10-7t,\qquad \lambda_2=3-5t,\qquad
+ t-\lambda_1-\lambda_2=0.
+\]
+因此 $13t=13$，$t=1$。解为
+\[
+ \boxed{x^\ast=(2,-1,1)^\T,\qquad \lambda^\ast=(3,-2)^\T.}
+\]
+验算 $A^\T x^\ast=(3,0)^\T$，
+$Gx^\ast+g=(3,-2,1)^\T=A\lambda^\ast$。
+
+\textbf{方法二：直接消去法。}
+$A^\T$ 的前两列组成单位阵，因而选 $x_B=(x_1,x_2)^\T$、$x_N=x_3=t$。
+由约束 $x_1=3-t$、$x_2=-t$，代入目标：
+\begin{align*}
+ \widehat q(t)
+ &=3(3-t)^2+2(3-t)(-t)+(3-t)t+\tfrac52t^2\\
+ &\quad+2(-t)t+2t^2-8(3-t)+3t-3t\\
+ &=\tfrac{13}{2}t^2-13t+3.
+\end{align*}
+于是 $\widehat q'(t)=13t-13$，$\widehat q''(t)=13>0$，解得 $t=1$。
+回代仍得 $x^\ast=(2,-1,1)^\T$，最小值为 $q(x^\ast)=-7/2$。
+从零空间看，$Z=(-1,-1,1)^\T$，$x_p=(3,0,0)^\T$，
+$Z^\T GZ=13$、$Z^\T(Gx_p+g)=-13$，同样得到上述约化问题。
+
+\Needspace{13\baselineskip}
+\begin{exercise}[课堂留练：不定二次目标]\label{ch06-sec02-ex-indefinite}
+课件第 10 页给出（不提交）：
+\[
+ \begin{aligned}
+ \min\quad &q(x)=x_1^2-x_2^2-x_3^2,\\
+ \text{约束}\quad &x_1+x_2+x_3=1,\qquad x_2-x_3=1 .
+ \end{aligned}
+\]
+课件批注指出，答案为 $x^\ast=(-1,\frac32,\frac12)^\T$，
+使用 KKT 条件时 $\lambda^\ast=(-2,-1)^\T$。以下代数过程按原题复算补全。
+\end{exercise}
+
+\textbf{方法一：直接消去。}
+取 $t=x_3$，由第二个约束得 $x_2=1+t$，
+再由第一个约束得 $x_1=1-(1+t)-t=-2t$。
+所以
+\[
+ \widehat q(t)=4t^2-(1+t)^2-t^2=2t^2-2t-1 .
+\]
+令 $\widehat q'(t)=4t-2=0$，得 $t=\frac12$，
+且 $\widehat q''(t)=4>0$。唯一极小点为
+\[
+ x^\ast=\left(-1,\tfrac32,\tfrac12\right)^\T,\qquad
+ q(x^\ast)=-\tfrac32.
+\]
+
+\textbf{方法二：拉格朗日乘子法。}
+原矩阵及约束数据为
+\[
+ G=\begin{pmatrix}2&0&0\\0&-2&0\\0&0&-2\end{pmatrix},\
+ g=\begin{pmatrix}0\\0\\0\end{pmatrix},\
+ A^\T=\begin{pmatrix}1&1&1\\0&1&-1\end{pmatrix},\
+ b=\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+KKT 条件给出
+\[
+ \begin{cases}
+ 2x_1-\lambda_1=0,\\
+ -2x_2-\lambda_1-\lambda_2=0,\\
+ -2x_3-\lambda_1+\lambda_2=0,\\
+ x_1+x_2+x_3=1,\quad x_2-x_3=1 .
+ \end{cases}
+\]
+由约束表示 $x=(-2t,1+t,t)^\T$，前三式依次得到
+$\lambda_1=-4t$，$\lambda_2=-2+2t$ 及
+$-2t+4t-2+2t=0$。所以 $t=\frac12$，代回得
+\[
+ \boxed{x^\ast=(-1,\tfrac32,\tfrac12)^\T,\qquad
+ \lambda^\ast=(-2,-1)^\T .}
+\]
+选 $Z=(-2,1,1)^\T$，有 $A^\T Z=0$，且
+$Z^\T GZ=8-2-2=4>0$，因此根据 \cref{ch06-sec02-thm-sufficient}，所得点是唯一全局极小点。
+直接验证 $A^\T x^\ast=b$ 及 $Gx^\ast=(-2,-3,-1)^\T=A\lambda^\ast$。
+
+\begin{noteattention}
+本练习中 $G=\operatorname{diag}(2,-2,-2)$ 是不定矩阵，然而约束把可以移动的方向限制在一维零空间内，约化矩阵为正数 $4$。判断等式约束二次规划的解是否最优，应关注可行方向的曲率，而不是机械地要求整个 $G$ 正定。
+课堂转写把三元向量的前两项混成了负小数；这里遵照课件原题、红色批注和独立计算给出的完整三元答案。
+\end{noteattention}
+
+\section{本章复习}\label{ch06-sec03-review}
+\subsection{本章小结}\label{ch06-sec03-sub-summary}
+本章考虑的二次规划具有常海塞矩阵和线性可行域。直接消去法用约束消掉基本变量，将问题变成关于自由变量的二次极小化；拉格朗日乘子法则保留全部变量，用约束法向空间刻画驻点。两法在数学上等价。
+等式约束下，真正控制目标变化的是 $Z^\T GZ$，而不是原空间中所有方向的曲率。这也是课堂末尾不定二次目标例题的关键。
+
+\subsection{必记结论与公式表}\label{ch06-sec03-sub-formulas}
+\begin{table}[H]
+\centering
+\caption{本章核心公式}\label{ch06-tab-formulas}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+内容 & 公式及条件\\
+\midrule
+目标与梯度 & $q(x)=\frac12x^\T Gx+g^\T x$，$\grad q=Gx+g$\\
+约束与零空间 & $A^\T x=b$，$A^\T d=0$\\
+基本变量 & $x_B=A_B^{-\T}(b-A_N^\T x_N)$\\
+约化系数 & $\widehat G=Z^\T GZ$，$\widehat g=Z^\T(Gx_p+g)$\\
+消元解 & $\widehat G\succ0$ 时 $x_N^\ast=-\widehat G^{-1}\widehat g$，回代 $x_B^\ast$\\
+乘子条件 & $Gx+g-A\lambda=0$，$A^\T x=b$\\
+对称 KKT & $K=\left(\begin{smallmatrix}G&-A\\-A^\T&0\end{smallmatrix}\right)$，右端为 $(-g^\T,-b^\T)^\T$\\
+最优性判别 & $q(x)-q(x^\ast)=\frac12d^\T Gd$（$d$ 可行），零空间上正定保证唯一最优\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{易错点与常见误区}\label{ch06-sec03-sub-traps}
+\begin{enumerate}
+ \item 区分 $A$ 与 $A^\T$ 的维数；本章 $A$ 的列对应每条约束。
+ \item 读取 $G$ 时平方项系数乘二，交叉项系数直接填入两个对称位置。
+ \item 同步分块 $x,g,G,A$；$x_N$ 自由取值，$x_B$ 由约束决定。
+ \item 约化一次项不能只保留原线性项，还要收集由常向量 $c$ 带来的二次型交叉项。
+ \item 对称 KKT 下左块为 $-A^\T$、右端下块为 $-b$，两处符号必须一致。
+ \item 等式乘子无符号限制；约束最优点通常满足 $\grad q=A\lambda$ 而不是 $\grad q=0$。
+ \item KKT 条件是必要条件，判断全局极小需检查可行方向曲率。原矩阵不定并不排除约化矩阵正定。
+ \item 只求最优点可略去常数；若要求最优值，代回原目标计算。
+\end{enumerate}
+
+\subsection{术语表}\label{ch06-sec03-sub-terms}
+\begin{table}[H]
+\centering
+\caption{本章主要术语}\label{ch06-tab-terms}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+中文术语 & 英文术语\\
+\midrule
+二次规划 & quadratic programming (QP)\\
+凸二次规划 & convex quadratic programming\\
+等式约束 & equality constraint\\
+直接消去法 & direct elimination method\\
+基本变量、自由变量 & basic variable, free variable\\
+零空间、可行方向 & null space, feasible direction\\
+投影（约化）海塞矩阵 & reduced Hessian\\
+拉格朗日乘子 & Lagrange multiplier\\
+KKT 条件 & Karush--Kuhn--Tucker conditions\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{教材与课程材料对应}\label{ch06-sec04-sources}
+\begin{table}[H]
+\centering
+\caption{本章讲授范围与材料}\label{ch06-tab-sources}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+笔记位置 & 课程材料 & 教材对应\\
+\midrule
+\cref{ch06-sec01-model} & 第六章课件第 1--3 页，12 月 4 日 10:51 起 & §6.1，第 184 页\\
+\cref{ch06-sec02-sub-feasible,ch06-sec02-sub-eliminate} & 第 4--7 页，14:44--29:55 & §6.2，第 184--186 页直接消去法\\
+\cref{ch06-sec02-sub-curvature,ch06-sec02-sub-kkt} & 第 8--9 页，30:01--33:56，结合消元与例题 & §6.2，第 185--188 页及 191--192 页相关结论\\
+\cref{ch06-sec02-sub-examples} & 第 9--10 页，33:56--43:43 & 第 188 页例 6.2.2；课件额外留练\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\sourcehint{教材为《最优化方法（第三版）》。纸面第 192 页前半仍属 §6.2，书中第 186 页起广义消去法、软件例 6.2.3、KKT 惯性定理及像空间、分解求解公式均未见课堂展开，故不另写算法或程序。第 192 页起 §6.3 有效集方法未讲，不展开。当前章的课堂题面与批注全部核对，细节勘误记录在验收清单。}
+
+
+

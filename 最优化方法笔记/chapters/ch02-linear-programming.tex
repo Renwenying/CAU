@@ -1,0 +1,889 @@
+\chapter{线性规划}\label{ch02}
+
+\subsection*{本章导读}
+线性规划的等值线互相平行，可行域由线性约束围成。二维问题可以直接看出等值线最后接触可行域的位置。推广到高维时，把顶点写成基本可行解，再用换基代替作图。原问题和对偶问题提供两个方向的界，二者取值相等时即可确认最优。
+
+\begin{keyidea}{知识地图}
+\textbf{几何与代数}\quad 可行域、顶点、基本可行解、表示定理（\cref{ch02-sec01-basics}）
+
+\textbf{原始单纯形}\quad 初始可行基、检验数、最小比值、换基（\cref{ch02-sec02-simplex}）
+
+\textbf{对偶}\quad 写对偶、弱对偶与强对偶、对偶可行基、对偶单纯形（\cref{ch02-sec03-dual}）
+\end{keyidea}
+
+\begin{examnote}
+根据考核标准，教材 §2.4 线性规划的内点算法为\textbf{了解、不考}（\cref{ch02-sec04-interior}）。
+\end{examnote}
+
+\subsection*{课堂顺序说明}
+10 月 13 日后半课介绍建模与图解。10 月 16 日从标准形和顶点继续，10 月 20 日推导单纯形迭代和表算，10 月 23 日讨论修正单纯形、人工变量与有限终止。10 月 27 日先复习 Bland 规则，再讲写对偶与弱对偶。10 月 30 日的手写记录给出强对偶证明和对偶单纯形表的首轮换基。
+
+\section{线性规划问题和基本性质}\label{ch02-sec01-basics}
+线性等式和非严格线性不等式的公共解集是闭凸多面体（\cref{ch01-sec02-def-polyhedron}）。
+
+\subsection{从模型到等值线}\label{ch02-sub-graph}
+\cref{ch01-sec01-def-lp-qp}给出了线性规划的形式。生产问题常把产品数量当作变量、产能当作上界。成本问题还会给出最低需求。含整数决策的问题，其连续松弛也可用线性规划求解。
+
+课件 2-1 第 3 张指出，实际模型可有成百上万的变量，单纯形等方法也用于求解其他问题中的线性规划子问题。例如，整数线性规划的分支定界法在各个节点求线性规划松弛，为排除不能改进当前方案的分支提供目标值的界。
+
+\begin{example}[生产与资源分配]\label{ch02-ex-production}
+甲、乙每吨分别用 A 原料 $3,2$ 吨，用 B 原料 $5,1$ 吨，每吨利润分别为 $3,1$ 千元。取 $x_1,x_2$ 为两种产品每周产量。极大化 $3x_1+x_2$，约束为
+\[
+3x_1+2x_2\le160,\qquad 5x_1+x_2\le150,\qquad x_1,x_2\ge0.
+\]
+边界交点为 $(20,50)$。与其余三个顶点 $(0,0),(30,0),(0,80)$ 比较，最大利润为 $110$ 千元。
+\end{example}
+
+\begin{example}[采购成本]\label{ch02-ex-material}
+A、B 两种材料合计需至少 $350$ kg，A 至少 $100$ kg。每千克需分别耗时 $2,1$ 小时，总工时不超过 $600$，单价分别为 $2,3$ 千元。令 $x_1,x_2$ 为采购量，极小化 $2x_1+3x_2$，约束为
+\[
+ x_1+x_2\ge350,\quad x_1\ge100,\quad 2x_1+x_2\le600,\quad x_2\ge0 .
+\]
+沿边 $x_1+x_2=350$，目标为 $1050-x_1$，在 $x_1=250$ 处达到边上的最小值。三角形的第三个顶点 $(100,400)$ 的成本更高，故最优采购量为 $(250,100)$，成本为 $800$ 千元。
+\end{example}
+
+二维图解先画边界直线，再用试点判断每条不等式保留哪一侧。目标 $z=c^\T x$ 的等值线垂直于 $c$。求最大值时沿 $c$ 平移，求最小值时沿 $-c$ 平移。有限最优时，极端位置与可行域相接。
+
+\begin{example}[图解法的四种结果]\label{ch02-ex-graph}
+课件前两个例子共用可行域
+\[
+ x_1+2x_2\le30,\quad 3x_1+2x_2\le60,\quad x_2\le12,\quad x_1,x_2\ge0 .
+\]
+依次沿边界得到 $(0,0),(20,0),(15,15/2),(6,12),(0,12)$。
+\begin{enumerate}[label=(\arabic*)]
+\item 极大化 $40x_1+50x_2$。五个顶点的值依次为 $0,800,975,840,600$。唯一最优点为 $C=(15,15/2)$。
+\item 极大化 $40x_1+80x_2=40(x_1+2x_2)$。最优等值线为 $x_1+2x_2=30$，最优值为 $1200$。整条线段 $BC$ 均最优，其中 $B=(6,12)$。
+\item 极小化 $-2x_1-4x_2$，条件为 $2x_1+x_2\ge8$、$-2x_1+x_2\le2$、$x_1,x_2\ge0$。从 $(4,0)$ 沿 $(1,0)$ 正向始终可行，目标趋于 $-\infty$。
+\item 条件 $-x_1-x_2\ge1$ 与 $x_1,x_2\ge0$ 不相容。因此极小化 $3x_1+2x_2$ 的问题无可行解。
+\end{enumerate}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.63\linewidth]{lp-graph.pdf}
+\caption{图解例的共同可行域。粗线段 $BC$ 是第二个目标的最优边，虚线为第一个目标在最优点 $C$ 的等值线。}
+\label{ch02-fig-graph}
+\end{figure}
+
+\begin{noteattention}
+有限最优值、最优解的个数、可行域的有界性是不同的信息。无界可行域可能有有限最优值，例如在 $x_1,x_2\ge0$ 上极小化 $x_1+x_2$。若 $c\ne0$，环境空间中的内点可以沿 $-c$ 下降，最优点因而落在边界上。若 $c=0$，每个可行点都最优。含等式时可行域在环境空间中可能没有内点。最优点可以填满一条边，标准形只保证存在一个最优顶点。
+\end{noteattention}
+
+\subsection{标准形式与等价变换}\label{ch02-sub-standard}
+\begin{definition}[标准形式]\label{ch02-def-standard}
+本课程把线性规划的标准形写为
+\begin{equation}\label{ch02-eq-standard}
+ \min c^\T x,\qquad Ax=b,\qquad x\ge0 ,
+\end{equation}
+其中 $A\in\R^{m\times n}$，$b\in\R^m$，$c,x\in\R^n$。初始标准形约定 $b\ge0$，并经预处理取 $\operatorname{rank}(A)=m\le n$。对偶迭代中换基后的表右端可以含负数。
+\end{definition}
+
+若 $Ax=b$ 本身不相容，整个问题不可行。若相容，可删去线性相关的等式行而保持解集。将负的右端项所在等式乘 $-1$，得到非负右端。变换表给出解题时常用的操作。
+
+\begin{table}[htbp]
+\centering
+\caption{标准形转换规则}\label{ch02-tab-standard}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+原形式 & 转换方法 \\
+\midrule
+极大化 $c^\T x+d$ & 极小化 $-c^\T x$，由新最优值 $v$ 还原原最优值 $d-v$。极小化时删去的常数在求解后加回。\\
+$a^\T x\le \beta$ & 先把右端规范为非负并处理不等号方向。对 $\le$ 型加非负松弛变量 $s$。\\
+$a^\T x\ge \beta$ & 对规范后的 $\ge$ 型减去非负剩余变量 $s$。\\
+$x_j$ 自由或非正 & 自由变量写作 $x_j=u-v$，$u,v\ge0$。若 $x_j\le0$，令 $x_j=-u$。\\
+$\ell\le x_j\le u$ & 换元 $x_j=\ell+t$，$t\ge0$，并保留 $t\le u-\ell$。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{example}[两个课堂标准化例题]\label{ch02-ex-standard}
+第一个目标为 $\max(2x_1-x_2-3x_3)$，原约束是
+$2x_1-x_2+2x_3\le2$、$-x_1+2x_2-3x_3\le-2$，$x\ge0$。第二行乘 $-1$ 后变为 $\ge$ 型，故标准形为
+\[
+\begin{aligned}
+ \min\ &-2x_1+x_2+3x_3,\\
+ &2x_1-x_2+2x_3+x_4=2,\qquad x_1-2x_2+3x_3-x_5=2,\qquad x\ge0 .
+\end{aligned}
+\]
+第二个目标为 $\max(-x_1+x_2)$，原约束是
+$2x_1-x_2\ge-2$、$x_1-2x_2\le2$、$x_1+x_2\le5$，仅 $x_1$ 要求非负。
+第一行变为 $-2x_1+x_2\le2$，三行各加 $x_3,x_4,x_5$。
+再令 $x_2=x_6-x_7$，得到非负变量 $x_1,x_3,\ldots,x_7$ 及目标
+$\min(x_1-x_6+x_7)$，等式为
+\[
+\begin{aligned}
+ -2x_1+x_6-x_7+x_3&=2,\\
+ x_1-2x_6+2x_7+x_4&=2,\\
+ x_1+x_6-x_7+x_5&=5.
+\end{aligned}
+\]
+\end{example}
+
+\subsection{顶点、基与退化}\label{ch02-sub-basis}
+\begin{definition}[顶点与基本可行解]\label{ch02-def-basis}
+凸集的顶点（极点）$x$ 不可写成其中两个不同点的严格凸组合。对行满秩的 $A$，抽出 $m$ 个线性无关的列组成基矩阵 $B$，其余组成 $N$。相应的变量写成 $x_B,x_N$。由 $Bx_B+Nx_N=b$ 得
+\begin{equation}\label{ch02-eq-basis}
+ x_B=B^{-1}b-B^{-1}Nx_N.
+\end{equation}
+置 $x_N=0$ 得到基本解。若 $B^{-1}b\ge0$，便是基本可行解。若其中至少一个基本变量为零，则该基本可行解退化。
+\end{definition}
+
+基的数目至多为 $\binom{n}{m}$。不可逆的选列不构成基。退化时，不同的基可给出同一基本可行解。例如 $x_1+x_2\ge0$、$x_1\le1$、$x_1,x_2\ge0$，加入剩余变量 $x_3$ 和松弛变量 $x_4$ 后，原点对应 $(0,0,0,1)$。选 $x_4$ 与 $x_1,x_2,x_3$ 中任一个作基变量都给出它。一般退化是有效约束的重合现象，单靠退化不能判定全局冗余。
+
+\begin{theorem}[标准形可行域的顶点]\label{ch02-thm-vertex}
+设 $A$ 行满秩，$F=\{x:Ax=b,\ x\ge0\}$。$x\in F$ 是顶点，当且仅当 $x$ 是基本可行解。等价地，$x$ 的正分量所对应的列线性无关。
+\end{theorem}
+\begin{proof}
+若 $x$ 来自基 $B$ 且 $x=t y+(1-t)z$，$0<t<1$、$y,z\in F$，则 $x_N=0$ 与 $y_N,z_N\ge0$ 迫使 $y_N=z_N=0$。由 $B$ 可逆，$y_B=z_B=B^{-1}b$，故 $y=z=x$。
+
+反之，设 $S=\{j:x_j>0\}$。若 $A$ 在 $S$ 上的列相关，取仅在 $S$ 上可能非零的 $d\ne0$，使 $Ad=0$。对充分小的 $\epsilon>0$，$x+\epsilon d$ 和 $x-\epsilon d$ 都属于 $F$。它们不同，且以 $x$ 为中点，矛盾。因此这些列无关，可以扩充成 $A$ 的一组列基。该基之外的变量全为零，$x$ 即相应的基本可行解。
+\end{proof}
+
+\begin{example}[枚举五个变量中的基]\label{ch02-ex-all-bases}
+对课件 2-1 第 24 张的例子，原目标为 $3x_1-2x_2$，标准形约束为
+\[
+-x_1+x_2+x_3=3,\qquad -2x_1+x_2+x_4=2,\qquad 4x_1+x_2+x_5=16,
+\quad x\ge0.
+\]
+本例的十组列都可作基。解 $Bx_B=b$ 所得结果列在\cref{ch02-tab-bases}。例如取 $B=(A_1,A_2,A_4)$，联立第一、三行得 $(x_1,x_2)=(13/5,28/5)$，代入第二行得 $x_4=8/5$。课件表中的 $18/5$ 应为 $8/5$，基 $(1,4,5)$ 下的 $x_4$ 应为 $-4$。五个可行的基本解中，原目标在 $(x_1,x_2)=(1,4)$ 取最小值 $-5$。
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{课件例子的基本解，基列用指标表示}\label{ch02-tab-bases}
+\begin{tabular}{@{}clc@{}}
+\toprule
+基列 & 基本解 $x^\T$ & 可行 \\
+\midrule
+$(3,4,5)$ & $(0,0,3,2,16)$ & 是\\
+$(2,3,5)$ & $(0,2,1,0,14)$ & 是\\
+$(1,3,4)$ & $(4,0,7,10,0)$ & 是\\
+$(1,2,4)$ & $(13/5,28/5,0,8/5,0)$ & 是\\
+$(1,2,5)$ & $(1,4,0,0,8)$ & 是\\
+$(1,2,3)$ & $(7/3,20/3,-4/3,0,0)$ & 否\\
+$(1,4,5)$ & $(-3,0,0,-4,28)$ & 否\\
+$(1,3,5)$ & $(-1,0,2,0,20)$ & 否\\
+$(2,4,5)$ & $(0,3,0,-1,13)$ & 否\\
+$(2,3,4)$ & $(0,16,-13,-14,0)$ & 否\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{表示定理与有限最优值}\label{ch02-sub-representation}
+\begin{definition}[无界方向]\label{ch02-def-recession}
+若对非空凸集 $D$ 中任一点 $x$ 和任意 $t\ge0$ 均有 $x+td\in D$，则称非零向量 $d$ 为 $D$ 的无界方向。对标准形 $F$，无界方向与零向量组成的锥为
+\begin{equation}\label{ch02-eq-recession}
+ K=\{d:Ad=0,\ d\ge0\}.
+\end{equation}
+\end{definition}
+
+等式要求 $Ad=0$。若有 $d_j<0$，从任一可行点出发在足够大的 $t$ 会违反非负性。反过来，式中的两个条件直接保证整条射线可行。两个 $K$ 中方向的非负线性组合仍在 $K$。若 $F$ 非空有界，则 $K=\{0\}$。
+
+\begin{theorem}[标准形可行域的表示]\label{ch02-thm-representation}
+设 $F$ 非空，$V$ 为它的顶点集合，则 $V$ 非空、有限，且每个 $x\in F$ 可写成
+\[
+ x=\sum_{v\in V}\lambda_v v+d,\qquad
+ \lambda_v\ge0,\quad\sum_v\lambda_v=1,\quad d\in K.
+\]
+若 $F$ 有界，只需顶点的凸组合。上述形式中的任意点也属于 $F$。
+\end{theorem}
+\sourcehint{教材定理 2.1.8、2.1.9。课堂先结合图形说明有界与无界两种情形，下面给出统一补证。}
+\begin{proof}
+对 $x$ 的正分量数归纳。若正分量对应的列线性无关，$x$ 已是顶点。否则取非零 $d$ 支撑在正分量上，且 $Ad=0$。
+若 $d$ 有正有负，向 $d$ 与 $-d$ 各移动到某个正分量首次变成零，分别得到 $x^+,x^-$。二者可行且正分量更少，$x$ 是两者的严格凸组合。将归纳所得表示取同一凸组合，其方向项仍属 $K$。
+若 $d$ 的非零分量同号，调整符号后可设 $d\ge0$。取
+$t=\min_{d_j>0}x_j/d_j$，则 $x-td$ 可行且正分量更少。对它用归纳假设，再把 $td$ 加入方向项即可。
+顶点个数有限由\cref{ch02-thm-vertex}得出。由凸性和无界方向的性质可知逆向包含成立。
+\end{proof}
+
+\begin{lemma}[有限最优值限制无界方向]\label{ch02-lem-bounded-value}
+若标准形可行且 $\inf_{x\in F}c^\T x>-\infty$，则对任意 $d\in K$ 都有 $c^\T d\ge0$。
+\end{lemma}
+\begin{proof}
+若 $c^\T d<0$，沿任一可行点 $x$ 发出的射线 $x+td$，目标 $c^\T x+t c^\T d$ 趋于 $-\infty$。
+\end{proof}
+
+\begin{theorem}[有限最优值可在顶点取得]\label{ch02-thm-opt-vertex}
+若标准形非空且目标有下界，则最小值在至少一个顶点取得。若可行域非空有界，目标自动有下界。
+\end{theorem}
+\begin{proof}
+取有限顶点集上使 $c^\T v$ 最小的 $v^\ast$。由\cref{ch02-thm-representation,ch02-lem-bounded-value}，任意 $x\in F$ 满足
+$c^\T x=\sum_v\lambda_v c^\T v+c^\T d\ge c^\T v^\ast$。
+有界时只剩顶点凸组合，因此同样得到下界和最优点。
+\end{proof}
+
+由证明可见，多重最优时，所有最优解由最优顶点的凸组合与零目标增量的方向组成。对于未化为标准形的一般多面体，应先检查是否有顶点。例如平面中的整条直线有常值目标，却没有顶点。课件的顶点定理在标准形下使用。
+
+\begin{exercise}[教材习题 1(1) 与 3(3)]\label{ch02-exr-basic}
+第 1(1) 题极小化 $8x_1+5x_2$，条件为 $x_2\ge x_1$、$6x_1+11x_2\ge66$、$2x_1+x_2\ge10$、$x\ge0$。下边界依次由 $x_2=10-2x_1$、$x_2=(66-6x_1)/11$、$x_2=x_1$ 给出。三个顶点为 $(0,10),(11/4,9/2),(66/17,66/17)$，目标值依次为 $50,89/2,858/17$。无界方向满足 $d_2\ge d_1\ge0$，对非零方向目标严格增大，故最优解为 $(11/4,9/2)$。
+
+第 3(3) 题极大化 $3x_1-13x_2$，原约束按顺序为
+$5x_1+3x_2\le18$、$x_1+2x_2\ge9$、$2x_1+5x_2\ge3$、$2x_1+x_2\ge5/2$，$x_1\ge0$。令 $x_2=u-v$，写成
+\[
+\begin{aligned}
+\min\ &-3x_1+13u-13v,\\
+ 5x_1+3u-3v+s_1&=18, & x_1+2u-2v-s_2&=9,\\
+ 2x_1+5u-5v-s_3&=3, & 2x_1+u-v-s_4&=5/2 ,
+\end{aligned}
+\]
+其中新变量与 $x_1$ 均非负。
+\end{exercise}
+
+
+\section{单纯形法}\label{ch02-sec02-simplex}
+
+\subsection{检验数、最小比值与换基}\label{ch02-sub-pivot}
+单纯形法从一个基本可行解开始。在目前的约束方程中，只放开一个非基变量。若沿这一方向可降，就走到第一个即将失去非负性的基本变量变成零，再交换两者。退化时可能只换基而仍停在原顶点。
+
+\begin{definition}[单纯形乘子和检验数]\label{ch02-def-reduced}
+给定基 $B$，记 $\bar b=B^{-1}b$、$\bar A=B^{-1}A$、$y=B^{-\T}c_B$。$y$ 称为单纯形乘子，$\bar c_j=c_j-A_j^\T y$ 称为检验数（简约价值系数）。基变量的检验数为零。
+\end{definition}
+
+将\cref{ch02-eq-basis}代入目标，得到
+\begin{equation}\label{ch02-eq-reduced}
+ c^\T x=c_B^\T\bar b+(c_N^\T-c_B^\T B^{-1}N)x_N
+       =y^\T b+\sum_{j\notin B}\bar c_j x_j .
+\end{equation}
+这里 $j\notin B$ 表示 $j$ 不是基列指标。$\bar c_j$ 衡量由零增加 $x_j$、同时按等式调整 $x_B$ 时的单位目标变化。可行基的所有检验数非负，即可由 $x_N\ge0$ 确认最优。
+
+\begin{algorithm}[原始单纯形法]\label{ch02-alg-primal}
+\begin{enumerate}[label=\arabic*.]
+\item 从 $\bar b\ge0$ 的基出发，算 $y=B^{-\T}c_B$ 与检验数 $\bar c_j=c_j-A_j^\T y$。
+\item 若所有非基检验数非负，返回 $(\bar b,0)$。否则取 $\bar c_p<0$，令 $x_p$ 入基。课件常取最负者，需保证有限终止时可用 Bland 规则。
+\item 计算 $u=B^{-1}A_p$。若 $u\le0$，目标无下界。否则计算
+\begin{equation}\label{ch02-eq-primal-ratio}
+ \theta=\min_{u_i>0}\frac{\bar b_i}{u_i},
+\end{equation}
+取达到最小值的行 $q$，该行基本变量出基。
+\item 用第 $p$ 列替换基的第 $q$ 列。新解的入基分量为 $\theta$，未离基分量按 $\bar b-\theta u$ 更新，再返回第一步。
+\end{enumerate}
+\end{algorithm}
+
+\begin{proof}[最小比值与目标更新]
+令 $x_p=t\ge0$、其余非基变量为零，则 $x_B=\bar b-tu$。
+当 $u_i\le0$ 时，第 $i$ 个基本变量不限制步长。当 $u_i>0$ 时，必须有 $t\le\bar b_i/u_i$，故最大可行步长为\cref{ch02-eq-primal-ratio}。若 $u\le0$，则全射线可行，且目标按 $t\bar c_p$ 下降到 $-\infty$。
+换基矩阵在原基坐标下是单位阵的第 $q$ 列换成 $u$，其行列式为 $u_q\ne0$，故新基可逆。目标增量为 $\theta\bar c_p$。当 $\theta>0$ 时严格下降，当 $\theta=0$ 时解保持原位置。
+\end{proof}
+
+\begin{example}[板书引例的两轮换基]\label{ch02-ex-primal-small}
+极小化 $-x_1-2x_2$，约束 $x_1+x_2+x_3=3$、$x_2+x_4=1$，$x\ge0$。
+从 $B=(A_3,A_4)=I$ 出发，基本解为 $(0,0,3,1)$。检验数为 $(-1,-2)$，
+先令 $x_2$ 入基。方向列为 $(1,1)^\T$，比值是 $3,1$，故 $x_4$ 出基。
+新基 $(A_3,A_2)$ 下
+\[
+ x_3=2-x_1+x_4,\qquad x_2=1-x_4,\qquad f=-2-x_1+2x_4 .
+\]
+再令 $x_1$ 入基，方向列为 $(1,0)^\T$，仅第一行限制步长，$x_3$ 出基。
+新解为 $(2,1,0,0)$，按基 $(A_1,A_2)$ 消元得 $f=-4+x_3+x_4$，所以该解最优，且最优值为 $-4$。
+\end{example}
+
+\subsection{单纯形表与主元消去}\label{ch02-sub-tableau}
+沿用课堂的 $-f$ 行。约束行是 $B^{-1}Ax=\bar b$，目标行是
+\[
+ -f+\sum_j\bar c_j x_j=-c_B^\T\bar b .
+\]
+右端项最上方是当前目标值的相反数。构造初表时，先把基列化为单位阵，再用这些行消去目标行的基列系数。每次换基把主元行除以主元，再用它消去其余行（含目标行）在入基列的系数。
+
+\begin{example}[用单纯形表求解]\label{ch02-ex-primal-table}
+沿用\cref{ch02-ex-all-bases}的约束，目标改为 $f=-2x_1-3x_2$。基由松弛列开始，第一轮最负检验数为 $-3$。入基列三个比值是 $3,2,16$，故 $x_2$ 入基、$x_4$ 出基。在第二轮，$x_1$ 列只有第一、三行参加比值，取 $\min(1,14/6)=1$，故 $x_1$ 入基、$x_3$ 出基。第二轮后 $x_4$ 的检验数为 $-5$，且正方向列只有 $x_5$ 行适用，比值为 $8/5$。第三轮得到最优基 $(A_1,A_2,A_4)$。各轮表见\cref{ch02-tab-primal-early,ch02-tab-primal-late}。
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{原始单纯形初表和第一轮换基后的表}\label{ch02-tab-primal-early}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+轮次 & 基变量 & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & 右端 \\
+\midrule
+初表 & $-f$ & $-2$ & $-3$ & $0$ & $0$ & $0$ & $0$\\
+ & $x_3$ & $-1$ & $1$ & $1$ & $0$ & $0$ & $3$\\
+ & $x_4$ & $-2$ & $1$ & $0$ & $1$ & $0$ & $2$\\
+ & $x_5$ & $4$ & $1$ & $0$ & $0$ & $1$ & $16$\\
+\midrule
+一 & $-f$ & $-8$ & $0$ & $0$ & $3$ & $0$ & $6$\\
+ & $x_3$ & $1$ & $0$ & $1$ & $-1$ & $0$ & $1$\\
+ & $x_2$ & $-2$ & $1$ & $0$ & $1$ & $0$ & $2$\\
+ & $x_5$ & $6$ & $0$ & $0$ & $-1$ & $1$ & $14$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{原始单纯形第二轮和第三轮换基后的表}\label{ch02-tab-primal-late}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+轮次 & 基变量 & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & 右端 \\
+\midrule
+二 & $-f$ & $0$ & $0$ & $8$ & $-5$ & $0$ & $14$\\
+ & $x_1$ & $1$ & $0$ & $1$ & $-1$ & $0$ & $1$\\
+ & $x_2$ & $0$ & $1$ & $2$ & $-1$ & $0$ & $4$\\
+ & $x_5$ & $0$ & $0$ & $-6$ & $5$ & $1$ & $8$\\
+\midrule
+三 & $-f$ & $0$ & $0$ & $2$ & $0$ & $1$ & $22$\\
+ & $x_1$ & $1$ & $0$ & $-1/5$ & $0$ & $1/5$ & $13/5$\\
+ & $x_2$ & $0$ & $1$ & $4/5$ & $0$ & $1/5$ & $28/5$\\
+ & $x_4$ & $0$ & $0$ & $-6/5$ & $1$ & $1/5$ & $8/5$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+最优时 $x_3=x_5=0$，$x_1=13/5$、$x_2=28/5$、$x_4=8/5$，故 $f^\ast=-22$。教材第 57 页第二轮前的消元使用 $-c_B^\T=-(0,-3,0)$。10 月 23 日课堂指出原书这一处漏写外侧负号。
+
+\begin{example}[表上判定无界]\label{ch02-ex-table-unbounded}
+课件 2-2 第 22 张的表，基按 $(x_5,x_1,x_2)$ 排列，基本值为 $(3,1,5)$，$-f$ 行右端为 $-9$。非基变量 $x_3,x_4$ 的检验数为 $-2,-1$。$x_3$ 列为 $(-1,0,-4)^\T$，没有正分量。置 $x_3=t$、$x_4=0$ 得 $x_5=3+t$、$x_1=1$、$x_2=5+4t$。可行且 $f=9-2t$，所以目标无下界。
+\end{example}
+
+\subsection{修正单纯形与逆基的乘积表示}\label{ch02-sub-revised}
+每轮其实只需要 $\bar b$、乘子 $y$ 和已选入基列 $u$。求解 $B\bar b=b$、$B^\T y=c_B$、$Bu=A_p$，便可计算检验数和比值。稀疏基矩阵的逆可能变稠密。10 月 23 日课堂还提醒，基矩阵的条件数较大时，数据的扰动或舍入误差可能被放大。对一般基矩阵，二范数条件数为 $\kappa_2(B)=\sigma_{\max}(B)/\sigma_{\min}(B)$。
+
+记 $M_q$ 为单位阵第 $q$ 列换成 $u$，则 $B^+=BM_q$。$M_q^{-1}$ 仅第 $q$ 列不同于单位阵，该列的分量为
+\[
+ \eta_i=-u_i/u_q\ (i\ne q),\qquad \eta_q=1/u_q.
+\]
+因此 $(B^+)^{-1}=M_q^{-1}B^{-1}$，且
+\[
+ (M_q^{-1}v)_i=v_i-u_i v_q/u_q\ (i\ne q),\qquad
+ (M_q^{-1}v)_q=v_q/u_q .
+\]
+可用此式验证 $M_q^{-1}M_q=I$。以 $B_0=I$ 为初基时，$B_k^{-1}=P_{k-1}\cdots P_0$，其中 $P_i$ 是第 $i$ 次换基的 $M_q^{-1}$。可仅存每个 $P_i$ 的主元位置和更新列：算 $\bar b$ 或 $u$ 时按 $P_0,\ldots,P_{k-1}$ 的顺序作用，算 $y=B_k^{-\T}c_B$ 时改用逆序的转置乘法。换基后的 $\bar b^+=P_k\bar b$ 可直接更新。然后继续用\cref{ch02-alg-primal}的检验数、比值和停机规则。
+
+为复现课件 2-2 第 31 张的算法，若初基 $B_0=I$，取 $\bar b_0=b$，初始逆基乘积为空（即单位阵）。每轮先用当前乘积计算 $y$ 和检验数。全部检验数非负即停机，否则选入基变量 $x_p$，再用同一乘积算 $u=B^{-1}A_p$。当 $u$ 没有正分量时判无界，否则按最小比值换出 $x_{B_q}$。存入新的更新列，计算 $\bar b^+=M_q^{-1}\bar b$，并更新基变量下标后继续。课件第 24--25 张用稀疏矩阵与求逆输出说明了显式求逆的代价。一个便于手算的同类例子是 $B=I-U$，其中 $U$ 的超对角线为 $1$、其余为 $0$。$B$ 只有两条非零对角线，而 $B^{-1}=I+U+\cdots+U^{m-1}$ 的上三角元素全为 $1$。
+
+\subsection{人工变量、两阶段法与大 $M$ 法}\label{ch02-sub-artificial}
+若约束全为 $\le$ 型且右端非负，松弛列给出单位初基。对一般等式或规范化后的 $\ge$ 约束，已有列未必给出这样的基。在缺少可行基列的行加非负人工变量，使增广问题有显然的初始基本可行解。人工变量必须能够全部取零，所得解才对应原约束。
+
+\begin{algorithm}[两阶段法]\label{ch02-alg-two-phase}
+\begin{enumerate}[label=\arabic*.]
+\item 第一阶段以所有人工变量之和 $w$ 为目标，求 $\min w$。若 $w^\ast>0$，判定原问题不可行。若 $w^\ast=0$，所有人工变量都为零。
+\item 若仍有零值人工变量在基中，在该行找一个非人工的非零非基列把它换出。该行右端为零，因此换基不改变原变量的当前值。若该行在所有非人工列上均为零，删除对应的冗余行。移除人工列。
+\item 第二阶段恢复原目标，按保留下来的基重新消去目标行的基列系数，再做原始单纯形迭代。
+\end{enumerate}
+\end{algorithm}
+
+\begin{noteattention}
+第一阶段的判据是人工变量\textbf{取值}全为零。零值人工变量可能仍是基变量，不能因此判不可行。松弛变量和剩余变量表示原约束的余量，第二阶段通常仍保留它们。
+\end{noteattention}
+
+\begin{example}[10 月 23 日板书的两阶段法]\label{ch02-ex-two-phase}
+极小化 $-x_1$，原约束为 $2x_1+3x_2=7$、$2x_1-3x_2\le6$、$4x_1+x_2\ge4$，且 $x_1,x_2\ge0$。依次加入 $a_1$、$x_3$，以及 $-x_4+a_2$，得
+\[
+ 2x_1+3x_2+a_1=7,\quad 2x_1-3x_2+x_3=6,\quad
+ 4x_1+x_2-x_4+a_2=4 .
+\]
+第一阶段 $w=a_1+a_2$，初基为 $(a_1,x_3,a_2)$。
+初表目标行由 $-w+a_1+a_2=0$ 减去第一、三约束行得到。$x_1$ 入基时，比值为 $7/2,3,1$，故 $a_2$ 出基。下一轮 $x_2$ 入基，正系数对应的比值是 $5/(5/2)=2$ 与 $1/(1/4)=4$，故 $a_1$ 出基。
+\end{example}
+\begin{table}[htbp]
+\centering
+\caption{两阶段法第一阶段的三张表}\label{ch02-tab-two-phase-1}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+轮次 & 基变量 & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $a_1$ & $a_2$ & 右端\\
+\midrule
+初表 & $-w$ & $-6$ & $-4$ & $0$ & $1$ & $0$ & $0$ & $-11$\\
+ & $a_1$ & $2$ & $3$ & $0$ & $0$ & $1$ & $0$ & $7$\\
+ & $x_3$ & $2$ & $-3$ & $1$ & $0$ & $0$ & $0$ & $6$\\
+ & $a_2$ & $4$ & $1$ & $0$ & $-1$ & $0$ & $1$ & $4$\\
+\midrule
+一 & $-w$ & $0$ & $-5/2$ & $0$ & $-1/2$ & $0$ & $3/2$ & $-5$\\
+ & $a_1$ & $0$ & $5/2$ & $0$ & $1/2$ & $1$ & $-1/2$ & $5$\\
+ & $x_3$ & $0$ & $-7/2$ & $1$ & $1/2$ & $0$ & $-1/2$ & $4$\\
+ & $x_1$ & $1$ & $1/4$ & $0$ & $-1/4$ & $0$ & $1/4$ & $1$\\
+\midrule
+二 & $-w$ & $0$ & $0$ & $0$ & $0$ & $1$ & $1$ & $0$\\
+ & $x_2$ & $0$ & $1$ & $0$ & $1/5$ & $2/5$ & $-1/5$ & $2$\\
+ & $x_3$ & $0$ & $0$ & $1$ & $6/5$ & $7/5$ & $-6/5$ & $11$\\
+ & $x_1$ & $1$ & $0$ & $0$ & $-3/10$ & $-1/10$ & $3/10$ & $1/2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+第一阶段达到 $w^\ast=0$。去掉人工列后，当前解为 $(1/2,2,11,0)$。第二阶段恢复 $f=-x_1$，消元得到 $f=-1/2-(3/10)x_4$。$x_4$ 入基时，正方向分量给出比值 $2/(1/5)=10$ 与 $11/(6/5)=55/6$，故 $x_3$ 出基。最优解为 $(x_1,x_2)=(13/4,1/6)$，最小值 $-13/4$。
+\begin{table}[htbp]
+\centering
+\caption{两阶段法第二阶段的初表与最优表}\label{ch02-tab-two-phase-2}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+轮次 & 基变量 & $x_1$ & $x_2$ & $x_3$ & $x_4$ & 右端\\
+\midrule
+初表 & $-f$ & $0$ & $0$ & $0$ & $-3/10$ & $1/2$\\
+ & $x_2$ & $0$ & $1$ & $0$ & $1/5$ & $2$\\
+ & $x_3$ & $0$ & $0$ & $1$ & $6/5$ & $11$\\
+ & $x_1$ & $1$ & $0$ & $0$ & $-3/10$ & $1/2$\\
+\midrule
+最优 & $-f$ & $0$ & $0$ & $1/4$ & $0$ & $13/4$\\
+ & $x_2$ & $0$ & $1$ & $-1/6$ & $0$ & $1/6$\\
+ & $x_4$ & $0$ & $0$ & $5/6$ & $1$ & $55/6$\\
+ & $x_1$ & $1$ & $0$ & $1/4$ & $0$ & $13/4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[对同一模型使用大 $M$ 法]\label{ch02-ex-big-m}
+把目标改为 $\Phi=-x_1+M(a_1+a_2)$。教材取充分大的正 $M$。手算把系数写成 $\alpha M+\beta$，先比较 $\alpha$，相同再比较 $\beta$，等价于优先极小化 $w$，再极小化原目标。初表和第一次换基后的非基检验数为
+\[
+\begin{array}{c|rrrr|r}
+\text{轮次}&x_1&x_2&x_4&a_2&\text{目标行右端}\\ \hline
+\text{初始}&-6M-1&-4M&M&0&-11M\\
+x_1\text{ 入基后}&0&-5M/2+1/4&-M/2-1/4&3M/2+1/4&1-5M
+\end{array}
+\]
+两轮之后 $a_1=a_2=0$。若保留人工列记账，$x_4$ 的检验数为 $-3/10$，两人工列分别为 $M-1/10$ 与 $M+3/10$。所以第三轮选 $x_4$，得到同一最优解。若按优先级的最优解仍有正人工变量，则原问题不可行。实际采用有限 $M$ 时，任意指定的大数未必能保证优先级。
+\end{example}
+
+\subsection{唯一性、退化和有限终止}\label{ch02-sub-degeneracy}
+\begin{proposition}[从最优表读最优解集合]\label{ch02-prop-optimal-face}
+设 $B$ 同时满足 $\bar b\ge0$ 和 $\bar c_N\ge0$。最优解恰为满足
+\[
+ x_B=\bar b-B^{-1}N x_N,\quad x\ge0,\quad
+ x_j=0\ \text{对一切 }\bar c_j>0
+\]
+的点。若所有非基检验数严格为正，最优解唯一。若存在零检验数的非基变量且沿它可取正步长，则有无穷多个最优解。
+\end{proposition}
+\begin{proof}
+由\cref{ch02-eq-reduced}，与当前最优值之差是非负项之和。它为零，当且仅当所有严格正检验数对应的分量为零。正步长可产生另一最优点，两点连成的整条线段也最优。
+\end{proof}
+
+退化时仅见零检验数不能判多解。例如极小化 $x_2$，约束 $x_1+x_3=0$、$x\ge0$。以 $x_1$ 为基，$x_3$ 的检验数为零，但 $x_3$ 增加的最大步长为零，唯一最优解仍为原点。
+
+\begin{theorem}[非退化时有限终止]\label{ch02-thm-finite}
+从基本可行解出发，若迭代经过的基本可行解均非退化，则原始单纯形法经有限次换基到达最优表，或判定目标无下界。
+\end{theorem}
+\begin{proof}
+只要可换基，所有参加比值的分子都为正，故 $\theta>0$。目标严格下降，有限个基本可行解中没有一个会重访。若某负检验数列没有正元，则已判无界。
+\end{proof}
+
+\begin{example}[退化换基可以停在同一个点]\label{ch02-ex-degenerate-step}
+课件以 $f=-5x_1-3x_2$ 配合 $x_1+2x_2\le3$、$2x_1+x_2\le3$、$x_1\le3/2$、$x\ge0$ 说明这一点。初基取三条松弛列。$x_1$ 入基时第二、三行同取最小比值 $3/2$。若按板书让 $x_5$ 出基，得到 $(x_1,x_2)=(3/2,0)$，此时第二条松弛量 $x_4=0$。再令 $x_2$ 入基、$x_4$ 出基，比值为零。基改变，而点与目标值 $-15/2$ 都保持原值。
+\end{example}
+
+\sourcehint{课件 2-2 第 42 张还提到扰动法。}
+扰动法用一组按量级递减的形式无穷小打破比值并列。在初始基坐标中可将 $\bar b_i$ 替换为 $\bar b_i+\varepsilon^i$，把右端的各阶系数随主元行变换传递，并按字典序比较比值。这样的比较在原比值相同时才检查无穷小项，使换基顺序确定。课件随后用的是下面的 Bland 规则。
+
+\begin{keyidea}{Bland 最小下标规则}
+在负检验数中取变量下标最小者入基。若最小比值并列，取基本变量下标最小者出基。出基时看变量的原下标。通常的最负检验数规则即使只在出基并列时取最小下标，仍可能循环。Bland 定理保证原始单纯形法有限终止，课件只给出规则与结论。
+\end{keyidea}
+
+\begin{exercise}[教材习题 8，循环与 Bland 规则]\label{ch02-exr-cycle}
+教材第 92 页第一行印成 $=9x_4\le0$。将该处按加号读成
+$x_1/4-60x_2-x_3/25+9x_4\le0$，可复现课堂所指的循环。
+第二、三行是 $x_1/2-90x_2-x_3/50+3x_4\le0$ 与 $x_3\le1$，
+$x\ge0$，目标为 $-3x_1/4+150x_2-x_3/50+6x_4$。按三行引入松弛变量 $x_5,x_6,x_7$。
+最负检验数入基、最小比值并列时选最小下标，基列依次为
+\[
+\begin{aligned}
+(5,6,7)&\to(1,6,7)\to(1,2,7)\to(3,2,7)\\
+&\to(3,4,7)\to(5,4,7)\to(5,6,7).
+\end{aligned}
+\]
+六轮的步长均为零，返回了同一张表。在 $(3,4,7)$ 的表，负检验数为 $\bar c_1=-1/2$、$\bar c_5=-1$。Bland 选择 $x_1$ 入基，$x_7$ 出基，再由 $x_5$ 入基、$x_4$ 出基到达最优基 $(3,5,1)$。其原变量解为 $(1/25,0,1,0)$，目标为 $-1/20$。
+\end{exercise}
+
+\subsection{课后作业的表算核对}\label{ch02-sub-primal-homework}
+\sourcehint{教材第 91 页习题 4(1)–(3)。课件 2-2 第 43 张的页码在 10 月 23 日课堂改为第 91 页。}
+
+\begin{exercise}[习题 4(1)，有冗余约束]\label{ch02-exr-4a}
+极大化 $5x_1+6x_2+4x_3$，条件为 $2x_1+2x_2\le5$、$5x_1+3x_2+4x_3\le15$、$x_1+x_2\le10$，$x\ge0$。第三条由第一条推出，可删去。转成最小化并加 $x_4,x_5$。目标行检验数初值 $(-5,-6,-4,0,0)$。先 $x_2$ 入基、$x_4$ 出基，此时 $x_2=5/2$，$x_5=15/2$，目标为 $-15$。再 $x_3$ 入基、$x_5$ 出基，终表非基检验数为 $\bar c_1=3,\bar c_4=3/2,\bar c_5=1$。原极大值为 $45/2$，在 $(0,5/2,15/8)$ 取得。
+\end{exercise}
+
+\begin{exercise}[习题 4(2)，两阶段法]\label{ch02-exr-4b}
+极小化 $3x_1-2x_2+x_3$，条件为 $2x_1+2x_2-x_3\le2$、$-3x_1-x_2+2x_3\le-2$，$x\ge0$。把第二行乘 $-1$，用 $x_4$、$-x_5+a$ 扩成等式。
+第一阶段初基 $(x_4,a)$，检验数为 $(-3,-1,2,0,1,0)$，选 $x_1$ 入基、$a$ 出基，得 $x_1=x_4=2/3$、$w^\ast=0$。
+第二阶段目标为 $f=2-3x_2+3x_3+x_5$。$x_2$ 入基、$x_4$ 出基，终表的非基检验数依次为 $15/4,9/4,5/2$（对应 $x_3,x_4,x_5$）。最优解 $(1/2,1/2,0)$，最小值 $1/2$。本题也可按作业要求用大 $M$ 法。
+\end{exercise}
+
+\begin{exercise}[习题 4(3)，五个原变量]\label{ch02-exr-4c}
+极大化 $4x_1+2x_2+10x_3+x_4+2x_5$，约束为
+$5x_1+3x_2+2x_3+x_4-x_5\le32$、
+$x_1+2x_2+3x_3+4x_4+4x_5\le10$，$x\ge0$。转成最小化，加 $x_6,x_7$。先 $x_3$ 入基、$x_7$ 出基，得 $x_3=10/3$、$x_6=76/3$。此后 $\bar c_1=-2/3$，令 $x_1$ 入基、$x_6$ 出基。终表按非基下标顺序的检验数为 $64/13,157/13,140/13,2/13,42/13$，均正。原问题唯一最优解为 $(76/13,0,18/13,0,0)$，极大值 $484/13$。
+\end{exercise}
+
+
+\section{线性规划的对偶与对偶单纯形法}\label{ch02-sec03-dual}
+
+\subsection{对偶问题从哪里来}\label{ch02-sub-dual-model}
+\begin{example}[生产决策与资源定价]\label{ch02-ex-priced-resource}
+两产品的产量为 $x_1,x_2$，单位利润为 $2,1$ 万元。设备 A、B 和调试的每日上限分别为 $15,24,5$ 小时。产量问题为
+\[
+ \max(2x_1+x_2),\qquad
+ 5x_2\le15,\quad 6x_1+2x_2\le24,\quad x_1+x_2\le5,\quad x\ge0 .
+\]
+给三种资源定非负价格 $y_1,y_2,y_3$。购买全套资源所付金额为 $15y_1+24y_2+5y_3$。若报价应覆盖厂家生产任一种产品的单位利润，定价问题为
+\[
+ \min(15y_1+24y_2+5y_3),\qquad
+ 6y_2+y_3\ge2,\quad 5y_1+2y_2+y_3\ge1,\quad y\ge0 .
+\]
+例如产量取 $(7/2,3/2)$，价格取 $(0,1/4,1/2)$，两边可行且同为 $17/2$。将原约束按价格加权便知任一可行生产利润都不超过任一可行总报价，因此这对解各自最优。
+\end{example}
+
+\begin{definition}[凸规划的拉格朗日对偶]\label{ch02-def-lagrange-dual}
+课件 2-3 第 8 张先考虑 $\min\{f(x):c_i(x)\ge0,\ i=1,\ldots,m\}$。取 $\lambda\ge0$，令
+\[
+ L(x,\lambda)=f(x)-\sum_{i=1}^m\lambda_i c_i(x),\qquad
+ g(\lambda)=\inf_x L(x,\lambda).
+\]
+对每个原可行点 $x$，有 $g(\lambda)\le L(x,\lambda)\le f(x)$，故对偶问题是 $\max_{\lambda\ge0}g(\lambda)$。在课件的全空间光滑凸设定中，$f$ 凸、$c_i$ 凹，所以固定 $\lambda$ 后 $L(\,\cdot\,,\lambda)$ 是可微凸函数。若内层最小值在有限点处取得，正可用 $\grad_x L(x,\lambda)=0$ 描述。于是课件的驻点形式为
+\[
+ \max_{x,\lambda} L(x,\lambda)
+ \qquad \text{满足}\qquad
+ \grad_x L(x,\lambda)=0,\quad \lambda\ge0 .
+\]
+没有内层极小点时，仍可用下确界定义处理对应的乘子。
+\end{definition}
+
+\begin{definition}[经典形的一对对偶]\label{ch02-def-dual-classic}
+对极小化的经典形，原问题和对偶问题依次为
+\begin{equation}\label{ch02-eq-dual-classic}
+\begin{aligned}
+ \mathrm{(P)}&\quad \min c^\T x,\quad Ax\ge b,\quad x\ge0,\\
+ \mathrm{(D)}&\quad \max b^\T y,\quad A^\T y\le c,\quad y\ge0 .
+\end{aligned}
+\end{equation}
+对偶变量数为原约束行数，对偶约束数为原变量数。
+\end{definition}
+
+10 月 27 日板书从拉格朗日函数推出这个形式。把 $Ax-b\ge0$ 和 $x\ge0$ 都纳入拉格朗日函数，以 $\lambda,\mu\ge0$ 作乘子，得到
+\[
+ L(x,\lambda,\mu)=c^\T x-\lambda^\T(Ax-b)-\mu^\T x
+ = (c-A^\T\lambda-\mu)^\T x+b^\T\lambda .
+\]
+每个原可行点的目标值都不小于 $L$。对 $x\in\R^n$ 取下确界，只有当 $c-A^\T\lambda-\mu=0$ 才得到有限下界 $b^\T\lambda$。在这些乘子中最大化下界，消去 $\mu\ge0$ 并令 $y=\lambda$，即得\cref{ch02-eq-dual-classic}。若始终保留 $x\ge0$，则只给 $Ax\ge b$ 加乘子，在非负正交象限对 $x$ 取下确界，也得到同一条件。
+
+\subsection{一般形、标准形与两次对偶}\label{ch02-sub-dual-rules}
+对原问题的每一行约束，对偶问题出现一个变量。对原问题的每一个变量，对偶问题出现一行约束。若原问题为极小化，符号关系见\cref{ch02-tab-dual-rules}。
+
+\begin{table}[htbp]
+\centering
+\caption{极小化原问题的对偶符号规则}\label{ch02-tab-dual-rules}
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+原约束 $(Ax)_i$ & 对偶变量 $y_i$ & 原变量 $x_j$ & 对偶约束 $(A^\T y)_j$\\
+\midrule
+$\ge b_i$ & $\ge0$ & $\ge0$ & $\le c_j$\\
+$\le b_i$ & $\le0$ & $\le0$ & $\ge c_j$\\
+$=b_i$ & 自由 & 自由 & $=c_j$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+对 $\le$ 行乘 $-1$，再把对应的非负乘子变号，即得到非正对偶变量。等式拆成一对反向不等式，对应两乘子之差，故对偶变量自由。对非正原变量取相反数，产生反向对偶不等式。自由原变量拆成两个非负变量之差，其两条对偶不等式合起来就是等式。以极大化为原问题时，把左边的对应改为 $\le$ 行配 $y_i\ge0$、$\ge$ 行配 $y_i\le0$，把右边的两个对偶不等式反向。
+
+\begin{proposition}[标准形对偶与对偶的对偶]\label{ch02-prop-dual-standard}
+标准形 $\min\{c^\T x:Ax=b,\ x\ge0\}$ 的对偶为
+\begin{equation}\label{ch02-eq-dual-standard}
+ \max\{b^\T y:A^\T y\le c,\ y\in\R^m\}.
+\end{equation}
+把对偶问题再求一次对偶可还原原问题。
+\end{proposition}
+\begin{proof}
+标准形各行是等式，所以 $y$ 自由。也可将 $Ax=b$ 写成 $Ax\ge b$、$-Ax\ge-b$，令两非负乘子之差为 $y$，得到同一结果。
+对\cref{ch02-eq-dual-classic}右侧求对偶时，$\le$ 行产生非负的 $x$，非负的 $y$ 产生 $Ax\ge b$，矩阵转置两次和目标向量交换两次后还原左侧。一般形式同样按\cref{ch02-tab-dual-rules}逐项还原。
+\end{proof}
+
+\begin{example}[同时处理三类约束和三类变量]\label{ch02-ex-dual-mixed}
+课件 2-3 第 15 张的原目标为 $\min(x_1+2x_2+3x_3)$。三行约束依次为
+$3x_1-2x_2+x_3=6$、$4x_1-2x_2+3x_3\ge5$、$x_1+3x_2+5x_3\le9$，
+变量满足 $x_1\ge0$、$x_2\le0$，$x_3$ 自由。因此对偶为
+\[
+\begin{aligned}
+ \max\ &6y_1+5y_2+9y_3,\\
+ 3y_1+4y_2+y_3&\le1,\\
+ -2y_1-2y_2+3y_3&\ge2,\\
+ y_1+3y_2+5y_3&=3,
+\end{aligned}
+\qquad y_1\text{ 自由},\quad y_2\ge0,\quad y_3\le0.
+\]
+\end{example}
+
+\begin{example}[板书练习，原问题为极大化]\label{ch02-ex-dual-max}
+极大化 $x_1$，三行是 $-4x_1+3x_3\ge0$、$2x_2+5x_3\le5$、$6x_1+7x_2=0$，其中 $x_1$ 自由，$x_2,x_3\ge0$。对偶极小化 $5y_2$，约束为
+\[
+ -4y_1+6y_3=1,\qquad 2y_2+7y_3\ge0,\qquad 3y_1+5y_2\ge0,
+ \qquad y_1\le0,\quad y_2\ge0,\quad y_3\text{ 自由}.
+\]
+\end{example}
+
+\subsection{弱对偶、强对偶与互补条件}\label{ch02-sub-duality}
+\begin{theorem}[弱对偶]\label{ch02-thm-weak}
+若 $x$ 是极小化原问题的可行解，$y$ 是相应极大化对偶的可行解，则 $b^\T y\le c^\T x$。
+\end{theorem}
+\begin{proof}
+标准形下记 $s=c-A^\T y\ge0$，则
+\begin{equation}\label{ch02-eq-gap}
+ c^\T x-b^\T y=c^\T x-y^\T Ax=x^\T s\ge0.
+\end{equation}
+对经典形，差值还包含 $y^\T(Ax-b)\ge0$。一般形式可经上述等价转换处理。
+\end{proof}
+
+要用相等值证明最优，先逐项验两边可行。若两边可行且 $c^\T x=b^\T y$，弱对偶给出原目标的下界和对偶目标的上界，故 $x,y$ 各自最优。如果原目标向下无界，对偶不可行。如果对偶目标向上无界，原问题不可行。某一方不可行时，另一方可能无界，也可能不可行。例如 $\min(-x_2)$，$-x_1=1$、$x_1,x_2\ge0$ 的原问题不可行，对偶也因第二列要求 $0\le-1$ 而不可行。
+
+\begin{theorem}[强对偶]\label{ch02-thm-strong}
+一对互为对偶的线性规划，若一方有有限最优值，则另一方也有最优解，且二者的最优值相等。若双方均可行，由弱对偶知目标在各自的优化方向上有界，因此双方都有最优解。
+\end{theorem}
+\begin{proof}
+先看标准形原问题有有限最优值。由\cref{ch02-thm-opt-vertex}及 Bland 有限终止，从任一初始基本可行解运行单纯形法，可以选到一个 $\bar b\ge0,\ \bar c_N\ge0$ 的最优基 $B$。
+板书取 $y^\ast=B^{-\T}c_B$。分块检查
+\[
+ B^\T y^\ast=c_B,\qquad
+ N^\T y^\ast=c_N-\bar c_N\le c_N.
+\]
+故 $y^\ast$ 对偶可行。又
+$b^\T y^\ast=c_B^\T B^{-1}b=c^\T x^\ast$。
+弱对偶说明 $y^\ast$ 也最优。若一开始知道对偶有有限最优值，则对对偶问题做同样论证，并用对偶的对偶还原原问题。
+\end{proof}
+
+\begin{noteattention}
+10 月 27 日的手写把 $c^\T x-b^\T y$ 记为可行间隙。这里沿用这一区分。任意一对可行点的间隙可能为正。两个有限最优值之差称最优对偶间隙，线性规划的这个间隙为零。10 月 30 日用的是最优表对应的基。退化时，一个最优点可能由多个基表示，其中某些基的检验数仍为负。例如在 $x_1+x_2=0,\ x\ge0$ 上极小化 $-x_2$，基 $A_1$ 给出最优点 $0$，却有 $\bar c_2=-1$。
+\end{noteattention}
+
+\begin{corollary}[互补松弛]\label{ch02-cor-complementary}
+标准形的一对原始、对偶可行解同时最优，当且仅当 $x_j(c_j-A_j^\T y)=0$ 对每个 $j$ 成立。
+经典形还要求 $y_i((Ax)_i-b_i)=0$ 对每个 $i$ 成立。
+\end{corollary}
+\begin{proof}
+\cref{ch02-eq-gap}中的各项非负，和为零当且仅当各项为零。经典形另有一组非负乘积。同值由弱对偶给出充分性，强对偶给出必要性。
+\end{proof}
+\sourcehint{教材补充 · 互补条件也可用来检查表算结果。例如资源有剩余时，相应的最优对偶价格为零。}
+
+\subsection{对偶可行基和对偶单纯形换基}\label{ch02-sub-dual-simplex}
+对同一基 $B$，$\bar b=B^{-1}b\ge0$ 表示原始可行，$\bar c_N=c_N-N^\T B^{-\T}c_B\ge0$ 表示乘子对偶可行。两者同时成立时，$c^\T x=b^\T y$，称此基为最优基。原始单纯形保持第一条件，对偶单纯形保持第二条件。
+
+\begin{algorithm}[对偶单纯形法]\label{ch02-alg-dual}
+\begin{enumerate}[label=\arabic*.]
+\item 从 $\bar c_N\ge0$ 的基出发。若 $\bar b\ge0$，返回当前解。
+\item 选一行 $q$ 使 $\bar b_q<0$，课堂例选最负的右端项。该行对应的基本变量出基。
+\item 在 $\bar a_{qj}<0$ 的非基列中取
+\begin{equation}\label{ch02-eq-dual-ratio}
+ p\in\operatorname*{argmin}_{j:\,\bar a_{qj}<0}
+      \frac{\bar c_j}{-\bar a_{qj}} .
+\end{equation}
+若没有这样的列，则原问题不可行。
+\item 用 $\bar a_{qp}<0$ 作主元。换基并消去其他行和目标行，回到第一步。
+\end{enumerate}
+\end{algorithm}
+
+\begin{proof}[出基行与对偶可行性]
+出基行满足
+$x_{B_q}+\sum_{j\notin B}\bar a_{qj}x_j=\bar b_q<0$。
+若所有非基系数都非负，$x\ge0$ 时左侧非负，矛盾。
+若取一列 $\bar a_{qp}<0$，可以让出基变量归零，新的入基变量等于 $\bar b_q/\bar a_{qp}>0$。目标行消去 $x_p$ 后，新检验数为
+\[
+ \bar c_j^+=\bar c_j-\bar c_p\frac{\bar a_{qj}}{\bar a_{qp}} .
+\]
+当 $\bar a_{qj}\ge0$ 时，被减去的一项非正，故 $\bar c_j^+\ge0$。这也涵盖原出基列，其旧系数为 $1$，旧检验数为零。
+当 $\bar a_{qj}<0$ 时，要求
+$\bar c_j/(-\bar a_{qj})\ge\bar c_p/(-\bar a_{qp})$，即\cref{ch02-eq-dual-ratio}。
+相应的对偶目标下界增加 $\bar c_p\bar b_q/\bar a_{qp}\ge0$。其余原始基本变量仍可能为负，故要继续换基。
+\end{proof}
+
+\begin{example}[10 月 30 日对偶单纯形表]\label{ch02-ex-dual-table}
+原问题为
+\[
+\begin{aligned}
+ \min\ &6.8x_1+3x_2,\qquad x_1,x_2\ge0,\\
+ 2.6x_1+x_2&\ge800,& 3.8x_1+3x_2&\ge1000,\\
+ 1.6x_1+x_2&\ge100,& 6x_1+10x_2&\ge6000 .
+\end{aligned}
+\]
+每行乘 $-1$ 后加单位列 $x_3,\ldots,x_6$。右端是负的，检验数 $(6.8,3)$ 非负，适合从对偶可行基开始。
+初表最负的右端是 $-6000$，取 $x_6$ 出基。两比值为 $6.8/6$ 与 $3/10$，故 $x_2$ 入基。
+板书记到这轮换基。继续算得 $x_3$ 行右端为 $-200$，候选比值为 $5/2$ 与 $0.3/0.1=3$，故 $x_1$ 入基、$x_3$ 出基。
+终表两套可行性同时成立，$x_1=100,x_2=540$，最小值 $2300$。
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{对偶单纯形初表和课堂完成的第一轮}\label{ch02-tab-dual-first}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+轮次 & 基变量 & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $x_6$ & 右端\\
+\midrule
+初表 & $-f$ & $6.8$ & $3$ & $0$ & $0$ & $0$ & $0$ & $0$\\
+ & $x_3$ & $-2.6$ & $-1$ & $1$ & $0$ & $0$ & $0$ & $-800$\\
+ & $x_4$ & $-3.8$ & $-3$ & $0$ & $1$ & $0$ & $0$ & $-1000$\\
+ & $x_5$ & $-1.6$ & $-1$ & $0$ & $0$ & $1$ & $0$ & $-100$\\
+ & $x_6$ & $-6$ & $-10$ & $0$ & $0$ & $0$ & $1$ & $-6000$\\
+\midrule
+一 & $-f$ & $5$ & $0$ & $0$ & $0$ & $0$ & $0.3$ & $-1800$\\
+ & $x_3$ & $-2$ & $0$ & $1$ & $0$ & $0$ & $-0.1$ & $-200$\\
+ & $x_4$ & $-2$ & $0$ & $0$ & $1$ & $0$ & $-0.3$ & $800$\\
+ & $x_5$ & $-1$ & $0$ & $0$ & $0$ & $1$ & $-0.1$ & $500$\\
+ & $x_2$ & $0.6$ & $1$ & $0$ & $0$ & $0$ & $-0.1$ & $600$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{对偶单纯形终表，按第一轮表续算}\label{ch02-tab-dual-final}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+基变量 & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $x_6$ & 右端\\
+\midrule
+$-f$ & $0$ & $0$ & $2.5$ & $0$ & $0$ & $0.05$ & $-2300$\\
+$x_1$ & $1$ & $0$ & $-0.5$ & $0$ & $0$ & $0.05$ & $100$\\
+$x_4$ & $0$ & $0$ & $-1$ & $1$ & $0$ & $-0.2$ & $1000$\\
+$x_5$ & $0$ & $0$ & $-0.5$ & $0$ & $1$ & $-0.05$ & $600$\\
+$x_2$ & $0$ & $1$ & $0.3$ & $0$ & $0$ & $-0.13$ & $540$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+代回原约束，只有第一、四条取等号。以原 $\ge$ 型的对偶变量计，
+$y=(5/2,0,0,1/20)$，满足 $A^\T y=(6.8,3)^\T$；下界 $800(5/2)+6000/20=2300$ 与原目标一致。
+
+\subsection{课件补读与课后练习}\label{ch02-sub-dual-homework}
+\sourcehint{课件 2-3 第 33–34 张。手写与转写尚无法确认灵敏度分析的实际讲授深度。}
+\textbf{灵敏度分析。}若 $A,b,c$ 中某些数据改变，先检验新数据下旧指标集给出的基是否仍可逆，并检验新的 $B^{-1}b\ge0$ 与 $c_N-N^\T B^{-\T}c_B\ge0$。两者仍成立，便可在旧基直接更新解。若只改变 $b$，检验数保持原值，可从仍对偶可行的旧基接续对偶单纯形法。旧基失效时需要重新找最优基，最优解是否改变还需检查。
+
+例如在\cref{ch02-ex-priced-resource}中，把设备 B 的可用时间改为 $24+t$，其余数据不变。原最优基保留设备 B 和调试两条紧约束，解得 $x_1=7/2+t/4$、$x_2=3/2-t/4$，设备 A 的松弛量为 $15/2+5t/4$。三个基本变量非负给出 $-6\le t\le6$，此区间的端点可发生退化。目标系数与基矩阵未变，所以检验数不变。这一范围内最优值为 $17/2+t/4$，每增加一小时的边际利润 $1/4$ 等于设备 B 的最优对偶价格。这个算例用原课件模型补充说明允许变化范围。
+
+\begin{exercise}[教材习题 9(2)]\label{ch02-exr-9b}
+原目标为 $\min(2x_1-5x_2+3x_3-6x_4)$。约束行依次为
+\[
+\begin{aligned}
+ -8x_1+7x_2+3x_3+4x_4&=11,\\
+ 7x_1+6x_2+2x_3+3x_4&\ge23,\\
+ 3x_1+2x_2+4x_3+7x_4&\le12,
+\end{aligned}
+\qquad
+x_1\le0,\ x_2\text{ 自由},\ x_3,x_4\ge0 .
+\]
+对偶极大化 $11y_1+23y_2+12y_3$，其中 $y_1$ 自由、$y_2\ge0$、$y_3\le0$，且
+\[
+\begin{aligned}
+ -8y_1+7y_2+3y_3&\ge2,& 7y_1+6y_2+2y_3&=-5,\\
+ 3y_1+2y_2+4y_3&\le3,& 4y_1+3y_2+7y_3&\le-6 .
+\end{aligned}
+\]
+\end{exercise}
+
+\begin{exercise}[教材习题 11(1)]\label{ch02-exr-11a}
+极小化 $9x_1+5x_2+3x_3$，条件为 $3x_1+2x_2-3x_3\ge3$、$2x_1+x_3\ge5$，$x\ge0$。将两行取负后加入 $x_4,x_5$。表右端为 $(-3,-5)$。如下各轮中，第一轮出基行只有 $x_1,x_3$ 两个候选列，比值为 $9/2,3$，所以 $x_3$ 入基。第二轮出基行最小比值为 $3/9=1/3$，所以 $x_1$ 入基。解为 $(2,0,1)$，最小值 $21$。
+\[
+\begin{array}{c|rrrrr|r}
+ \text{基变量}&x_1&x_2&x_3&x_4&x_5&\text{右端}\\ \hline
+ -f&9&5&3&0&0&0\\
+ x_4&-3&-2&3&1&0&-3\\
+ x_5&-2&0&-1&0&1&-5\\ \hline
+ -f&3&5&0&0&3&-15\\
+ x_4&-9&-2&0&1&3&-18\\
+ x_3&2&0&1&0&-1&5\\ \hline
+ -f&0&13/3&0&1/3&4&-21\\
+ x_1&1&2/9&0&-1/9&-1/3&2\\
+ x_3&0&-4/9&1&2/9&-1/3&1
+\end{array}
+\]
+\end{exercise}
+
+\Needspace{12\baselineskip}
+\section{线性规划的内点法（了解）}\label{ch02-sec04-interior}
+\sourcehint{课件 2-4 共 8 张。考核标准把教材 §2.4 标为“了解，不考”。}
+
+\subsection{单纯形法的性能}\label{ch02-sec04-sub-performance}
+课件第 2--3 张区分典型计算量与最坏计算量。设模型有 $m$ 条独立等式、$n$ 个变量。若显式求基的逆，用稠密运算计每轮需 $O(m^3+mn)$ 次运算。课件以典型迭代数为 $m$ 的不大倍数估计总量 $O(m^4+m^2n)$。这是一种典型规模估计，取决于问题和换基规则。课件用 $m^4$ 和 $2^m$ 对照增长速度。当 $m=100$，两者分别是 $10^8$ 和约 $1.27\times10^{30}$。以每秒 $10^8$ 次计，完成后者约需 $4.0\times10^{14}$ 年。
+
+\begin{example}[Klee--Minty 最坏情形]\label{ch02-ex-klee-minty}
+课件第 4--5 张给出如下模型（$j=1,\ldots,m$，第一行的空和取零）：
+\[
+ \max \sum_{i=1}^{m}10^{m-i}x_i,\qquad
+ 2\sum_{i=1}^{j-1}10^{j-i}x_i+x_j\le100^{j-1},\qquad x\ge0.
+\]
+可行域有 $2^m$ 个顶点。每个 $x_j$ 取零或其上界，就给出两个分支。因 $x_i\le100^{i-1}$，上界中被减去的量至多为 $2\cdot100^{j-1}\sum_{k=1}^{j-1}10^{-k}<100^{j-1}$。于是成对的上下界不能同时紧。每种选择得到一个下三角方程组，唯一解是一个顶点。反过来，顶点至少有 $m$ 个线性无关的紧约束，必须从每对上下界中各选一个。加入松弛变量后，以 $x=0$ 为初始点，将问题改写成极小化，再每次选最负检验数对应的非基变量。课件指出，该规则会访问全部顶点才达到最优，故需 $2^m-1$ 次换基。课件画出了 $m=3$ 时的路径。为便于复核，按访问顺序列出顶点：
+\[
+\begin{gathered}
+ (0,0,0)\to(1,0,0)\to(1,80,0)\to(0,100,0)\\
+ {}\to(0,100,8000)\to(1,80,8200)\to(1,0,9800)\to(0,0,10000).
+\end{gathered}
+\]
+\end{example}
+
+课件第 6 张引出两个多项式时间算法。Khachiyan（1979）的椭球法可解决线性不等式可行性，结合原始--对偶可行性与同值条件可求解线性规划。Karmarkar（1984）的内点算法推动了大规模线性规划的内点法研究。严格的多项式时间结论按有理数输入的编码长度讨论。
+
+\subsection{原始--对偶内点法}\label{ch02-sec04-sub-primal-dual}
+课件第 7--8 张对标准形设 $A$ 行满秩，且存在严格原始可行点 $Ax=b,\ x>0$ 和严格对偶可行点 $A^\T y+s=c,\ s>0$。这里的“内部”指在等式约束下各相应分量严格正。由强对偶和互补条件，最优点满足
+\[
+ Ax=b,\qquad A^\T y+s=c,\qquad Xs=0,\qquad x\ge0,\ s\ge0,
+\]
+其中 $X=\operatorname{diag}(x)$，$S=\operatorname{diag}(s)$。原始--对偶间隙为 $c^\T x-b^\T y=x^\T s$。
+
+课件的算法思想是用牛顿法求解这组非线性方程，同时让迭代点保持 $x,s>0$。一个常用实现把互补条件改为 $Xs=\mu\mathbf 1$，再逐步减小 $\mu>0$。在给定当前点时，对这个扰动方程组作一次牛顿线性化，得到
+\[
+ \begin{aligned}
+ A\Delta x&=b-Ax,\\
+ A^\T\Delta y+\Delta s&=c-A^\T y-s,\\
+ S\Delta x+X\Delta s&=\mu\mathbf1-Xs.
+ \end{aligned}
+\]
+若当前两组线性等式已满足，方向保持它们。取步长 $\alpha\in(0,1]$，使 $x+\alpha\Delta x>0$ 且 $s+\alpha\Delta s>0$。当扰动方程精确成立时，对偶间隙为 $n\mu$。扰动及牛顿方程是对课件算法思想的推导补充。
+
+\section{本章复习}\label{ch02-sec05-review}
+\subsection*{小结}
+先统一目标方向、约束符号与变量非负性。基给出一个代数表示，基本可行解给出几何顶点。原始单纯形保持 $\bar b\ge0$，对偶单纯形保持 $\bar c_N\ge0$，两者同时成立即可读出原始和对偶最优解。初始可行基难找时，用第一阶段辨认可行性。退化时记录的是基的变动，须再检查步长与点是否变化。
+
+\Needspace{12\baselineskip}
+\subsection*{必记结论与公式表}
+\begin{table}[H]
+\centering
+\caption{线性规划常用判据}\label{ch02-tab-summary}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+用途 & 判据或公式\\
+\midrule
+基本可行解 & $x_N=0$，$x_B=B^{-1}b\ge0$。至少一个基本变量为零则退化。\\
+检验数和目标值 & $y=B^{-\T}c_B$，$\bar c=c-A^\T y$，$f=y^\T b+\bar c_N^\T x_N$。\\
+原始单纯形 & $\bar c_p<0$ 入基，$\bar a_{ip}>0$ 才参加 $\min_i\bar b_i/\bar a_{ip}$。没有正元则目标无下界。\\
+两阶段法 & 第一阶段最优值为零才进入第二阶段，零值人工基变量需换出或处理冗余行。\\
+对偶单纯形 & $\bar b_q<0$ 出基，$\bar a_{qj}<0$ 才参加 $\min_j\bar c_j/(-\bar a_{qj})$。没有负元则原问题不可行。\\
+最优值证书 & $Ax=b,\ x\ge0,\ A^\T y\le c$ 且 $c^\T x=b^\T y$。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{易错点与常见误区}
+\begin{itemize}
+\item 顶点对应基本可行解。同一退化顶点可能对应多个基。存在最优顶点也允许非顶点最优。
+\item 从 $-f$ 行读出的右端项要再取负号。最大化先取负变成最小化时，最后还要恢复原目标值。
+\item 做原始单纯形时先定入基列，看正系数。做对偶单纯形时先定出基行，看负系数。
+\item 退化时，零检验数需要结合可行步长判断多解，负检验数也可能只能做零步长换基。
+\item 第一阶段表中人工变量是否可行，要看它取值是否为零。对偶变量的符号由原约束方向和原目标方向共同决定。
+\end{itemize}
+
+\Needspace{24\baselineskip}
+\subsection*{术语表}
+\begin{table}[H]
+\centering
+\caption{第二章中英文术语}\label{ch02-tab-terms}
+\begin{tabularx}{\linewidth}{@{}lYlY@{}}
+\toprule
+术语 & 英文 & 术语 & 英文\\
+\midrule
+顶点 & extreme point & 无界方向 & recession direction\\
+基矩阵 & basis matrix & 基本可行解 & basic feasible solution\\
+松弛变量 & slack variable & 剩余变量 & surplus variable\\
+人工变量 & artificial variable & 单纯形乘子 & simplex multiplier\\
+检验数 & reduced cost & 退化 & degeneracy\\
+原问题 & primal problem & 对偶问题 & dual problem\\
+对偶间隙 & duality gap & 互补松弛 & complementary slackness\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{12\baselineskip}
+\section{教材与课程材料对应}\label{ch02-sec06-sources}
+\begin{table}[H]
+\centering
+\caption{第二章材料与讲授范围}\label{ch02-tab-sources}
+\begin{tabularx}{\linewidth}{@{}lY Y@{}}
+\toprule
+笔记 & 教材与课件 & 课堂材料\\
+\midrule
+第 2.1 节 & 教材 §2.1（第 39 页起），2-1 第 1--32 张。习题 1(1)、3(3)。 & 10 月 13、16 日转写，手写第 12--15 页。\\
+第 2.2 节 & 教材 §2.2（第 51 页起），2-2 第 1--43 张。习题 4(1)--(3)、8。 & 10 月 20、23 日转写，手写第 16--24 页。\\
+第 2.3 节 & 教材 §2.3（第 67 页起），2-3 第 1--35 张。习题 9(2)、11(1)。 & 10 月 27 日第 24--27 页，10 月 30 日第 28--31 页。第 33--34 张作课件补读。\\
+第 2.4 节 & 教材 §2.4，2-4 第 1--8 张及考核标准。 & 了解，不考。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+

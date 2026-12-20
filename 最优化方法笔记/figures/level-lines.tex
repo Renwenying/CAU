@@ -1,0 +1,18 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{figures/styles}
+\begin{document}
+\begin{tikzpicture}[x=1.25cm,y=1.25cm]
+  \draw[axis] (-0.34,0)--(4.55,0) node[right] {$x_1$};
+  \draw[axis] (0,-0.22)--(0,4.35) node[above] {$x_2$};
+  \draw[curve,densely dotted] (2,2) circle[radius=2];
+  \draw[curve] (2,2) circle[radius={sqrt(4/5)}];
+  \draw[focus] (0,2)--(4,0);
+  \draw[guide] (2,2)--(1.6,1.2);
+  \fill (2,2) circle[radius=1.45pt] node[above right] {$(2,2)$};
+  \fill (1.6,1.2) circle[radius=1.55pt] node[below left] {$x^\ast$};
+  \fill (0,2) circle[radius=1.15pt] node[left] {$(0,2)$};
+  \fill (4,0) circle[radius=1.15pt] node[below] {$(4,0)$};
+  \node[above right] at (2.95,0.56) {$F$};
+\end{tikzpicture}
+\end{document}
+

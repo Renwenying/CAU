@@ -1,0 +1,933 @@
+\chapter{基本概念}\label{ch01}
+
+\subsection*{本章导读}
+给定一个实际问题，先用变量表示可选择的方案，再用约束确定比较范围，用目标函数规定怎样比较。模型写成之后，凸性决定哪些局部结论可以推广到整个可行域，导数则提供筛选和判断候选点的条件。当这些条件难以直接求解时，它们还可用来评价迭代点并检验停机精度。
+
+\begin{keyidea}{知识地图}
+\textbf{优化建模}\ $\longrightarrow$\ 变量、约束、可行域和最优解（\cref{ch01-sec01-model}）
+
+\textbf{凸性与分离}\ $\longrightarrow$\ 投影、分离、法卡斯引理和凸性判别（\cref{ch01-sec02-convex}）
+
+\textbf{最优性条件}\ $\longrightarrow$\ 梯度、海塞矩阵和拉格朗日乘子（\cref{ch01-sec03-optimality}）
+
+\textbf{迭代方法}\ $\longrightarrow$\ 更新、终止准则和收敛速度（\cref{ch01-sec04-iteration}）
+\end{keyidea}
+
+\begin{examnote}
+根据考核标准，两个闭凸集的一般分离结论供选学。本章关于投影定理的讲授要求是掌握陈述和几何意义（\cref{ch01-sec-sources}）。
+\end{examnote}
+
+\subsection*{课堂顺序说明}
+课堂从实例引入优化问题。本章先给通用模型，再用实例解释变量、目标与约束，以便统一符号。9 月 29 日回顾的多元微积分安排在凸性判别前。10 月 9 日和 13 日的最优性条件合在第三节，10 月 13 日后半课的线性规划图解归入第二章。
+
+\section{最优化问题简介}\label{ch01-sec01-model}
+
+\subsection{从实际问题到优化模型}\label{ch01-sec01-sub-model}
+最优化方法研究怎样在备选的可行方案中找到使目标指标达到最优的方案。它与运筹学中的建模、决策相衔接。课件从军事运筹、生产管理和经济计划介绍运筹学的背景，并用投资、运输和原料利用说明最优化模型的应用。
+
+课件把解决实际问题分为分析与表述问题、建立模型、求解模型并确定优化方案、检验解、控制解和实施方案六步。最优化方法主要用于求解模型。若计算结果与实际情况偏离较大，可以回查模型或求解方法。数据改变后，还要考察原方案是否适用。
+
+课件 1-1 第 7--21 张还介绍了术语与发展背景。运筹学（operations research，英国惯用 operational research）从战时的定量决策研究发展到生产组织和经济计划。课上用英国雷达站的资源配置、Morse 小组的运输组织及康托洛维奇的生产计划说明共同的方法是先明确目标和资源限制，再以模型比较方案。课程的求解主线是线性规划和非线性规划，和整数规划、网络优化、库存理论等运筹分支相衔接。
+
+\begin{definition}[优化问题的一般形式]\label{ch01-sec01-def-model}
+令决策变量为 $x=(x_1,\ldots,x_n)^\T\in\R^n$。给定目标函数 $f$ 及约束函数 $c_i$，记等式与不等式的指标集分别为
+$E=\{1,\ldots,m\}$ 和 $I=\{m+1,\ldots,p\}$。一般极小化模型写为
+\begin{equation}\label{ch01-sec01-eq-general-problem}
+\begin{aligned}
+\min_{x\in\R^n}\quad & f(x)\\[-1pt]
+\text{满足}\quad & c_i(x)=0 &&(i\in E),\\
+                 & c_i(x)\ge 0 &&(i\in I).
+\end{aligned}
+\end{equation}
+目标与约束在各自讨论的定义域上给定。课件在一般建模时假设这些函数连续，光滑情形还要求连续可微。各定理的可微条件另行说明。教材中 \textup{min} 表示极小化，\textup{s.t.} 表示满足所列约束。
+\end{definition}
+
+极大化 $f$ 可写成极小化 $-f$，最优点相同，最优目标值变号。约束 $g(x)\le b$ 可写为 $b-g(x)\ge0$。两类指标集是否为空，分别确定无约束、纯等式、纯不等式或混合约束情形。
+
+\begin{definition}[线性规划与二次规划]\label{ch01-sec01-def-lp-qp}
+在线性规划中，目标函数和约束函数均为仿射函数，决策变量按连续变量处理。二次规划在相同类型的线性约束下采用二次目标
+\begin{equation}\label{ch01-sec01-eq-quadratic-model}
+q(x)=\tfrac12 x^\T Gx+c^\T x+d,\qquad G=G^\T.
+\end{equation}
+其中常数项 $d$ 不改变最优点。课堂习惯称仿射等式和不等式为线性约束。
+\end{definition}
+
+按变量取值可区分连续优化和离散优化。课程以连续优化为主。按函数性质还区分光滑与非光滑优化。若目标和各约束函数都连续可微，则属于光滑优化。本课程讨论的非线性优化方法主要针对光滑问题。线性规划可把目标与约束分别写成 $c^\T x+d$、$A_E x=b_E$ 和 $A_I x\ge b_I$，变量的非负条件也可并入最后一组不等式。一般非线性规划的目标或约束中有非仿射函数，二次规划是其中保留线性约束、采用二次目标的一类。
+
+\begin{example}[商品生产]\label{ch01-sec01-ex-production}
+令 $x_1,x_2$ 分别表示甲、乙商品的产量。原料 A 与 B 分别有 $900$ 千克、$600$ 千克。甲商品每件消耗两种原料各 $3$ 千克，乙商品每件分别消耗 $4.5$ 千克和 $1.5$ 千克。每件的产值分别为 $180$ 元与 $150$ 元。因此连续模型为
+\[
+\begin{aligned}
+\max\quad&180x_1+150x_2,\\
+\text{满足}\quad&3x_1+4.5x_2\le 900,\qquad 3x_1+1.5x_2\le 600,\\
+&x_1,x_2\ge 0.
+\end{aligned}
+\]
+目标系数来自单位产值，每条资源约束按同一种原料的总消耗列式。
+\end{example}
+
+\begin{example}[仓库租赁]\label{ch01-sec01-ex-warehouse}
+令 $x_1,x_2$ 为 A 型和 B 型仓库的租用数量。两类货物分别需要至少 $1350$ 吨和 $1460$ 吨的储存能力。按题设容量和租金，模型写为
+\[
+\begin{aligned}
+\min\quad&0.5x_1+0.8x_2\quad\text{（万元）},\\
+\text{满足}\quad&30x_1+20x_2\ge 1350,\qquad 25x_1+40x_2\ge 1460,\\
+&x_1+x_2\le 50,\qquad x_1,x_2\ge 0.
+\end{aligned}
+\]
+课件以此说明线性目标与线性约束。仓库按整间租用时，实际变量还要满足整数限制。
+\end{example}
+
+\begin{example}[无线传感器定位]\label{ch01-sec01-ex-sensors}
+设 $x_j\in\R^2$ 为传感器位置，$a_k$ 为已知基站位置。用 $S$ 和 $B$ 分别记有测距数据的传感器对、基站与传感器对。课堂用传感器的信号接收范围说明为什么只有部分点对可以测距。若观测距离为 $d_{ij}$ 和 $s_{kj}$，理想方程为 $\twonorm{x_i-x_j}=d_{ij}$ 和 $\twonorm{a_k-x_j}=s_{kj}$。数据较多、测距又有误差时，可把各条方程的距离两边平方后取差，再极小化残差平方和
+\[
+\begin{aligned}
+\min_{x_1,\ldots,x_n}\quad
+ &\sum_{(i,j)\in S}\bigl(\twonorm{x_i-x_j}^{\,2}-d_{ij}^{\,2}\bigr)^2\\
+ &+\sum_{(k,j)\in B}\bigl(\twonorm{a_k-x_j}^{\,2}-s_{kj}^{\,2}\bigr)^2.
+\end{aligned}
+\]
+找到目标值为零的点时，每条距离方程都成立。若最小值取到且大于零，则原方程组不相容，最优点给出按该残差度量的拟合位置。这里每项残差是二次式，平方和目标一般是四次式。
+\end{example}
+
+\sourcehint{教材补充 · 第 2–4 页}
+教材还用两杆桁架说明非线性建模。设计变量是管径、壁厚和桁架高度，
+高度决定斜杆长度，管径与壁厚决定截面积，因此总质量随这三个变量非线性变化。
+约束包括可用高度、径厚比和承载条件。
+
+均值–方差投资组合模型则是二次规划。用 $x_i$ 表示资产 $i$ 的资金比例，
+$\mu$ 表示期望回报率向量，$\Sigma$ 表示回报率的协方差矩阵。禁止卖空时，
+模型为
+\[
+  \max_{x\ge0,\ \sum_i x_i=1}\ \mu^\T x-\gamma x^\T\Sigma x,\qquad \gamma>0.
+\]
+目标的第一项是期望回报，第二项惩罚风险。$\Sigma$ 半正定，
+所以改写为极小化目标的相反数后得到凸二次规划。
+
+\subsection{可行域、有效约束与最优解}\label{ch01-sec01-sub-feasible}
+
+\begin{definition}[可行点与可行域]\label{ch01-sec01-def-feasible}
+满足全部约束的 $x$ 称为可行点。全体可行点构成可行域
+$\mathcal F=\{x:c_i(x)=0\ (i\in E),\ c_i(x)\ge 0\ (i\in I)\}$。
+\end{definition}
+
+\begin{definition}[有效约束和无效约束]\label{ch01-sec01-def-active}
+对 $\bar x\in\mathcal F$，如果 $i\in I$ 且 $c_i(\bar x)=0$，则第 $i$ 个不等式在 $\bar x$ 处有效，又称起作用或积极。若 $c_i(\bar x)>0$，则该约束在 $\bar x$ 处无效。所有等式约束在可行点都视为有效。有效约束的指标集为
+\begin{equation}\label{ch01-sec01-eq-active-set}
+I(\bar x)=\{i\in I:c_i(\bar x)=0\},\qquad
+\mathcal A(\bar x)=E\cup I(\bar x).
+\end{equation}
+\end{definition}
+
+\begin{definition}[内点、边界与相对内点]\label{ch01-sec01-def-interior}
+若存在 $\delta>0$ 使开球 $B(x,\delta)$ 包含在 $\mathcal F$ 中，则 $x$ 是 $\mathcal F$ 在环境空间中的内点。若任意这样的球同时与 $\mathcal F$ 及其补集相交，则 $x$ 是边界点。讨论线段或平面内的相对内点时，以其仿射包中的相对邻域为准。
+\end{definition}
+
+\begin{noteattention}
+课件用“不等式全部无效”描述内点。对仅含连续不等式约束的问题，全部严格满足确实保证内点。有等式约束时要先分清环境内点与相对内点。约束取等号也未必造成几何边界，例如 $x^2\ge0$ 在 $x=0$ 有效，但它的可行域是整条实线。
+\end{noteattention}
+
+\begin{example}[判断可行点和有效约束]\label{ch01-sec01-ex-triangle}
+对 $\mathcal F=\{x:x_1+x_2\le1,\ x_1,x_2\ge0\}$，$A=(1/2,0)$ 处只有 $x_2\ge0$ 有效，$A$ 是边界点。$B=(1/3,1/3)$ 严格满足三个不等式，是内点。
+
+课件 \texttt{1-1} 第 32 张与课堂板演用 $2x_1+3x_2+x_3\le6,\ x\ge0$ 画可行域。边界平面与三条坐标轴的交点为 $(3,0,0)$、$(0,2,0)$、$(0,0,6)$。原点处 $2x_1+3x_2+x_3-6=-6<0$，所以选平面含原点的一侧，再与非负卦限相交。得到的四面体以原点和三个截点为顶点。
+
+{\teacherdiff}\enspace 教材第 8 页把上述不等式换成等式 $2x_1+3x_2+x_3=6$，仍要求 $x\ge0$。可行域随之变为三个截点的凸包，即四面体的一个三角形面。这个面在 $\R^3$ 中没有内点，但在它所在的平面内有相对内点，例如 $(1,1,1)$。
+\end{example}
+
+\begin{definition}[局部和全局最优]\label{ch01-sec01-def-minimizers}
+对极小化问题，若 $x^\ast\in\mathcal F$ 且存在 $\delta>0$，使 $f(x^\ast)\le f(x)$ 对所有 $x\in\mathcal F\cap B(x^\ast,\delta)$ 成立，则称 $x^\ast$ 为局部最优解。若此不等式对所有 $x\in\mathcal F$ 成立，则称为全局最优解。相应比较中，只要 $x\ne x^\ast$ 就严格取小于时，称为严格局部或严格全局最优解。全局最优解处的 $f(x^\ast)$ 称为最优值。
+\end{definition}
+
+\begin{keyidea}{老师强调}
+区分最优解 $x^\ast$ 和最优值 $f(x^\ast)$。局部比较时也只比较可行点。比如 $x^3$ 在 $\R$ 上下无界，$\sin x$ 在 $\R$ 上有无穷多个全局极小点。课件 \texttt{1-1} 末尾的示意图以 $[a,b]$ 为可行域，课堂指出 $c,d,e$ 都是局部极小点，其中只有 $d$ 达到图示区间上的全局最小值。
+\end{keyidea}
+
+\begin{example}[用等高线求极小点]\label{ch01-sec01-ex-circles}
+极小化 $f(x)=(x_1-2)^2+(x_2-2)^2$，约束为 $x_1+2x_2=4$ 和 $x_1,x_2\ge0$。可行域是连接 $(0,2)$、$(4,0)$ 的线段。等高线 $f(x)=k$ 是以 $y=(2,2)^\T$ 为圆心、半径为 $\sqrt{k}$ 的圆。圆第一次接触线段时取得最小的 $k$，如\cref{ch01-fig-level-lines}。
+由法向量 $a=(1,2)^\T$，接触点须形如 $x^\ast=y-ta$。代入 $a^\T x^\ast=4$ 得
+\[
+t=\frac{a^\T y-4}{a^\T a}=\frac25,\qquad
+x^\ast=(8/5,6/5)^\T,\qquad f(x^\ast)=\frac45.
+\]
+课堂把最小半径算成点到直线的距离 $|a^\T y-4|/\twonorm{a}=2/\sqrt5$，平方即得 $k_{\min}=4/5$。垂足的两个分量均为正，故落在可行线段上。
+\end{example}
+
+图解法在二维中最便于操作。变量较多或等值线较复杂时，一般改用最优性条件或迭代法。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth]{level-lines.pdf}
+\caption{可行线段、等高线 $f=4$（点线）及相切的等高线 $f=4/5$}\label{ch01-fig-level-lines}
+\end{figure}
+
+\begin{exercise}[教材第一章习题 1，课堂作业]\label{ch01-sec01-exr-active}
+对约束 $x_1^2+x_2^2\le1$、$1-x_2+x_1\ge0$、$x_1\le0$，判定教材所列五点的可行性、内点及有效约束。按约束排列顺序记为第 1、2、3 条。
+\[
+\begin{array}{c|ccccc}
+x &(-\tfrac12,\tfrac12)&(-1,1)&(-1,0)&(0,-\tfrac12)&(-\tfrac12,-\tfrac12)\\
+\hline
+\text{判定} &\text{边界}&\text{不可行}&\text{边界}&\text{边界}&\text{内点}\\
+\text{有效约束} &2&\text{--}&1,2&3&\text{无}
+\end{array}
+\]
+例如 $(-1,1)$ 不满足前两条约束，$(-1,0)$ 使前两条恰好取等号。
+\end{exercise}
+
+\begin{exercise}[教材第一章习题 2，课堂作业]\label{ch01-sec01-exr-local}
+在 $x_1^2+(x_2-2)^2\le3,\ x_1^2\ge1$ 下极小化 $x_1$。
+从圆盘中取 $x_1\le-1$、$x_1\ge1$ 的两块封闭区域，等位线是竖直直线，见\cref{ch01-fig-feasible-caps}。
+左侧区域的最小点 $(-\sqrt3,2)$ 是唯一全局最优解。右侧区域所有形如
+$(1,x_2)$ 且 $2-\sqrt2\le x_2\le 2+\sqrt2$ 的点都是局部最优解。
+两侧各自凸，任一不在该侧最左边界的点，都能沿通往该侧最小点的线段改善 $x_1$。
+\end{exercise}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.33\textwidth]{feasible-caps.pdf}
+\caption{教材习题 2 的可行域（阴影）。实心点为全局极小点，粗线段为右侧的局部极小点集合。}
+\label{ch01-fig-feasible-caps}
+\end{figure}
+\section{凸集和凸函数}\label{ch01-sec02-convex}
+
+\subsection{凸集、半空间与凸组合}\label{ch01-sec02-sub-sets}
+
+\begin{definition}[凸集]\label{ch01-sec02-def-convex-set}
+$D\subseteq\R^n$ 为凸集，当且仅当对任意 $x,y\in D$ 和 $\lambda\in[0,1]$，
+$\lambda x+(1-\lambda)y\in D$。这个条件要求连接任意两点的整条线段留在 $D$ 中。空集与单点集都是凸集。
+\end{definition}
+
+\begin{definition}[超平面、半空间与多面集]\label{ch01-sec02-def-polyhedron}
+若 $a\in\R^n\setminus\{0\}$，$\beta\in\R$，则
+$\{x:a^\T x=\beta\}$ 为超平面，$a$ 为法向量。用 $\le$ 或 $\ge$ 取代等号得到闭半空间，用 $<$ 或 $>$ 得到开半空间。有限个闭半空间的交称为多面集。
+\end{definition}
+
+\begin{example}[从平面推广到超平面]\label{ch01-sec02-ex-hyperplane}
+设 $u,v$ 满足 $x_1+2x_2-x_3=4$。令 $a=(1,2,-1)^\T$，则
+\[
+a^\T(\lambda u+(1-\lambda)v)=4\lambda+4(1-\lambda)=4.
+\]
+所以该平面为凸集。任意超平面的证明相同。若原来两式是同方向的严格或非严格不等式，取凸组合后仍保留相应不等式，因此开、闭半空间都是凸集。从定义可知多面集是闭凸集，例如 $\{x:Ax=b,\ x\ge0\}$ 由 $Ax\ge b$、$-Ax\ge-b$ 和 $x\ge0$ 的各行半空间相交得到。
+\end{example}
+
+\begin{proposition}[保持凸性的集合运算]\label{ch01-sec02-prop-set-operations}
+凸集的交仍是凸集。对凸集 $D_1,D_2$ 及 $t\in\R$，向量和
+$D_1+D_2=\{u+v:u\in D_1,v\in D_2\}$、向量差 $D_1-D_2=\{u-v:u\in D_1,v\in D_2\}$ 和 $tD_1=\{tu:u\in D_1\}$ 都是凸集。
+\end{proposition}
+\begin{proof}
+交集内的两点在每个被交集合里，其凸组合也在每个集合里。对 $u_1\pm v_1,u_2\pm v_2$ 取凸组合，可写成
+$[\lambda u_1+(1-\lambda)u_2]\pm[\lambda v_1+(1-\lambda)v_2]$，两括号分别属于 $D_1,D_2$。数乘情形把 $t$ 从凸组合提出即可。
+\end{proof}
+
+\begin{keyidea}{老师强调}
+和集的每个元素由两个集合中各取一点相加得到。并集的元素只需属于其中一个集合。上文的“向量差”由两点相减得到，通常的集合差 $D_1\setminus D_2$ 则从 $D_1$ 中删去属于 $D_2$ 的点。
+\end{keyidea}
+
+\begin{definition}[凸组合]\label{ch01-sec02-def-combination}
+给定 $x^{(1)},\ldots,x^{(k)}$，形如 $\sum_{i=1}^k\alpha_i x^{(i)}$、且 $\alpha_i\ge0$ 与 $\sum_{i=1}^k\alpha_i=1$ 的点，称为这些点的凸组合。
+\end{definition}
+
+\begin{theorem}[有限凸组合刻画凸集]\label{ch01-sec02-thm-combination}
+$D$ 为凸集，当且仅当 $D$ 中任意有限个点的任意凸组合仍属于 $D$。
+\end{theorem}
+\begin{proof}
+充分性取两个点即可。证必要性时对点数归纳。设前 $k-1$ 项的系数之和为 $s=1-\alpha_k$。若 $s=0$，组合点为 $x^{(k)}$。若 $s>0$，则
+\[
+z=s\left(\sum_{i=1}^{k-1}\frac{\alpha_i}{s}x^{(i)}\right)+(1-s)x^{(k)}.
+\]
+括号内的点由归纳假设属于 $D$，再由两点凸性知 $z\in D$。
+\end{proof}
+
+\subsection{投影、分离与法卡斯引理}\label{ch01-sec02-sub-separation}
+
+\begin{definition}[超平面分离]\label{ch01-sec02-def-separation}
+设 $D_1,D_2$ 为非空凸集。若存在 $a\ne0$ 和 $\beta$，使 $a^\T x\ge\beta$ 对所有 $x\in D_1$ 成立，且 $a^\T x\le\beta$ 对所有 $x\in D_2$ 成立，则超平面 $a^\T x=\beta$ 分离 $D_1,D_2$。两边对各自集合的每个点都取严格不等式时，称为严格分离。
+\end{definition}
+
+\begin{theorem}[投影定理]\label{ch01-sec02-thm-projection}
+设 $D\subseteq\R^n$ 非空、闭且凸，$y\notin D$。存在唯一的 $p\in D$ 使
+$\twonorm{p-y}=\inf_{x\in D}\twonorm{x-y}$。对任意 $p\in D$，它是该最近点，当且仅当
+\begin{equation}\label{ch01-sec02-eq-projection-inequality}
+(x-p)^\T(y-p)\le0 \qquad (x\in D).
+\end{equation}
+\end{theorem}
+\begin{proof}
+教材第 14 页将完整证明列为教师参考，9 月 22 日课堂明确说明证明不作要求，此处按课堂要求略。
+\end{proof}
+
+课上以 $y$ 为圆心扩大圆，直到第一次接触 $D$。闭性与最近点的取得有关，凸性用于保证最近点唯一。记该最近点为 $P_D(y)$。几何上，从 $p$ 指向集合内任意 $x$ 的向量，与从 $p$ 指向 $y$ 的向量成直角或钝角。$x=p$ 时直接用\cref{ch01-sec02-eq-projection-inequality}，无需定义夹角。
+
+\sourcehint{课件校对 · 1-2-1 第 10 张的内积记号一行符号有误。正确的两种写法是
+$(x-p)^\T(p-y)\ge0$ 与 $(x-p)^\T(y-p)\le0$。}
+
+\begin{theorem}[点与闭凸集的分离]\label{ch01-sec02-thm-point-separation}
+设 $D\subseteq\R^n$ 非空、闭且凸，$y\notin D$。存在 $a\ne0$ 和 $\beta\in\R$，使
+$a^\T x\le\beta<a^\T y$ 对所有 $x\in D$ 成立。
+\end{theorem}
+\begin{proof}
+取 $p$ 为 $y$ 在 $D$ 上的投影，令 $a=y-p\ne0$。由\cref{ch01-sec02-thm-projection}，
+$a^\T x\le a^\T p$ 对所有 $x\in D$ 成立。取 $\beta=a^\T p$，则
+$a^\T y-\beta=a^\T(y-p)=\twonorm{a}^2>0$，所以得到所需不等式。这里 $\beta$ 在 $p$ 处达到。
+\end{proof}
+
+这里 $a^\T p=\sup_{x\in D}a^\T x$。取 $\beta$ 介于 $a^\T p$ 与 $a^\T y$ 之间，
+就能使 $D$ 和 $\{y\}$ 分别落在两个开半空间。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.51\textwidth]{projection.pdf}
+\caption{投影点给出分离超平面的法向量}\label{ch01-fig-projection}
+\end{figure}
+
+\begin{lemma}[法卡斯引理]\label{ch01-sec02-lem-farkas}
+设 $A\in\R^{m\times n}$、$b\in\R^n$。下列两组关系有且仅有一组有解：
+\begin{align}
+Ax\le0,\quad b^\T x>0,\qquad &x\in\R^n,\label{ch01-sec02-eq-farkas-primal}\\
+A^\T y=b,\quad y\ge0,\qquad &y\in\R^m.\label{ch01-sec02-eq-farkas-dual}
+\end{align}
+\end{lemma}
+\begin{proof}
+若\cref{ch01-sec02-eq-farkas-dual}有解，那么任意满足 $Ax\le0$ 的 $x$ 均有 $b^\T x=y^\T Ax\le0$，所以\cref{ch01-sec02-eq-farkas-primal}无解。
+
+反过来，若\cref{ch01-sec02-eq-farkas-dual}无解，令
+$C=\{A^\T y:y\ge0\}$。这是非空闭凸集，其中闭性见下方补证。此时 $b\notin C$。由\cref{ch01-sec02-thm-point-separation}，存在 $a\ne0$ 和 $\beta$ 使 $a^\T z\le\beta<a^\T b$ 对 $z\in C$ 成立。取 $z=0$ 得 $a^\T b>0$。又对一切 $y\ge0$ 有 $y^\T Aa\le\beta$。若 $Aa$ 的某个分量为正，取 $y=t e_i$ 并令 $t$ 增大，将违反这个上界，故 $Aa\le0$。于是 $x=a$ 满足\cref{ch01-sec02-eq-farkas-primal}。
+\end{proof}
+
+\begin{remark}[证明所用锥的闭性]\label{ch01-sec02-rem-cone-closure}
+这是分离论证中用到的整理补证。令 $v_i$ 为 $A^\T$ 的各列，则 $C$ 中每个向量均能写成一组线性无关列的非负组合。事实上，选取正系数个数最少的表示。若这些列线性相关，则存在非零关系 $\sum_i d_i v_i=0$，乘以 $-1$（如有需要）后，至少有一个 $d_i>0$。把原系数 $\alpha_i$ 改成 $\alpha_i-t d_i$，其中 $t=\min_{d_i>0}\alpha_i/d_i$，即可保留非负性并至少去掉一个正系数，矛盾。固定一组无关列形成矩阵 $V$，其非负锥在 $\operatorname{im}V$ 中闭，因为系数由连续的左逆 $(V^\T V)^{-1}V^\T$ 恢复。列空间本身闭，故该锥在 $\R^n$ 中闭。所有这样的锥只有有限多个，加上 $\{0\}$ 后并为 $C$，所以 $C$ 闭。
+\end{remark}
+
+\sourcehint{教材补充 · 第 16–19 页，法卡斯引理的另一种形式与选学的分离定理}
+若 $\{a_i\}$、$\{b_j\}$ 及 $a_0$ 均为 $\R^n$ 中的向量，则
+\[
+  a_i^\T d=0\ (\forall i),\qquad b_j^\T d\ge0\ (\forall j),\qquad a_0^\T d<0
+\]
+无解，当且仅当 $a_0=\sum_i\lambda_i a_i+\sum_j\mu_j b_j$，
+其中 $\lambda_i\in\R$、$\mu_j\ge0$。把每个等式拆成两条不等式，
+并将 $b_j^\T d\ge0$ 写成 $-b_j^\T d\le0$，即可应用
+\cref{ch01-sec02-lem-farkas}。对应同一等式的两个非负系数之差给出自由乘子 $\lambda_i$。
+这个形式在处理含等式和不等式的最优性条件时有用。
+
+若 $\bar x\in\partial D$，且 $D$ 位于经过 $\bar x$ 的超平面的一侧（含超平面），
+则称该超平面为 $D$ 在 $\bar x$ 处的支撑超平面。上面的
+\cref{ch01-fig-projection}给出了一个例子。一般地，非空凸集在每个边界点都有支撑超平面。
+教材另给出分离的弱形式。对非空凸集 $D$ 和 $y\notin D$，存在 $a\ne0$，
+使 $a^\T x\le a^\T y$ 对所有 $x\in D$ 成立。对两个不相交的非空凸集 $D_1,D_2$，
+对凸集 $D_1-D_2$ 与点 $0$ 应用此式，即得 $a^\T x\le a^\T y$
+（$x\in D_1$、$y\in D_2$）。可取 $\sup_{x\in D_1}a^\T x\le\beta\le\inf_{y\in D_2}a^\T y$
+得到分离超平面。本段对应课件 1-2-1 第 13 张及考核资料所列的选学内容。
+
+\subsection{凸函数及基本运算}\label{ch01-sec02-sub-functions}
+
+\begin{definition}[凸函数、严格凸函数与凹函数]\label{ch01-sec02-def-convex-function}
+设 $D$ 为凸集。若对任意 $x,y\in D$ 和 $\lambda\in[0,1]$，
+\begin{equation}\label{ch01-sec02-eq-convexity}
+f(\lambda x+(1-\lambda)y)\le\lambda f(x)+(1-\lambda)f(y),
+\end{equation}
+则 $f$ 是 $D$ 上的凸函数。若对 $x\ne y$、$0<\lambda<1$ 不等号严格成立，则为严格凸函数。$f$ 为凹函数或严格凹函数，分别指 $-f$ 为凸函数或严格凸函数。
+\end{definition}
+
+凸性取决于定义域。比如 $x^3$ 在 $\R$ 上不凸，在 $[0,\infty)$ 上凸，
+因为它的一阶导数在后一区间递增。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.47\textwidth]{convex-chord.pdf}
+\caption{凸函数图像在端点连线下方}\label{ch01-fig-convex-chord}
+\end{figure}
+
+\begin{example}[定义法与二次型]\label{ch01-sec02-ex-convexity-direct}
+仿射函数 $c^\T x+d$ 使\cref{ch01-sec02-eq-convexity}总取等号，所以既凸又凹。对 $f(x)=\norm{Ax}$，由三角不等式和范数的齐次性，有
+$\norm{A(\lambda x+(1-\lambda)y)}\le\lambda\norm{Ax}+(1-\lambda)\norm{Ay}$，所以 $f$ 凸。
+对 $f(x)=x^2$，两侧差为 $\lambda(1-\lambda)(x-y)^2$，所以严格凸。多元二次函数的对应关系如下。
+\end{example}
+
+\begin{theorem}[二次函数的凸性]\label{ch01-sec02-thm-quadratic-convex}
+设 $q(x)=\frac12x^\T Gx+c^\T x+d$，其中 $G=G^\T$。则 $q$ 在 $\R^n$ 上凸当且仅当 $G$ 半正定，严格凸当且仅当 $G$ 正定。将 $G$ 换为 $-G$ 可判别凹性和严格凹性。
+\end{theorem}
+\begin{proof}
+展开并消去仿射项，得到
+\[
+\lambda q(x)+(1-\lambda)q(y)-q(\lambda x+(1-\lambda)y)
+=\tfrac12\lambda(1-\lambda)(x-y)^\T G(x-y).
+\]
+固定 $0<\lambda<1$。向量 $x-y$ 可以取遍 $\R^n$，必要性由左端的非负性或严格正性得到。充分性代回恒等式即得。
+\end{proof}
+
+\begin{proposition}[保持凸性的函数运算]\label{ch01-sec02-prop-function-operations}
+设 $f_1,\ldots,f_m$ 为同一凸集 $D$ 上的凸函数。若 $\alpha_i\ge0$，则 $\sum_i\alpha_i f_i$ 凸。逐点最大值 $M(x)=\max_i f_i(x)$ 也凸。
+\end{proposition}
+\begin{proof}
+把各个凸性不等式分别乘以 $\alpha_i$ 后相加，得到非负线性组合的结论。令 $z=\lambda x+(1-\lambda)y$。对每个 $i$，
+$f_i(z)\le\lambda f_i(x)+(1-\lambda)f_i(y)\le\lambda M(x)+(1-\lambda)M(y)$。对左侧取最大便得到 $M$ 的凸性。
+\end{proof}
+
+\begin{noteattention}
+\teacherdiff\enspace 教材第 21 页定理 1.2.16 第（3）项的最大值带有绝对值。9 月 29 日课堂给出修正，课件 \texttt{1-2-2} 第 13 张把两个凸函数的逐点最大值留作作业。\cref{ch01-sec02-prop-function-operations}采用课堂修正。例如 $x^2-1$ 凸，但 $|x^2-1|$ 在 $-1,1$ 处都为零、在中点 $0$ 处为一，所以它不凸。乘积也可能破坏凸性，例如 $x$ 和 $x^2$ 都凸，而 $x^3$ 在 $\R$ 上不凸。
+\end{noteattention}
+
+\subsection{多元微积分与凸性判别}\label{ch01-sec02-sub-criteria}
+
+\begin{definition}[梯度与海塞矩阵]\label{ch01-sec02-def-derivatives}
+梯度 $\grad f(x)$ 为一阶偏导数组成的列向量，海塞矩阵 $\hess f(x)$ 的第 $i,j$ 项为 $\partial^2f/(\partial x_i\partial x_j)$。当 $f\in C^2$ 时海塞矩阵对称。对 \cref{ch01-sec01-eq-quadratic-model}，有 $\grad q(x)=Gx+c$ 和 $\hess q(x)=G$。
+\end{definition}
+
+对仿射函数 $c^\T x+d$，其梯度恒为 $c$，海塞矩阵为零。课堂对二次型逐项计算。由 $G_{kj}=G_{jk}$，有
+\[
+\frac{\partial q}{\partial x_k}
+=\frac12\sum_j G_{kj}x_j+\frac12\sum_i G_{ik}x_i+c_k
+=(Gx+c)_k .
+\]
+因而再求一次导数得到 $G$。二次项系数 $\tfrac12$ 正好抵消对两个因子求导所产生的系数。
+
+对可微 $f$，$f(x+h)=f(x)+\grad f(x)^\T h+o(\norm{h})$。当 $f\in C^2$ 时，
+\begin{equation}\label{ch01-sec02-eq-taylor}
+f(x+h)=f(x)+\grad f(x)^\T h
++\tfrac12h^\T\hess f(x)h+o(\norm{h}^2).
+\end{equation}
+也可把二阶项和余项合写成 $\tfrac12h^\T\hess f(x+\theta h)h$，其中 $0<\theta<1$。该式沿线段应用一元泰勒公式，要求线段位于讨论的定义域内。
+
+\begin{example}[逐项求梯度和海塞矩阵]\label{ch01-sec02-ex-gradient-hessian}
+令 $f(x)=x_1^4+2x_2^3+3x_3^2-x_1^2x_2+4x_2x_3-x_1x_3^2$。逐项求一阶偏导后再按分量求导，得
+\[
+\grad f(x)=
+\begin{pmatrix}
+4x_1^3-2x_1x_2-x_3^2\\
+6x_2^2-x_1^2+4x_3\\
+6x_3+4x_2-2x_1x_3
+\end{pmatrix},
+\quad
+\hess f(x)=
+\begin{pmatrix}
+12x_1^2-2x_2&-2x_1&-2x_3\\
+-2x_1&12x_2&4\\
+-2x_3&4&6-2x_1
+\end{pmatrix}.
+\]
+例如 $\partial_2\partial_1 f=-2x_1$、$\partial_3\partial_2 f=4$。混合二阶偏导对称可用于核对。
+\end{example}
+
+\begin{example}[二阶泰勒展开]\label{ch01-sec02-ex-taylor}
+设 $f(x)=x_1^2+x_2^2-6x_1-8x_2+25$，在 $x^0=(3,4)^\T$ 有 $f(x^0)=0$、$\grad f(x^0)=0$、$\hess f(x^0)=2I$。故二阶展开为
+\[
+f(x)=(x_1-3)^2+(x_2-4)^2.
+\]
+这与原式完全相等，因为本例本身就是二次多项式。
+\end{example}
+
+\begin{theorem}[直线限制判别]\label{ch01-sec02-thm-line-test}
+设 $f$ 定义在凸集 $D$ 上。$f$ 凸，当且仅当对任意 $x,d$，一元函数 $\phi(t)=f(x+td)$ 在 $\{t:x+td\in D\}$ 上凸。
+\end{theorem}
+\begin{proof}
+若 $f$ 凸，将 $x+t_1d,x+t_2d$ 代进凸性不等式，即得 $\phi$ 的凸性。反之，对 $u,v\in D$，令 $x=u$、$d=v-u$，在 $t=0,1$ 之间用 $\phi$ 的凸性，得到 $f((1-\lambda)u+\lambda v)\le(1-\lambda)f(u)+\lambda f(v)$。
+\end{proof}
+
+\begin{theorem}[一阶凸性判别]\label{ch01-sec02-thm-first-order-convex}
+设 $D$ 为非空开凸集，$f$ 在 $D$ 上可微。$f$ 凸当且仅当
+\begin{equation}\label{ch01-sec02-eq-first-order-convex}
+f(y)\ge f(x)+\grad f(x)^\T(y-x)\qquad (x,y\in D).
+\end{equation}
+$f$ 严格凸当且仅当\cref{ch01-sec02-eq-first-order-convex}对一切 $x\ne y$ 严格成立。
+\end{theorem}
+\begin{proof}
+若 $f$ 凸，取 $z=x+t(y-x)$、$0<t<1$，则
+$[f(z)-f(x)]/t\le f(y)-f(x)$。令 $t\downarrow0$ 得\cref{ch01-sec02-eq-first-order-convex}。若 $f$ 严格凸而该式在 $x\ne y$ 时取等号，则严格凸性使 $f(z)<f(x)+\grad f(x)^\T(z-x)$，与刚证的切平面下界矛盾。
+
+反之，给定 $x,y\in D$ 与 $z=(1-t)x+ty$，分别在 $z$ 处对 $x,y$ 应用\cref{ch01-sec02-eq-first-order-convex}，乘以 $1-t,t$ 后相加。线性项的系数 $(1-t)(x-z)+t(y-z)$ 为零，故得到 $f(z)\le(1-t)f(x)+tf(y)$。若 $x\ne y$ 且 $0<t<1$，严格的一阶不等式给出严格凸性。
+\end{proof}
+
+切平面下界的几何含义是凸函数图像位于各点切平面之上。对于低维二次函数，用海塞矩阵通常能更快完成判别。
+
+\begin{theorem}[二阶凸性判别]\label{ch01-sec02-thm-second-order-convex}
+设 $D$ 为非空开凸集，$f\in C^2(D)$。$f$ 凸当且仅当 $\hess f(x)$ 在 $D$ 上处处半正定。在 $D$ 上处处正定足以推出严格凸性。
+\end{theorem}
+\begin{proof}
+设 $f$ 凸，固定 $x\in D$ 与 $d\in\R^n$，取充分小的 $t\ne0$。用\cref{ch01-sec02-eq-first-order-convex,ch01-sec02-eq-taylor}，
+\[
+0\le f(x+td)-f(x)-t\grad f(x)^\T d
+=\tfrac12t^2d^\T\hess f(x)d+o(t^2).
+\]
+除以 $t^2/2$ 并让 $t\to0$ 得半正定性。反之，对 $x,y\in D$ 沿线段展开，得
+\[
+f(y)-f(x)-\grad f(x)^\T(y-x)
+=\tfrac12(y-x)^\T\hess f(\xi)(y-x),
+\quad \xi=x+\theta(y-x),\quad 0<\theta<1.
+\]
+半正定时右侧非负。处处正定且 $x\ne y$ 时右侧为正，分别由\cref{ch01-sec02-thm-first-order-convex}得到凸、严格凸。
+\end{proof}
+
+\begin{noteattention}
+$f(x)=x^4$ 在 $\R$ 上严格凸。其一阶导数 $4x^3$ 严格递增，由中值定理得到严格切线下界。然而 $f''(0)=0$。在一般函数上，海塞矩阵处处正定只是严格凸的充分条件。对全空间上的二次函数，可直接用\cref{ch01-sec02-thm-quadratic-convex}的充要条件。
+\end{noteattention}
+
+\begin{example}[三元二次函数的半正定判别]\label{ch01-sec02-ex-semidefinite}
+设
+$f=x_1^2+3x_2^2+9x_3^2-2x_1x_2+6x_2x_3+2x_1x_3$。其梯度为
+\[
+(2x_1-2x_2+2x_3,\ -2x_1+6x_2+6x_3,\ 2x_1+6x_2+18x_3)^\T
+\]
+而 $G=\hess f=\left(\begin{smallmatrix}2&-2&2\\-2&6&6\\2&6&18\end{smallmatrix}\right)$。
+课堂还示范了直接读系数的方法。按 $f=\tfrac12 x^\T Gx$ 的约定，平方项系数乘二填入对角线；交叉项 $x_ix_j$ 的系数直接填入 $G_{ij}$ 和 $G_{ji}$。例如 $x_2x_3$ 的系数为 $6$，故 $G_{23}=G_{32}=6$。
+
+一阶主子式为 $2,6,18$，二阶主子式为 $8,32,72$。行变换
+$R_2\gets R_2+R_1$、$R_3\gets R_3-R_1$ 后后两行为 $(0,4,8)$、$(0,8,16)$，故 $\det G=0$。所有主子式非负，因此 $G$ 半正定但非正定，$f$ 凸而非严格凸。也可由配方
+$f=(x_1-x_2+x_3)^2+2(x_2+2x_3)^2$
+验证半正定性。
+\end{example}
+
+\begin{example}[二元二次函数的正定判别]\label{ch01-sec02-ex-positive-definite}
+对 $f=x_1+3x_2+\frac32x_1^2+\frac32x_1x_2+2x_2^2$，
+\[
+\grad f=\begin{pmatrix}1+3x_1+\frac32x_2\\3+\frac32x_1+4x_2\end{pmatrix},
+\qquad
+\hess f=\begin{pmatrix}3&\frac32\\[1pt]\frac32&4\end{pmatrix}.
+\]
+两个顺序主子式为 $3$、$12-\frac94=\frac{39}{4}$，所以 $f$ 严格凸。课件中 $3x_1^2-2x_1+2x_2^2-x_2+10$ 的海塞矩阵为 $\operatorname{diag}(6,4)$，故严格凸。对 $-x_1^2-x_2^2$，海塞矩阵为 $-2I$，故严格凹。
+\end{example}
+
+\subsection{凸规划与水平集}\label{ch01-sec02-sub-convex-program}
+
+\begin{definition}[凸规划]\label{ch01-sec02-def-convex-program}
+当可行域 $\mathcal F$ 凸、目标函数 $f$ 在 $\mathcal F$ 上凸时，极小化 $f$ 的问题称为凸规划。
+\end{definition}
+
+\begin{proposition}[由约束函数判断可行域凸性]\label{ch01-sec02-prop-convex-feasible}
+若不等式统一写成 $c_i(x)\ge0$ 且每个 $c_i$ 凹，等式约束为仿射等式，则它们在凸定义域上的交给出凸可行域。若采用 $g_i(x)\le0$ 的写法，则要求各 $g_i$ 凸。
+\end{proposition}
+\begin{proof}
+若 $x,y$ 可行，对任意 $\lambda\in[0,1]$，凹性给出
+$c_i(\lambda x+(1-\lambda)y)\ge\lambda c_i(x)+(1-\lambda)c_i(y)\ge0$。仿射等式对凸组合保持成立。后一种写法把 $c_i$ 取为 $-g_i$。
+\end{proof}
+
+\begin{example}[判断一个二次规划是否凸]\label{ch01-sec02-ex-convex-program}
+目标为 $2x_1^2+x_2^2-2x_1x_2$，约束为 $x_1+x_2\le1$、$x_1,x_2\ge0$。约束给出三个半空间的交。目标的海塞矩阵为
+$\bigl(\begin{smallmatrix}4&-2\\-2&2\end{smallmatrix}\bigr)$，顺序主子式为 $4$、$8-4=4$，所以目标严格凸，该问题是凸规划。
+\end{example}
+
+\begin{theorem}[局部最优与全局最优]\label{ch01-sec02-thm-local-global}
+凸规划的任一局部最优解都是全局最优解。
+\end{theorem}
+\begin{proof}
+设 $x^\ast$ 是局部最优解。如果有 $y\in\mathcal F$ 满足 $f(y)<f(x^\ast)$，则
+$z_t=(1-t)x^\ast+ty$ 对 $0<t<1$ 可行，且
+$f(z_t)\le(1-t)f(x^\ast)+tf(y)<f(x^\ast)$。让 $t\downarrow0$，与局部最优矛盾。
+\end{proof}
+
+\begin{corollary}[严格凸目标下最优解的唯一性]\label{ch01-sec02-cor-strict-uniqueness}
+若凸规划的目标在可行域上严格凸，则最优解至多有一个。存在最优解时，它是严格全局最优解。
+\end{corollary}
+\begin{proof}
+若两个不同的可行点都达到最优值，由可行域凸性，其连线中点也可行。严格凸性使中点目标值小于最优值，矛盾。有唯一最优解时，它的目标值严格小于其余可行点的目标值。
+\end{proof}
+
+\begin{keyidea}{老师强调}
+判断是不是凸规划，要分别检查可行域和目标。\cref{ch01-sec02-cor-strict-uniqueness}给出唯一性，最小值能否取得需另行判断。例如 $e^x$ 在 $\R$ 上严格凸，但下确界 $0$ 取不到。
+\end{keyidea}
+
+\begin{definition}[水平集]\label{ch01-sec02-def-level}
+对函数 $f$、定义域 $D$ 和 $\alpha\in\R$，课堂所称水平集为 $L_\alpha=\{x\in D:f(x)\le\alpha\}$。固定 $x_0\in D$ 时简记 $L(x_0)=L_{f(x_0)}$。等值线或等值集对应 $f(x)=\alpha$。
+\end{definition}
+
+\begin{theorem}[水平集的凸性与闭性]\label{ch01-sec02-thm-level-closed}
+若 $f$ 在凸集 $D$ 上凸，则 $L_\alpha$ 凸。若 $f$ 在 $D$ 上还连续，则 $L_\alpha$ 在 $D$ 中相对闭。若 $D$ 闭，例如 $D=\R^n$，则 $L_\alpha$ 在 $\R^n$ 中也闭。
+\end{theorem}
+\begin{proof}
+任取 $x,y\in L_\alpha$，凸性给出
+$f(\lambda x+(1-\lambda)y)\le\lambda f(x)+(1-\lambda)f(y)\le\alpha$。
+若 $x_k\in L_\alpha$ 且 $x_k\to x\in D$，则连续性给出 $f(x)=\lim_k f(x_k)\le\alpha$，所以 $x\in L_\alpha$。当 $D$ 闭时，趋于 $\R^n$ 内极限的 $D$ 中点列，其极限自动在 $D$ 中。
+\end{proof}
+
+\begin{theorem}[一致正定与水平集有界性]\label{ch01-sec02-thm-bounded-level}
+设 $f:\R^n\to\R$ 是二阶连续可微凸函数。若存在 $m>0$，使
+\begin{equation}\label{ch01-sec02-eq-level-positive}
+u^\T\hess f(x)u\ge m\twonorm{u}^2
+\qquad(x\in L(x_0),\ u\in\R^n),
+\end{equation}
+则 $L(x_0)$ 为有界闭凸集，并满足
+\begin{equation}\label{ch01-sec02-eq-level-bound}
+\twonorm{y-x_0}\le \frac{2\twonorm{\grad f(x_0)}}{m}
+\qquad (y\in L(x_0)).
+\end{equation}
+\end{theorem}
+\begin{proof}
+由\cref{ch01-sec02-thm-level-closed}知 $L(x_0)$ 闭且凸。令 $y\in L(x_0)$、$s=y-x_0$。若 $s=0$，\cref{ch01-sec02-eq-level-bound}直接成立。
+否则泰勒展开的中间点 $\xi=x_0+\theta s$ 在 $L(x_0)$ 中。由 \cref{ch01-sec02-eq-level-positive} 和柯西--施瓦茨不等式，
+\[
+0\ge f(y)-f(x_0)
+\ge \grad f(x_0)^\T s+\tfrac m2\twonorm{s}^2
+\ge -\twonorm{\grad f(x_0)}\twonorm{s}+\tfrac m2\twonorm{s}^2 .
+\]
+除以 $\twonorm{s}>0$ 即得结论。
+\end{proof}
+
+\begin{noteattention}
+\teacherdiff\enspace 第三版第 26 页和课堂证明都用到水平集的凸性。本笔记沿用课堂的全空间设定，并补上 $f$ 凸这一假设以保证线段留在水平集内。单在水平集上有一致正定性不足以推出水平集凸。例如 $f(x)=(x^2-1)^2$，取 $x_0=\sqrt{5/4}$，则 $f(x_0)=1/16$，水平集满足 $3/4\le x^2\le5/4$。在该水平集上 $f''(x)=12x^2-4\ge5$，但它含 $\pm1$ 而不含 $0$。
+\end{noteattention}
+
+\begin{exercise}[凸集与凸函数，课堂作业]\label{ch01-sec02-exr-convex-basics}
+证明 $\{x:Ax=b,\ x\ge0\}$ 为凸集，并证明两个凸函数的逐点最大值仍凸。前一题可按\cref{ch01-sec02-ex-hyperplane}拆成半空间，后一题是\cref{ch01-sec02-prop-function-operations}的两函数情形。
+\end{exercise}
+
+\begin{exercise}[验证凸规划，课堂作业]\label{ch01-sec02-exr-convex-program}
+极小化 $2x_1^2+x_2^2+2x_3^2+x_1x_3-x_1x_2+x_1+2x_2$，约束为
+$-x_1^2-x_2^2+x_3\ge0$、
+$-x_1-x_2-2x_3\ge-16$、
+$x_1+x_2-x_3\ge0$。
+目标的海塞矩阵为
+$\left(\begin{smallmatrix}4&-1&1\\-1&2&0\\1&0&4\end{smallmatrix}\right)$，顺序主子式为 $4,7,26$，故目标严格凸。第一条约束函数的海塞矩阵为 $\operatorname{diag}(-2,-2,0)$，故它凹。其余约束函数为仿射函数。因此可行域凸，原点可行，该问题是凸规划。
+\end{exercise}
+
+
+
+\section{最优性条件}\label{ch01-sec03-optimality}
+
+\subsection{从直接比较到下降方向}\label{ch01-sec03-sub-descent}
+最优解的定义要求在邻域内或整个可行域内作比较。课件先用 $\sin x$ 说明可以直接比较函数值：在 $[-\pi,\pi]$ 上，唯一全局极小点为 $-\pi/2$，最小值为 $-1$。课件还在 $[-1.5,1.5]\times[-1,2]$ 上绘制罗森布罗克函数
+$f(x)=100(x_2-x_1^2)^2+(1-x_1)^2$。它在 $x_2=x_1^2$ 附近有狭长弯谷，两项平方同时为零仅在 $(1,1)$ 成立，由此可以直接确定唯一全局极小点。对一般目标函数，最优性条件利用导数把部分比较转化为可计算的检验。
+
+\begin{example}[一元函数的驻点]\label{ch01-sec03-ex-cubic-one-dimensional}
+对 $f(t)=t^2-t^3$，$f'(t)=t(2-3t)$，故驻点为 $0,2/3$。又
+$f''(t)=2-6t$，从而 $f''(0)=2>0$、$f''(2/3)=-2<0$，分别得到局部极小点与局部极大点。$t\to+\infty$ 时 $f(t)\to-\infty$，$t\to-\infty$ 时 $f(t)\to+\infty$，两种全局极值都不在实数点上取得。
+\end{example}
+
+\begin{definition}[下降方向]\label{ch01-sec03-def-descending-direction}
+若非零向量 $s$ 满足：存在 $\delta>0$，使得对一切 $0<t<\delta$ 都有 $f(x+ts)<f(x)$，则称 $s$ 为 $f$ 在 $x$ 处的下降方向。把这样的方向全体记为 $D(x)$。这里的 $x+ts$ 取在函数定义域内。
+\end{definition}
+
+\begin{theorem}[下降方向的一阶判定]\label{ch01-sec03-thm-descent}
+若 $f$ 在内点 $x$ 可微，且 $\grad f(x)^\T s<0$，则 $s$ 为下降方向。特别地，$\grad f(x)\ne0$ 时，$-\grad f(x)$ 为下降方向。
+\end{theorem}
+\begin{proof}
+固定 $s$，有 $f(x+ts)-f(x)=t\grad f(x)^\T s+o(t)$。两边除以 $t>0$，所得商趋于负数，故充分小的正步长使左侧函数值严格下降。取 $s=-\grad f(x)$ 时，内积为 $-\twonorm{\grad f(x)}^2$。
+\end{proof}
+
+\begin{example}[椭圆等高线上的梯度]\label{ch01-sec03-ex-ellipse}
+取 $a_1,a_2>0$，令
+\[
+f(x)=\left(\frac{x_1-\hat x_1}{a_1}\right)^2+
+     \left(\frac{x_2-\hat x_2}{a_2}\right)^2 .
+\]
+在椭圆中心右侧的 $\bar x=(\bar x_1,\hat x_2)$，梯度为
+$(2(\bar x_1-\hat x_1)/a_1^2,0)^\T$。与该梯度成钝角的方向满足\cref{ch01-sec03-thm-descent}，以充分小步长沿这些方向移动便进入更低的等高线。
+\end{example}
+
+\begin{noteattention}
+梯度内积严格为负是充分条件。内积为零时要检查高阶项。例如 $f(t)=-t^2$ 在 $0$ 处梯度为零，$s=1$ 仍是下降方向。带约束时，若对充分小的 $t>0$ 总有 $x+ts\in\mathcal F$，则称 $s$ 为可行方向。局部极小点不存在既可行又下降的方向。
+\end{noteattention}
+
+\subsection{无约束问题的一阶与二阶条件}\label{ch01-sec03-sub-unconstrained}
+
+\begin{definition}[驻点]\label{ch01-sec03-def-stationary}
+若 $\grad f(x)=0$，称 $x$ 为平稳点或驻点。
+\end{definition}
+
+\begin{theorem}[无约束一阶必要条件]\label{ch01-sec03-thm-first-necessary}
+设 $f$ 在开集上连续可微。若 $x^\ast$ 为无约束局部极小点，则
+$\grad f(x^\ast)=0$。
+\end{theorem}
+\begin{proof}
+若梯度非零，\cref{ch01-sec03-thm-descent}给出下降方向 $-\grad f(x^\ast)$，沿它走充分小的正步长，所得点仍在开集和局部极小点的邻域内，却使函数值减小，矛盾。
+\end{proof}
+
+\begin{proof}[课堂的点列证法]
+记 $g=\grad f(x^\ast)$，取 $t_k>0$ 且 $t_k\downarrow0$，令 $x_k=x^\ast-t_k g$。若 $g\ne0$，则对所有充分大的 $k$，点 $x_k$ 落在定义局部极小的邻域内。由一阶展开，
+\[
+0\le\frac{f(x_k)-f(x^\ast)}{t_k}=-g^\T g+o(1).
+\]
+令 $k\to\infty$ 得 $0\le-\twonorm{g}^2$，故 $g=0$。展开中的线性项是列梯度与位移的内积 $\grad f(x^\ast)^\T(x_k-x^\ast)$。
+\end{proof}
+
+\begin{theorem}[无约束二阶必要条件]\label{ch01-sec03-thm-second-necessary}
+设 $f$ 在开集上二阶连续可微。若 $x^\ast$ 为局部极小点，则
+$\grad f(x^\ast)=0$，且 $\hess f(x^\ast)$ 半正定。
+\end{theorem}
+\begin{proof}
+一阶项由\cref{ch01-sec03-thm-first-necessary}消失。对任意固定 $d\in\R^n$，取 $t_k>0$ 且 $t_k\to0$，令 $x_k=x^\ast+t_kd$。充分大的 $k$ 满足 $f(x_k)-f(x^\ast)\ge0$。对 $d\ne0$，泰勒公式给出
+\[
+0\le\frac{f(x_k)-f(x^\ast)}{t_k^2/2}
+=d^\T\hess f(x^\ast+\theta_k t_kd)d,\qquad 0<\theta_k<1.
+\]
+令 $k\to\infty$ 得 $d^\T\hess f(x^\ast)d\ge0$，$d=0$ 时也成立。
+\end{proof}
+
+\begin{theorem}[无约束二阶充分条件]\label{ch01-sec03-thm-second-sufficient}
+设 $f$ 在开集上二阶连续可微。若 $\grad f(x^\ast)=0$ 且 $\hess f(x^\ast)$ 正定，则 $x^\ast$ 为严格局部极小点。
+\end{theorem}
+\begin{proof}
+课堂使用带拉格朗日余项的二阶泰勒公式。取 $\mu>0$ 为 $\hess f(x^\ast)$ 的最小特征值。海塞矩阵连续，因此在 $x^\ast$ 的充分小球内，
+$\|\hess f(z)-\hess f(x^\ast)\|_2<\mu/2$，其中矩阵范数是欧氏诱导范数。
+于是对球内所有 $z$ 和任意 $h$，都有
+$h^\T\hess f(z)h\ge(\mu/2)\twonorm{h}^2$。
+当 $h\ne0$ 充分小时，泰勒公式与 $\grad f(x^\ast)=0$ 给出下式，故 $x^\ast$ 是严格局部极小点。
+\[
+f(x^\ast+h)-f(x^\ast)
+=\frac12 h^\T\hess f(x^\ast+\theta h)h
+\ge\frac{\mu}{4}\twonorm{h}^2>0,\qquad 0<\theta<1. \qedhere
+\]
+\end{proof}
+
+\begin{problem}[由梯度排除非驻点]\label{ch01-sec03-prob-not-critical}
+课件给出
+\[
+\begin{aligned}
+f(x)={}&9-8x_1-6x_2-4x_3
++2x_1^2+2x_2^2+x_3^2+2x_1x_2+2x_1x_3 .
+\end{aligned}
+\]
+问 $(1/2,1/2,1/2)$ 是否为无约束极小点。代入梯度得到
+$(-4,-3,-2)^\T\ne0$，故一阶必要条件已足以排除。
+\end{problem}
+
+\begin{exercise}[求三元三次函数的驻点，课堂作业]\label{ch01-sec03-exr-cubic}
+令 $f=2x_1^3-3x_1^2+4x_2^2+x_3^2$。有
+\[
+\grad f=(6x_1(x_1-1),8x_2,2x_3)^\T,\qquad
+\hess f=\operatorname{diag}(12x_1-6,8,2).
+\]
+令梯度为零，得到 $(0,0,0)$ 和 $(1,0,0)$。前者海塞矩阵为
+$\operatorname{diag}(-6,8,2)$，沿两条坐标方向有反向变化，是鞍点。
+后者海塞矩阵为 $\operatorname{diag}(6,8,2)$，故是严格局部极小点。
+沿 $x_2=x_3=0$、$x_1\to-\infty$ 有 $f\to-\infty$，故无全局极小点。
+\end{exercise}
+
+\begin{example}[正定二次目标的极小点]\label{ch01-sec03-ex-stationary-quadratic}
+对 $f=x_1^2+4x_2^2+x_3^2-2x_1$，令梯度
+$(2x_1-2,8x_2,2x_3)^\T=0$，得到唯一驻点 $(1,0,0)$。
+常值海塞矩阵 $\operatorname{diag}(2,8,2)$ 正定，因此该点是严格局部极小点。由
+$f=(x_1-1)^2+4x_2^2+x_3^2-1$ 也可读出唯一全局极小点和最小值 $-1$。
+\end{example}
+
+\begin{noteattention}
+半正定要求对任意方向 $d$ 有 $d^\T\hess f(x^\ast)d\ge0$，与逐个检查矩阵元素的符号是两回事。判断驻点时，海塞矩阵有负方向足以排除局部极小，正定足以确认严格局部极小。若矩阵半正定但奇异，需继续看目标函数本身。例如在 $0$ 处，$t^4$、$-t^4$ 和 $t^3$ 的一、二阶导数都为零，分别给出严格局部极小、严格局部极大和非极值点。
+\end{noteattention}
+
+\Needspace{8\baselineskip}
+\subsection{凸最优性与等式约束}\label{ch01-sec03-sub-constrained}
+
+\begin{theorem}[可微凸函数的最优性]\label{ch01-sec03-thm-convex-optimality}
+设 $D$ 为非空开凸集，$f$ 在 $D$ 上可微且凸。则 $x^\ast\in D$ 是全局极小点，当且仅当 $\grad f(x^\ast)=0$。当 $f$ 严格凸时，若最优点存在则唯一。
+\end{theorem}
+\begin{proof}
+必要性由\cref{ch01-sec03-thm-first-necessary}的一阶论证得到。若 $\grad f(x^\ast)=0$，\cref{ch01-sec02-eq-first-order-convex}给出 $f(y)\ge f(x^\ast)$ 对所有 $y\in D$ 成立。唯一性由\cref{ch01-sec02-cor-strict-uniqueness}得到。
+\end{proof}
+
+\begin{remark}[约束边界上的最优点]\label{ch01-sec03-rem-boundary-optimum}
+对带约束问题，最优点的梯度可以非零。例如在 $x\ge0$ 下极小化 $f(x)=x$，全局极小点为 $0$，但 $f'(0)=1$。开集假设保证必要性证明所用的充分小步长仍可采用。
+\end{remark}
+
+\begin{definition}[拉格朗日函数]\label{ch01-sec03-def-lagrangian}
+对等式约束 $c_i(x)=0$（$i=1,\ldots,m$），沿用课堂的减号约定，定义
+\begin{equation}\label{ch01-sec03-eq-lagrangian}
+\mathcal L(x,\lambda)=f(x)-\sum_{i=1}^m\lambda_i c_i(x),
+\qquad \lambda\in\R^m.
+\end{equation}
+$\lambda_i$ 称为拉格朗日乘子。
+\end{definition}
+
+\begin{theorem}[等式约束的一阶必要条件]\label{ch01-sec03-thm-equality-first-order}
+设 $f,c_i$ 在局部极小点 $x^\ast$ 的邻域连续可微，且
+$\grad c_1(x^\ast),\ldots,\grad c_m(x^\ast)$ 线性无关。则存在乘子 $\lambda^\ast$，使
+\begin{equation}\label{ch01-sec03-eq-lagrange-stationarity}
+\begin{aligned}
+\grad f(x^\ast)-\sum_{i=1}^m\lambda_i^\ast\grad c_i(x^\ast)&=0,\\
+c_i(x^\ast)&=0\qquad (i=1,\ldots,m).
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+课堂把约束写入\cref{ch01-sec03-eq-lagrangian}，再令 $\grad_x\mathcal L=0$、
+$\grad_\lambda\mathcal L=-c(x)=0$，得到共 $n+m$ 个方程。解这些方程可找出候选点。
+\begin{proof}[证明（正则性补充）]
+令 $J_c(x^\ast)$ 的各行为 $\grad c_i(x^\ast)^\T$。由隐函数定理，满行秩保证等式约束集在该点附近是一个 $C^1$ 子流形，每个 $d\in\ker J_c(x^\ast)$ 都是某条经过 $x^\ast$ 的可行曲线的切向量。沿曲线求导，局部极小性给出 $\grad f(x^\ast)^\T d=0$，故 $\grad f(x^\ast)$ 属于
+$(\ker J_c(x^\ast))^\perp=\operatorname{im}J_c(x^\ast)^\T$。可行性与这一线性表示给出\cref{ch01-sec03-eq-lagrange-stationarity}。
+\end{proof}
+\sourcehint{材料说明 · 教材第 30 页和课件 1-3 第 17 张展示乘子方程。约束梯度线性无关及切空间论证为整理补充。}
+
+\begin{exercise}[等式约束下的一阶条件，课堂作业]\label{ch01-sec03-exr-lagrange}
+对 $f=x_1^2+4x_2^2+x_3^2-2x_1$，约束 $x_1+2x_2-3=0$。按\cref{ch01-sec03-eq-lagrange-stationarity}，
+\[
+2x_1-2=\lambda,\qquad 8x_2=2\lambda,\qquad
+2x_3=0,\qquad x_1+2x_2=3.
+\]
+由前两式 $x_1=1+\lambda/2$、$x_2=\lambda/4$。代入约束得 $\lambda=2$，
+于是唯一候选点为 $(2,1/2,0)$。代入 $x_1=3-2x_2$ 后，
+$f=8(x_2-1/2)^2+x_3^2+1$，所以它也是唯一全局极小点，最小值为 $1$。
+\end{exercise}
+
+\section{最优化方法概述}\label{ch01-sec04-iteration}
+
+\subsection{基本迭代格式与评价函数}\label{ch01-sec04-sub-iteration-form}
+即使有明确的一阶条件，所得方程也可能难以直接求解。例如
+$f(x)=e^{2x}+x^2$ 给出驻点方程 $2e^{2x}+2x=0$。常见做法是从可计算的初始点开始，反复改进近似解。每步通常通过较简单的子问题来求修正量，例如沿既定方向求步长，或者用低次模型代替原目标。
+
+\begin{algorithm}[最优化方法的基本迭代格式]\label{ch01-sec04-alg-basic-iteration}
+\textbf{输入}\quad 初始点 $x_0$、误差容限、终止判据，以及给定的修正量计算规则。
+
+\textbf{输出}\quad 满足终止判据的当前点，作为候选解的近似。
+
+\begin{enumerate}
+\item 取 $k=0$。
+\item 检查 $x_k$。若达到终止条件，返回 $x_k$ 并停机。
+\item 按所选方法求修正量 $s_k$。
+\item 置 $x_{k+1}=x_k+s_k$，令 $k$ 加一，返回第 2 步。
+\end{enumerate}
+这个格式把计算修正量和检验精度分开。具体方法的收敛性取决于修正量和步长怎样选择。
+\end{algorithm}
+
+对无约束极小化，通常用目标值评价迭代点。要求每步 $f(x_{k+1})<f(x_k)$ 的方法称为单调下降算法。若算法始终在可行域内迭代，也可直接比较目标值。允许暂时离开可行域时，评价还需考虑违反约束的程度。课堂以加权的方式解释共同评价，例如用 $f(x)+\rho V(x)$ 比较迭代点，其中 $\rho>0$，$V(x)\ge0$ 衡量约束违反程度，并在可行点取零。
+
+课堂还介绍了非单调下降的思路。评价函数可以在个别步上升，所用准则在连续若干步内控制下降。这样有时能越过局部极小点附近的上坡区，找到目标值更低的点。能否改善结果取决于目标和具体算法。
+
+\subsection{局部与总体收敛、收敛速度}\label{ch01-sec04-sub-convergence}
+
+\begin{definition}[局部收敛与总体收敛]\label{ch01-sec04-def-convergence}
+对算法预期收敛到的点，若初始点在其充分小的邻域内就能保证迭代收敛，称为局部收敛。若在相应理论假设下从允许范围内任意初始点出发均有收敛保证，称为总体收敛，也称全局收敛。
+\end{definition}
+
+\begin{keyidea}{老师强调}
+可以先用具有总体收敛保证的方法走到解的邻域，再利用快速局部方法提高精度。总体收敛描述初始点范围。极限究竟是驻点、局部最优解还是全局最优解，要看相应定理。课件分别讨论两种一阶收敛目标。有限步精确终止时要求最后一个点满足相应的一阶条件，无限迭代时要求迭代点列的任一聚点满足该条件。后者允许有多个聚点，整列收敛到某个 $x^\ast$ 则要求 $\twonorm{x_k-x^\ast}\to0$。数值计算达到容限时可以近似停机。对带约束问题，课件将满足卡鲁什–库恩–塔克条件的点称为 KKT 点。本章使用无约束一阶条件 $\grad f=0$，一般约束情形留到课程的约束优化部分，第三版教材在第七章讨论。
+\end{keyidea}
+
+\begin{definition}[收敛阶与收敛因子]\label{ch01-sec04-def-rate}
+设 $x_k\to x^\ast$，$e_k=x_k-x^\ast$ 且迭代未提前精确达到极限。若下列误差比趋于有限的常数 $c$，
+\begin{equation}\label{ch01-sec04-eq-rate}
+\lim_{k\to\infty}\frac{\twonorm{e_{k+1}}}{\twonorm{e_k}^{\,r}}=c,
+\end{equation}
+则用 $r$、$c$ 描述收敛速度。线性收敛对应 $r=1$、$0<c<1$。当 $\twonorm{e_{k+1}}/\twonorm{e_k}\to0$ 时称为超线性收敛。二次收敛的典型情形为 $r=2$、$0<c<\infty$。常用的“至少二次”估计为充分大 $k$ 时
+$\twonorm{e_{k+1}}\le C\twonorm{e_k}^2$，其中 $C$ 与 $k$ 无关。
+\end{definition}
+
+当 $r>1$ 且\cref{ch01-sec04-eq-rate}有限时，把一阶误差比写成
+$\bigl(\twonorm{e_{k+1}}/\twonorm{e_k}^{\,r}\bigr)\twonorm{e_k}^{\,r-1}$，即得超线性收敛。在线性收敛下，若极限为 $c$，可选任意 $C\in(c,1)$，使充分大 $k$ 时有 $\twonorm{e_{k+1}}\le C\twonorm{e_k}$。
+
+\Needspace{8\baselineskip}
+\begin{example}[对比误差序列]\label{ch01-sec04-ex-rate}
+若初始误差为 $1$、每步恰乘 $0.5$，误差序列为 $1,0.5,0.25,0.125,\ldots$。
+若每步恰乘 $0.1$，则为 $1,0.1,0.01,\ldots$。当正误差按
+$e_{k+1}=e_k^2$ 递推时，从 $0.1$ 出发依次得到
+$10^{-1},10^{-2},10^{-4},10^{-8}$，展示了二次收敛在接近极限后的速度。这个例子中 $-\log_{10}|e_k|$ 每步恰好翻倍。一般若 $\twonorm{e_{k+1}}\sim c\twonorm{e_k}^2$，则 $-\log_{10}\twonorm{e_{k+1}}=2(-\log_{10}\twonorm{e_k})-\log_{10}c+o(1)$。
+\end{example}
+
+\subsection{终止准则与试探步}\label{ch01-sec04-sub-stopping}
+无约束可微极小化常用的一阶残差准则为
+\begin{equation}\label{ch01-sec04-eq-grad-stop}
+\twonorm{\grad f(x_k)}\le\varepsilon_g.
+\end{equation}
+容限是预先指定的。满足该条件表明梯度足够小。是否接近最优点还要结合函数性质判断。课堂举了 $10^{-6}$、$10^{-8}$ 作为容限的例子，并比较了平缓与陡峭的极小点邻域。以 $f(t)=at^2/2$、$a>0$ 为例，相同容限对应 $|t|\le\varepsilon_g/a$，所以在更平缓的函数上，离极小点较远也可能达到梯度容限。
+
+直接检验 $\twonorm{x_k-x^\ast}$ 往往不可行，因为 $x^\ast$ 未知。超线性收敛时可用相邻点距离估计误差。
+\begin{proposition}[超线性收敛下的相邻点距离]\label{ch01-sec04-prop-step-estimate}
+若 $x_k\to x^\ast$ 为超线性收敛，且误差尚非零，则
+\begin{equation}\label{ch01-sec04-eq-step-estimate}
+\frac{\twonorm{x_{k+1}-x_k}}{\twonorm{x_k-x^\ast}}\longrightarrow 1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+上式分子的向量为 $e_{k+1}-e_k$。对向量 $e_{k+1}-e_k$ 与 $-e_k$ 用反三角不等式，
+\[
+\left|\frac{\twonorm{x_{k+1}-x_k}}{\twonorm{e_k}}-1\right|
+\le\frac{\twonorm{e_{k+1}}}{\twonorm{e_k}}\longrightarrow0. \qedhere
+\]
+\end{proof}
+因此在相应渐近条件下，可用 $\twonorm{x_{k+1}-x_k}\le\varepsilon_x$ 作为停机的补充判据。若算法尚未进入收敛阶段，小试探步也可能来自步长过小，应结合残差或算法条件判断。
+
+\sourcehint{教材补充 · 第 34 页，目标值变化及组合停机准则}
+若 $x_k$ 超线性收敛到无约束驻点 $x^\ast$，且 $f$ 在其附近为 $C^2$，
+则由二阶泰勒公式有 $|f(x_k)-f(x^\ast)|=O(\twonorm{e_k}^2)$。
+对 $k+1$ 也用同一估计，再用 $\twonorm{e_{k+1}}=o(\twonorm{e_k})$
+及\cref{ch01-sec04-eq-step-estimate}，得到
+\[
+ |f(x_{k+1})-f(x_k)|=O(\twonorm{e_k}^2)
+ =O(\twonorm{x_{k+1}-x_k}^2).
+\]
+因此可同时检查相邻点距离和目标值变化。按教材的尺度规则，给定 $0<\varepsilon<1$，
+当 $\twonorm{x_k}>\varepsilon$ 且 $|f(x_k)|>\varepsilon$ 时，用相对准则
+\[
+ \frac{\twonorm{x_{k+1}-x_k}}{\twonorm{x_k}}\le\varepsilon,\qquad
+ \frac{|f(x_{k+1})-f(x_k)|}{|f(x_k)|}\le\varepsilon .
+\]
+否则两项都用绝对变化量与 $\varepsilon$ 比较。实际也可结合
+\cref{ch01-sec04-eq-grad-stop}检验一阶残差，因为单独一种小变化量可能出现在离解还较远的位置。
+
+修正量 $s_k$ 通常由一个较简单的子问题确定。后续的线性搜索和信赖域方法，
+分别从步长和局部模型出发生成试探步。
+
+\section{本章复习}\label{ch01-sec-review}
+\subsection*{小结}
+建模确定变量、可行域和目标。可行域与目标的凸性分别决定能否沿线段比较，并能否把局部最优推广到全局。遇到无约束问题，可先用梯度筛选驻点，再用海塞矩阵判断。遇到等式约束问题，应先检查约束梯度的正则性，再列乘子方程。讨论迭代法时，分别交代新点怎样生成、何时停止、从哪些初始点可以收敛，以及误差怎样下降。
+
+\Needspace{16\baselineskip}
+\subsection*{必记结论与公式表}
+\begin{table}[H]
+\centering
+\caption{本章主要结论与使用条件}\label{ch01-tab-formulas}
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}Y@{}}
+\toprule
+\textbf{用途} & \textbf{结论与条件} \\
+\midrule
+最近点与分离 & $p=P_D(y)$ 时有 $(x-p)^\T(y-p)\le0$。取 $a=y-p$ 给出分离法向量。见\cref{ch01-sec02-thm-projection,ch01-sec02-thm-point-separation}。 \\
+凸性的一阶判据 & $f(y)\ge f(x)+\grad f(x)^\T(y-x)$。严格形式对不同点成立时给出严格凸。见\cref{ch01-sec02-thm-first-order-convex}。 \\
+凸性的二阶判据 & 开凸集上，$C^2$ 函数凸等价于 $\hess f(x)\succeq0$ 处处成立。见\cref{ch01-sec02-thm-second-order-convex}。 \\
+凸规划的最优解 & 局部最优解也是全局最优解。目标严格凸时，最优解至多有一个。见\cref{ch01-sec02-thm-local-global,ch01-sec02-cor-strict-uniqueness}。 \\
+可行域凸性 & $c_i\ge0$ 配合 $c_i$ 凹，$g_i\le0$ 配合 $g_i$ 凸，仿射等式保持凸性。见\cref{ch01-sec02-prop-convex-feasible}。 \\
+无约束极小点 & 对 $C^2$ 函数，必要条件为 $\grad f=0$、$\hess f\succeq0$。$\grad f=0$ 与 $\hess f\succ0$ 足以保证严格局部极小。 \\
+等式约束候选点 & 在约束梯度线性无关时，解 $\grad f=\sum_i\lambda_i\grad c_i$ 与 $c(x)=0$。见\cref{ch01-sec03-thm-equality-first-order}。 \\
+停机与速率 & 可结合梯度残差、相邻点距离与目标值变化停机。超线性收敛下，相邻点距离与当前误差渐近等价。见\cref{ch01-sec04-eq-grad-stop,ch01-sec04-eq-step-estimate}。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{易错点与常见误区}
+\begin{enumerate}[itemsep=1pt,topsep=3pt]
+\item 有效约束看取等号，内点与边界看邻域。等式约束还可能把可行域限制在低维仿射空间中。
+\item 海塞矩阵判半正定要检查特征值或全部主子式。顺序主子式严格为正适用于正定判别。
+\item 严格凸给出至多一个最优解。连续性、闭性或有界性等存在条件须另外检查。
+\item 梯度为零只是一般无约束问题的必要条件。凸目标配合内点条件时才可直接判为全局极小。
+\item 拉格朗日乘子方程给出候选点。先检查可行性和约束的正则性，再判断极小与否。
+\item 写收敛结论时分清初始点范围、极限点类型和误差下降速度。
+\end{enumerate}
+
+\Needspace{14\baselineskip}
+\subsection*{术语表}
+\begin{table}[H]
+\centering
+\caption{本章术语对照}\label{ch01-tab-terms}
+\begin{tabularx}{\textwidth}{@{}lY@{\qquad}lY@{}}
+\toprule
+\textbf{中文} & \textbf{英文} & \textbf{中文} & \textbf{英文} \\
+\midrule
+决策变量 & decision variable & 可行域 & feasible region \\
+有效约束 & active constraint & 目标函数 & objective function \\
+凸集 & convex set & 多面集 & polyhedron \\
+凸组合 & convex combination & 凸函数 & convex function \\
+超平面 & hyperplane & 投影 & projection \\
+梯度 & gradient & 海塞矩阵 & Hessian matrix \\
+水平集 & sublevel set & 下降方向 & descent direction \\
+驻点 & stationary point & 拉格朗日乘子 & Lagrange multiplier \\
+总体收敛 & global convergence & 超线性收敛 & superlinear convergence \\
+聚点 & cluster point & KKT 点 & KKT point \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{15\baselineskip}
+\section{教材与课程材料对应}\label{ch01-sec-sources}
+教材为孙文瑜、徐成贤、朱德通、孙海琳编《最优化方法（第三版）》，高等教育出版社，2025 年。本章对应教材 §1.1–1.4。页码以教材纸面页码为准，手写页数按课堂笔记 PDF 计。
+
+\begin{table}[H]
+\centering
+\caption{第一章的教材、课件与课堂记录}\label{ch01-tab-sources}
+\begin{tabularx}{\textwidth}{@{}l l l Y@{}}
+\toprule
+\textbf{笔记} & \textbf{教材} & \textbf{课件} & \textbf{课堂记录} \\
+\midrule
+1.1 & §1.1，第 1–9 页 & \texttt{1-1} & 9 月 18 日两份转写，手写第 1–2 页。 \\
+1.2 & §1.2，第 10–27 页 & \texttt{1-2-1}、\texttt{1-2-2} & 9 月 22 日、29 日与 10 月 9 日的课堂转写，手写第 2–9 页。 \\
+1.3 & §1.3，第 27–30 页 & \texttt{1-3} & 10 月 9 日后半课及 10 月 13 日前半课，手写第 9–10 页。 \\
+1.4 & §1.4，第 31–34 页 & \texttt{1-4} & 10 月 13 日两份转写的衔接内容，手写第 10–11 页。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+本章四节均有对应的课堂记录。课件将两个凸集的一般分离定理列为选学，课堂主要讲授点与闭凸集的分离。投影定理按课堂要求掌握陈述及几何意义，证明略。

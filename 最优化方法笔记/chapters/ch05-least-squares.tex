@@ -1,0 +1,795 @@
+\chapter{线性与非线性最小二乘问题}\label{ch05}
+
+\subsection*{本章导读}
+设有 $m$ 个残量函数 $r_i(x)$，最小二乘问题就是调整参数 $x$，使所有残量的平方和尽可能小。线性残量使目标函数成为凸二次函数，可以直接解法方程。非线性残量则需要反复在当前点附近作近似：先用雅可比矩阵构造高斯--牛顿步，再用线性搜索或信赖域控制步子。本章把第三章的步长策略和第四章的牛顿类方法联系到这种特殊的函数结构上。
+
+\begin{keyidea}{知识地图}
+\textbf{建模}\enspace 观测数据拟合、超定方程组、残量和平方和（\cref{ch05-sec01-model}）\\
+\textbf{线性问题}\enspace 凸性、法方程、秩、广义逆和板演手算（\cref{ch05-sec02-linear}）\\
+\textbf{非线性问题}\enspace 雅可比矩阵、梯度、海塞矩阵、高斯--牛顿和阻尼方法（\cref{ch05-sec03-gauss-newton}）\\
+\textbf{信赖域}\enspace 正定修正、LM 方程、子问题等价性证明、半径调整（\cref{ch05-sec04-trust}）
+\end{keyidea}
+
+\begin{examnote}
+\textbf{考点与考试要求}\quad 12 月 4 日课末明确要求掌握线性最小二乘的法方程求解，理解高斯--牛顿矩阵的构造思路和 LM 方程与信赖域子问题的关系。
+12 月 11 日讲评教材第 180 页习题 2 时，老师说明该题求梯度和 $A^\T A$ 可保留正确的矩阵乘积形式，无须把每个元素乘开，并说明如何用零残量判断两种海塞矩阵是否相等。
+教材 §5.2.2 为目录星号节，未讲、不考。
+\end{examnote}
+
+\subsection*{课堂顺序说明}
+12 月 1 日先讲数据拟合、线性最小二乘及两道手算，再推导非线性问题的一、二阶导数及高斯--牛顿迭代。
+12 月 4 日回顾高斯--牛顿法，讲阻尼法、鲍威尔例、LM 修正及信赖域等价性证明，给出完整信赖域算法后转入二次规划。
+12 月 11 日补充习题 2 的答案与考试说明。全课缺课补记位于第三章，本章有独立转写和批注依据。
+
+\section{最小二乘问题的模型}\label{ch05-sec01-model}
+\subsection{数据拟合与方程组求解}\label{ch05-sec01-sub-applications}
+科学实验、预测预报、工程设计等任务中，理论关系常需要从观测结果反推。设观测输入为
+$a_i=(a_{i1},\ldots,a_{in})^\T$、响应为 $b_i$，拟合关系为
+$b_i\simeq \phi(x,a_i)$，其中 $x$ 是待定参数。把每组偏差
+$r_i(x)=\phi(x,a_i)-b_i$ 平方后相加，就可以把拟合任务转化为一个极小化问题。
+
+\begin{example}[混合核素衰减参数的指数拟合]\label{ch05-sec01-ex-decay}
+课件用原子物理中的混合核素衰减观测说明模型的来源。设
+\[
+ \phi(a,\alpha;t)=a_1+a_2\exp(-\alpha_1 t)+a_3\exp(-\alpha_2t),
+ \qquad a\in\R^3,\quad\alpha\in\R^2.
+\]
+对时刻 $t_i$ 的测量值 $y_i$，五个待定参数可通过下式拟合：
+\[
+ \min_{a\in\R^3,\,\alpha\in\R^2}
+ \frac12\sum_{i=1}^m [y_i-\phi(a,\alpha;t_i)]^2.
+\]
+测量组数通常多于参数个数。指数中含未知参数，故整个问题属于非线性最小二乘。
+\end{example}
+
+求解方程组也是相同的思路。回顾第一章的传感器定位问题，距离数据可以形成超定方程组
+$r_1(x)=\cdots=r_m(x)=0$。测量误差可能使各式无法同时成立，此时寻找总平方残量最小的点。
+
+\begin{definition}[残量及无约束最小二乘问题]\label{ch05-sec01-def-residual}
+设 $r_i\colon\R^n\to\R$，$i=1,\ldots,m$，组成残量向量
+$r(x)=(r_1(x),\ldots,r_m(x))^\T$。无约束最小二乘问题为
+\begin{equation}\label{ch05-sec01-eq-least-squares}
+ \min_{x\in\R^n} f(x),\qquad
+ f(x)=\frac12\|r(x)\|_2^2=\frac12\sum_{i=1}^{m}r_i(x)^2 .
+\end{equation}
+称 $r_i$ 为残量函数，非线性部分也常把整个 $r(x)$ 称为残量函数。本章重点是 $m\ge n$，课堂亦讨论线性问题的 $m\le n$ 情形。
+\end{definition}
+\begin{proposition}[零残量与方程组的关系]\label{ch05-sec01-prop-zero}
+对于任一点 $x^\ast$，$f(x^\ast)=0$ 当且仅当每个 $r_i(x^\ast)=0$。
+若最小值能够取得，且该值严格大于零，则原方程组无解。
+\end{proposition}
+\begin{proof}
+平方和非负，且为零当且仅当每一项为零。任何满足全部方程的点都会取到零这一全局最小值。
+\end{proof}
+\begin{definition}[线性与非线性最小二乘]\label{ch05-sec01-def-classification}
+当所有 $r_i(x)=a_i^\T x-b_i$ 都关于 $x$ 仿射时，称为线性最小二乘问题。
+若残量中含关于未知参数的非线性项，则为非线性最小二乘问题。
+\end{definition}
+系数 $1/2$ 便于求导时消去平方产生的因子 $2$，不改变极小点。
+这里的线性分类依据残量关于未知参数的形式。即使输入数据曾经经过非线性变换，只要参数仍线性出现，仍可用线性最小二乘。
+
+\section{线性最小二乘的法方程解法}\label{ch05-sec02-linear}
+
+\subsection{矩阵形式、凸性与法方程}\label{ch05-sec02-sub-normal}
+取 $A\in\R^{m\times n}$ 的第 $i$ 行为 $a_i^\T$，$b=(b_1,\ldots,b_m)^\T$。
+将残量写为 $r(x)=Ax-b$，则
+\begin{equation}\label{ch05-sec02-eq-quad}
+ q(x)=\frac12\|Ax-b\|_2^2
+ =\frac12 x^\T A^\T Ax-b^\T Ax+\frac12 b^\T b.
+\end{equation}
+展开时两个交叉项 $x^\T A^\T b$ 与 $b^\T Ax$ 都是标量且相等，所以可合并。
+与前面正定二次函数的标准形对照，二次项系数矩阵是 $A^\T A$，
+线性项系数向量为 $-A^\T b$。
+
+\begin{lemma}[半正定性与列满秩]\label{ch05-sec02-lem-gram}
+$A^\T A$ 必为对称半正定矩阵；它正定当且仅当 $A$ 列满秩，即
+$\operatorname{rank}(A)=n$。
+\end{lemma}
+\begin{proof}
+任取 $z\in\R^n$，
+$z^\T A^\T Az=(Az)^\T(Az)=\|Az\|_2^2\ge0$。
+若 $A$ 列满秩，则 $Az=0$ 只有零解，非零 $z$ 给出严格正值。
+反之，若列不满秩，存在非零 $z$ 使 $Az=0$，于是 $z^\T A^\T Az=0$，正定性不成立。
+\end{proof}
+
+\begin{theorem}[法方程组]\label{ch05-sec02-thm-normal}
+$x^\ast$ 是线性最小二乘问题的全局最优解，当且仅当它满足
+\begin{equation}\label{ch05-sec02-eq-normal}
+ A^\T A x^\ast=A^\T b.
+\end{equation}
+此方程组称为法方程组或正规方程组。
+\end{theorem}
+\begin{proof}
+由 \cref{ch05-sec02-eq-quad}，
+$\grad q(x)=A^\T Ax-A^\T b$，$\hess q(x)=A^\T A$。
+由半正定性，$q$ 为凸二次函数，故梯度等于零是一阶必要且充分条件。
+也可直接令 $x=x^\ast+z$，由法方程消掉交叉项，
+$q(x)-q(x^\ast)=\frac12\|Az\|_2^2\ge0$。
+\end{proof}
+法方程也表达了最优残量的正交性：
+$A^\T(Ax^\ast-b)=0$，即 $Ax^\ast-b$ 与 $A$ 的每个列向量正交。
+从列空间几何看，$Ax^\ast$ 是 $b$ 到 $\operatorname{range} A$ 的正交投影。
+由于该列空间有限维且闭，投影一定存在，因此法方程总有解。
+等价的代数理由是 $\ker(A^\T A)=\ker A$，而
+$\operatorname{range}(A^\T A)=(\ker A)^\perp=\operatorname{range}(A^\T)$。
+
+\begin{corollary}[唯一解与广义逆]\label{ch05-sec02-cor-unique}
+当 $A$ 列满秩时，法方程的解唯一，
+\begin{equation}\label{ch05-sec02-eq-pseudoinverse}
+ x^\ast=A^+b,\qquad A^+=(A^\T A)^{-1}A^\T.
+\end{equation}
+这里 $A^+\in\R^{n\times m}$ 是列满秩情形的广义逆，满足 $A^+A=I_n$。
+若 $A$ 列不满秩，则所有最小二乘解为任一特解加上 $\ker A$ 中的向量。
+\end{corollary}
+\begin{proof}
+列满秩时 $A^\T A$ 正定可逆，直接从法方程得公式及唯一性。
+若列不满秩，两个法方程解之差属于 $\ker(A^\T A)=\ker A$，反之加上此核中的向量仍是法方程解。
+\end{proof}
+\begin{problem}[课堂讨论：原方程组有解吗]\label{ch05-sec02-problem-solvability}
+若 $m=n$ 且 $A$ 满秩，$Ax=b$ 有唯一解，最小残量为零。
+若 $m<n$ 且 $A$ 行满秩，方程组对任意 $b$ 有无穷多解，最小残量仍为零。
+若 $m>n$，即使 $A$ 列满秩，仍要看 $b$ 是否属于列空间；最小二乘解可以唯一而残量不为零。
+\end{problem}
+
+\subsection{求解流程与直线拟合}\label{ch05-sec02-sub-calculation}
+\begin{algorithm}[线性最小二乘的法方程求解]\label{ch05-sec02-alg-normal}
+\textbf{输入} 系数矩阵 $A$、右端 $b$。
+\textbf{输出} 法方程的最小二乘解。
+\begin{enumerate}
+ \item 从给定的残量或数据表构造 $A,b$，计算 $M=A^\T A$ 和 $c=A^\T b$。
+ \item 解 $Mx=c$。若 $A$ 列满秩，$M$ 正定，可用方程组直接法或迭代法求唯一解。
+ 若列不满秩，$M$ 奇异，应求相容方程组的一组解而不能直接使用逆矩阵公式。
+ \item 验证 $A^\T(Ax-b)=0$ 后输出；数值迭代求解时按设定的法方程残差容限终止。
+\end{enumerate}
+\end{algorithm}
+本节 PPT 给出正定法方程的乔列斯基（Cholesky）分解路线。
+当 $M=LL^\T$ 时，先前代解 $Lw=c$，再回代解 $L^\T x=w$。
+若采用 $M=LDL^\T$，则依次解 $Lw=c$、$Dv=w$、$L^\T x=v$。
+课堂提到 QR 分解和其他迭代方法作为数值代数中的求解途径，未展开 QR、奇异值分解算法的具体步骤。
+教师着重要求能够根据给定的 $A,b$ 构造并解法方程。
+
+\begin{example}[教材例 5.2.1：线性回归]\label{ch05-sec02-ex-regression}
+给定观测点 $(x_i,y_i)$，拟合 $y=\alpha x+\beta$。令
+$z=(\alpha,\beta)^\T$，
+$A$ 的两列分别为 $(x_i)_{i=1}^m$ 和全 $1$ 向量，$y=(y_i)_{i=1}^m$。
+最小化 $\frac12\|Az-y\|_2^2$，即解
+\[
+ \begin{pmatrix}\sum_i x_i^2&\sum_i x_i\\ \sum_i x_i&m\end{pmatrix}
+ \begin{pmatrix}\alpha\\\beta\end{pmatrix}
+ =\begin{pmatrix}\sum_i x_iy_i\\\sum_i y_i\end{pmatrix}.
+\]
+课件给出四点 $(-1,-2),(1,-1),(1,1),(2,3)$。构造矩阵
+\[
+ A=\begin{pmatrix}-1&1\\1&1\\1&1\\2&1\end{pmatrix},\quad
+ y=\begin{pmatrix}-2\\-1\\1\\3\end{pmatrix},\quad
+ A^\T A=\begin{pmatrix}7&3\\3&4\end{pmatrix},\quad
+ A^\T y=\begin{pmatrix}8\\1\end{pmatrix}.
+\]
+系数矩阵行列式为 $28-9=19$，故
+\[
+ z=\frac1{19}\begin{pmatrix}4&-3\\-3&7\end{pmatrix}
+       \begin{pmatrix}8\\1\end{pmatrix}
+ =\begin{pmatrix}29/19\\-17/19\end{pmatrix}.
+\]
+回归直线为 $y=29x/19-17/19$。两个相同横坐标的观测值可以不同，
+因而直线不能同时穿过四点，所得解使总平方残量最小。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.35cm,y=.53cm]
+ \draw[NoteMuted,thin,->] (-1.5,0)--(2.7,0) node[right] {$x$};
+ \draw[NoteMuted,thin,->] (0,-3.1)--(0,3.7) node[above] {$y$};
+ \draw[NoteAccent,thick,domain=-1.3:2.35,samples=2]
+  plot(\x,{(29*\x-17)/19});
+ \foreach \xx/\yy in {-1/-2,1/-1,1/1,2/3}{
+   \draw[NoteMuted,dashed] (\xx,\yy)--(\xx,{(29*\xx-17)/19});
+   \fill[NoteAccent] (\xx,\yy) circle (1.65pt);
+ }
+ \node[anchor=west,font=\small] at (.45,-2.8) {$y=(29x-17)/19$};
+\end{tikzpicture}
+\caption{线性回归板演例的观测点、拟合直线及纵向残量。}\label{ch05-fig-fit}
+\end{figure}
+\cref{ch05-fig-fit} 用课件的实际数据重绘。回归的平方和针对纵向误差，即固定观测横坐标时的预测值与响应值之差。
+
+\begin{exercise}[课堂给定的线性最小二乘练习]\label{ch05-sec02-exer-matrix}
+求 $\min_x \frac12\|Ax-b\|_2^2$，其中
+\[
+ A=\begin{pmatrix}1&1\\2&3\\4&6\end{pmatrix},\qquad
+ b=\begin{pmatrix}-1\\1\\3\end{pmatrix}.
+\]
+\end{exercise}
+按批注手算，两列内积 $1+6+24=31$，
+第一、二列平方和分别为 $21,46$；
+右端两项为 $-1+2+12=13$、$-1+3+18=20$。
+\[
+ A^\T A=\begin{pmatrix}21&31\\31&46\end{pmatrix},\qquad
+ A^\T b=\begin{pmatrix}13\\20\end{pmatrix}.
+\]
+法方程可消元，第二行减去第一行的 $31/21$ 倍得到
+\[
+ (46-31^2/21)x_2=20-31\cdot13/21,\qquad
+ (5/21)x_2=17/21 .
+\]
+故 $x_2=17/5$，代回第一式得到 $x_1=-22/5$。
+课堂提示此例用二阶行列式也很简便：
+\[
+ \det(A^\T A)=21\cdot46-31^2=5,\qquad
+ x^\ast=\frac15\begin{pmatrix}46&-31\\-31&21\end{pmatrix}
+ \begin{pmatrix}13\\20\end{pmatrix}
+ =\begin{pmatrix}-22/5\\17/5\end{pmatrix}.
+\]
+验算 $Ax^\ast-b=(0,2/5,-1/5)^\T$，与 $A$ 的两列都正交，
+故确是最小二乘解，目标最小值为 $1/10$。
+
+\Needspace{15\baselineskip}
+\section{非线性最小二乘与高斯--牛顿法}\label{ch05-sec03-gauss-newton}
+
+\subsection{雅可比矩阵及目标函数的导数}\label{ch05-sec03-sub-derivatives}
+\begin{definition}[雅可比矩阵]\label{ch05-sec03-def-jacobian}
+若各残量一阶可微，按每个残量梯度作为一行排列，得到
+\begin{equation}\label{ch05-sec03-eq-jacobian}
+ A(x)=
+ \begin{pmatrix}
+ \frac{\partial r_1}{\partial x_1}&\cdots&\frac{\partial r_1}{\partial x_n}\\
+ \vdots&\ddots&\vdots\\
+ \frac{\partial r_m}{\partial x_1}&\cdots&\frac{\partial r_m}{\partial x_n}
+ \end{pmatrix}
+ =[\grad r_1(x),\ldots,\grad r_m(x)]^\T.
+\end{equation}
+$A(x)$ 的大小是 $m\times n$。有些教材记为 $J(x)$，本章沿用本课程的 $A(x)$。
+\end{definition}
+
+\begin{theorem}[梯度与海塞矩阵的结构]\label{ch05-sec03-thm-derivatives}
+设 $r_i$ 二阶连续可微。对 $f(x)=\frac12\|r(x)\|_2^2$，
+\begin{align}
+ g(x)=\grad f(x)&=A(x)^\T r(x)=\sum_{i=1}^m r_i(x)\grad r_i(x),
+ \label{ch05-sec03-eq-gradient}\\
+ \hess f(x)&=M(x)+S(x),\label{ch05-sec03-eq-hessian}\\
+ M(x)&=A(x)^\T A(x),\qquad
+ S(x)=\sum_{i=1}^m r_i(x)\hess r_i(x).\label{ch05-sec03-eq-terms}
+\end{align}
+\end{theorem}
+\begin{proof}
+对第 $j$ 个变量求偏导，平方的系数与 $1/2$ 抵消，得
+$\partial_j f=\sum_{i=1}^m r_i\partial_j r_i$。
+把 $n$ 个偏导数排列成列向量：
+\[
+ \grad f=
+ \begin{pmatrix}
+ \partial_1 r_1&\cdots&\partial_1 r_m\\
+ \vdots&\ddots&\vdots\\
+ \partial_n r_1&\cdots&\partial_n r_m
+ \end{pmatrix}
+ \begin{pmatrix}r_1\\\vdots\\r_m\end{pmatrix}=A^\T r.
+\]
+再对 $\partial_j f$ 关于 $x_\ell$ 求导，乘积法则给出
+$\partial_\ell\partial_j f
+=\sum_i (\partial_\ell r_i)(\partial_j r_i)+\sum_i r_i\partial_\ell\partial_j r_i$。
+第一项对应 $A^\T A$ 的第 $\ell,j$ 个元素，第二项对应各残量海塞矩阵的加权和，得结论。
+\end{proof}
+\begin{remark}[两个部分的命名]\label{ch05-sec03-rem-terms}
+课件把 $M$ 称为海塞矩阵的线性项，把 $S$ 称为非线性项。
+老师说明，这是相对的术语，$M(x)$ 的元素也可能是非线性的。
+重要的区别是 $M$ 只依赖一阶偏导，$S$ 还需要各残量的二阶偏导。
+\end{remark}
+
+\begin{example}[四个残量的雅可比矩阵]\label{ch05-sec03-ex-jacobian}
+给定三元残量
+$r_1=x_1+x_2$、$r_2=5x_3$、$r_3=4x_2^2-2x_3$、$r_4=x_3\sin x_1$，
+逐行对三个变量求偏导，得
+\[
+ A(x)=
+ \begin{pmatrix}1&1&0\\0&0&5\\0&8x_2&-2\\x_3\cos x_1&0&\sin x_1\end{pmatrix}.
+\]
+因而
+\[
+ \grad f(x)=A(x)^\T
+ \begin{pmatrix}x_1+x_2\\5x_3\\4x_2^2-2x_3\\x_3\sin x_1\end{pmatrix}.
+\]
+这里 $A$ 为 $4\times3$，$A^\T r$ 为三维列向量。残量个数决定行数，变量个数决定列数。
+\end{example}
+
+\begin{exercise}[课件的二元残量计算]\label{ch05-sec03-exer-powell-jacobian}
+对 $r_1(x)=x_1$、$r_2(x)=2x_2^2+10x_1/(x_1+0.1)$，求雅可比矩阵和梯度。此例后续还用于分析阻尼高斯--牛顿法。
+\end{exercise}
+令 $u=x_1+0.1\ne0$。分式的导数为
+$\partial_1(10x_1/u)=(10u-10x_1)/u^2=1/u^2$，所以
+\[
+ A(x)=\begin{pmatrix}1&0\\u^{-2}&4x_2\end{pmatrix},\qquad
+ g(x)=\begin{pmatrix}x_1+u^{-2}r_2\\4x_2r_2\end{pmatrix}.
+\]
+进一步代入 \cref{ch05-sec03-eq-hessian} 的两个部分，得到
+\[
+ M(x)=\begin{pmatrix}1+u^{-4}&4x_2u^{-2}\\4x_2u^{-2}&16x_2^2\end{pmatrix},\qquad
+ S(x)=r_2(x)\begin{pmatrix}-2u^{-3}&0\\0&4\end{pmatrix}.
+\]
+$r_1$ 为仿射函数，该残量自己的海塞矩阵为零，所以 $S$ 中只剩 $r_2$ 的贡献。
+
+
+\subsection{高斯--牛顿矩阵与迭代}\label{ch05-sec03-sub-gn}
+非线性最小二乘既可以直接采用前三、四章的一般无约束方法，也可以利用残量结构构造专用方法。回顾第四章，
+牛顿类方法在 $x_k$ 处极小化模型
+\[
+ q_k(\delta)=f(x_k)+g(x_k)^\T\delta+\tfrac12\delta^\T B_k\delta .
+\]
+牛顿法取 $B_k=\hess f(x_k)$，拟牛顿法取逐步校正的近似矩阵。
+最小二乘有另一种天然的近似矩阵。
+
+\begin{definition}[零残量、小残量和高斯--牛顿矩阵]\label{ch05-sec03-def-gn-matrix}
+若最优解 $x^\ast$ 满足 $r(x^\ast)=0$，称为零残量问题。
+若最优点处残量很小，通常称为小残量问题。这里“小”与残量二阶偏导的大小及矩阵尺度有关。
+高斯--牛顿矩阵为 $M(x)=A(x)^\T A(x)$，是海塞矩阵的线性项。
+\end{definition}
+在零残量点，$S(x^\ast)=0$。小残量点附近，若所有 $\hess r_i$ 有界且残量足够小，
+则 $S(x)$ 相对较小。课堂的构造思路是省去计算 $m$ 个残量海塞矩阵的代价，
+直接使用求梯度时本来就需计算的 $A(x)$。
+\textcolor{NoteFocus}{\textbf{【老师强调】}} 一般只能写 $\hess f(x)\simeq M(x)$，
+即使问题为零残量问题，也只有在 $r(x)=0$ 或 $S(x)=0$ 的点才能保证等号成立。
+
+记 $A_k=A(x_k)$，$r_k=r(x_k)$，$M_k=A_k^\T A_k$，$g_k=A_k^\T r_k$。
+高斯--牛顿模型为
+\begin{equation}\label{ch05-sec03-eq-model}
+ q_k(\delta)=f(x_k)+r_k^\T A_k\delta+\tfrac12\delta^\T M_k\delta .
+\end{equation}
+由 \cref{ch05-sec02-lem-gram}，二次模型为凸函数，故模型的极小点由法方程给出。
+\begin{proposition}[高斯--牛顿方程与下降性]\label{ch05-sec03-prop-gn}
+模型 \cref{ch05-sec03-eq-model} 的极小点为下列方程的解：
+\begin{equation}\label{ch05-sec03-eq-gn}
+ A_k^\T A_k\delta_k=-A_k^\T r_k.
+\end{equation}
+若 $A_k$ 列满秩，方程有唯一解
+$\delta_k=-(A_k^\T A_k)^{-1}A_k^\T r_k$。
+当 $g_k\ne0$ 时，该解为下降方向。
+\end{proposition}
+\begin{proof}
+将模型的梯度 $g_k+M_k\delta$ 置零即得方程。
+列满秩时 $M_k$ 正定，故有唯一解且
+$g_k^\T\delta_k=-g_k^\T M_k^{-1}g_k<0$。
+\end{proof}
+
+\begin{algorithm}[基本高斯--牛顿法]\label{ch05-sec03-alg-gn}
+\textbf{输入} 残量 $r$、雅可比矩阵 $A$、初始点 $x_1$、梯度容限 $\varepsilon>0$。
+\textbf{输出} 满足精度要求的近似驻点。
+\begin{enumerate}
+ \item 在 $x_k$ 求 $A_k,r_k$ 和 $g_k=A_k^\T r_k$。
+ 若 $\|g_k\|_2\le\varepsilon$，输出 $x_k$ 并停止。
+ \item 解 \cref{ch05-sec03-eq-gn} 得 $\delta_k$。列满秩时可用正定方程组的解法。
+ \item 置 $x_{k+1}=x_k+\delta_k$，令 $k\leftarrow k+1$，返回第一步。
+\end{enumerate}
+\end{algorithm}
+
+基本方法对 $S(x)$ 的大小及初始点敏感。即使在一个远离最优点的迭代点处 $A_k$ 列满秩，
+全步长也可能使目标值增大。若矩阵奇异，则直接求逆的实现会失效。
+
+\begin{theorem}[局部误差估计]\label{ch05-sec03-thm-local}
+教材定理 5.3.2 给出以下误差形式。设 $x^\ast$ 为驻点，$A(x)$ 列满秩，
+$A(x)$ 及 $\hess f(x)$ 在一个包含 $x^\ast$ 的开凸邻域内 Lipschitz 连续，
+且 $A(x)$ 与 $M(x)^{-1}$ 在该邻域有界。记 $e_k=x_k-x^\ast$，则
+\begin{equation}\label{ch05-sec03-eq-local-error}
+ \|e_{k+1}\|_2
+ \le \|M(x^\ast)^{-1}S(x^\ast)\|_2\,\|e_k\|_2
+       +O(\|e_k\|_2^2).
+\end{equation}
+因此若一阶误差因子小于 $1$ 且初值充分接近驻点，可获得局部线性收敛的上界。
+因子为零时有局部二次误差估计。
+\end{theorem}
+\begin{proof}[依据教材的误差推导]
+由矩阵乘积展开，
+$\|M(x)-M(y)\|_2\le(\|A(x)\|_2+\|A(y)\|_2)\|A(x)-A(y)\|_2$，
+故 $M$ Lipschitz 连续。利用恒等式
+$M(x)^{-1}-M(y)^{-1}=M(x)^{-1}[M(y)-M(x)]M(y)^{-1}$，
+逆矩阵也 Lipschitz 连续。
+又因 $g(x^\ast)=0$，有
+$g(x_k)=[M(x^\ast)+S(x^\ast)]e_k+O(\|e_k\|_2^2)$。
+代入高斯--牛顿迭代
+$e_{k+1}=e_k-M(x_k)^{-1}g(x_k)$，得
+\[
+ e_{k+1}=-M(x^\ast)^{-1}S(x^\ast)e_k+O(\|e_k\|_2^2).
+\]
+取范数即得结论。局部初值足够近时，若一阶因子严格小于 $1$，该估计保证误差收缩且迭代留在邻域。
+\end{proof}
+课堂课件和转写讲解了零残量时二次收敛、小残量时常有较快线性收敛的现象；
+上面的数学条件与简洁证明依据教材第 171--172 页整理。
+\todo{待核对：定理 5.3.2 的完整收敛性证明是否要求掌握？}
+不能把收敛速度结论当作无条件的全局收敛保证。
+
+\Needspace{14\baselineskip}
+\subsection{一元问题的迭代公式}\label{ch05-sec03-sub-example}
+\begin{example}[课件的一元高斯--牛顿算例]\label{ch05-sec03-ex-gn-scalar}
+给定参数 $\lambda$，求
+$f(x)=\tfrac12[(x+1)^2+(\lambda x^2+x-1)^2]$ 的高斯--牛顿迭代公式。
+取残量 $r_1(x)=x+1$、$r_2(x)=\lambda x^2+x-1$，则
+\[
+ A_k=\begin{pmatrix}1\\2\lambda x_k+1\end{pmatrix},\qquad
+ r_k=\begin{pmatrix}x_k+1\\\lambda x_k^2+x_k-1\end{pmatrix}.
+\]
+依次计算
+\begin{align*}
+ M_k&=1+(2\lambda x_k+1)^2,\\
+ g_k&=x_k+1+(2\lambda x_k+1)(\lambda x_k^2+x_k-1)\\
+ &=2\lambda^2 x_k^3+3\lambda x_k^2+(2-2\lambda)x_k.
+\end{align*}
+代入方程 $M_k\delta_k=-g_k$，得
+\[
+ x_{k+1}=x_k-
+ \frac{2\lambda^2 x_k^3+3\lambda x_k^2+(2-2\lambda)x_k}
+ {1+(2\lambda x_k+1)^2}.
+\]
+分母至少为 $1$，故此例在所有 $x_k$ 处均可计算基本高斯--牛顿步。
+\end{example}
+课堂手算既可保留乘积形式，也可像此处一样化为多项式再代入。
+
+\subsection{阻尼高斯--牛顿方法和秩不足反例}\label{ch05-sec03-sub-damped}
+基本高斯--牛顿法相当于直接取全步长 $1$。若 $\delta_k$ 是下降方向却走得过远，
+可沿用第三章的线搜索，让 $x_{k+1}=x_k+\alpha_k\delta_k$。
+
+\begin{algorithm}[阻尼高斯--牛顿法]\label{ch05-sec03-alg-damped}
+\textbf{输入} $r,A,x_1$、梯度容限 $\varepsilon>0$ 及合适的线搜索规则。
+\textbf{输出} 近似驻点。
+\begin{enumerate}
+ \item 求 $A_k,r_k,g_k$。若 $\|g_k\|_2\le\varepsilon$，输出 $x_k$ 并停止。
+ \item 解 $M_k\delta_k=-g_k$，将得到的下降方向记作 $d_k=\delta_k$。
+ 当直接求逆因秩不足无法执行时，采用后文的 LM 正定修正。
+ \item 沿 $d_k$ 作线搜索得到 $\alpha_k>0$，满足所用的下降准则。
+ 更新 $x_{k+1}=x_k+\alpha_k d_k$，进入下一轮。
+\end{enumerate}
+\end{algorithm}
+雅可比矩阵处处列满秩、零残量或小残量问题通常是阻尼高斯--牛顿法适用的情形。
+它可以控制过长的步子，却没有改变 $M_k$ 的秩。
+
+\begin{example}[鲍威尔的秩不足反例]\label{ch05-sec03-ex-powell}
+沿用 \cref{ch05-sec03-exer-powell-jacobian} 的两残量问题。
+在半平面 $x_1>-0.1$ 内，唯一驻点为 $(0,0)^\T$。
+事实上，若 $g(x)=0$ 且 $x_2\ne0$，由 $4x_2r_2=0$ 知 $r_2=0$，
+再由第一分量知 $x_1=0$，这与 $r_2=2x_2^2>0$ 矛盾。
+若 $x_2=0$，则
+\[
+ g_1=x_1+\frac{10x_1}{(x_1+0.1)^3}
+     =x_1\left(1+\frac{10}{(x_1+0.1)^3}\right).
+\]
+括号内为正，所以驻点只能是原点，且该点为零残量全局极小点。
+
+课件报告，从 $(3,1)^\T$ 起步的阻尼迭代可能趋向
+$x^\infty\simeq(1.8016,0.0000)^\T$。
+把课件的近似极限代入，在 $u=1.9016$、$x_2=0$ 时，
+\[
+ A=\begin{pmatrix}1&0\\u^{-2}&0\end{pmatrix},\quad
+ M=\begin{pmatrix}1+u^{-4}&0\\0&0\end{pmatrix}.
+\]
+第一项梯度为 $1.8016(1+10/u^3)>0$，但 $M$ 奇异。
+这解释了依赖逆矩阵的原迭代为何可能失效，以及函数值下降为何不自动保证梯度趋零。
+\end{example}
+\begin{noteattention}
+\teacherdiff\enspace 关于课堂所说的“找不到合适的修正量”，秩不足会使修正量不唯一，且逆公式失效。
+由于 $\operatorname{range}(A^\T A)=\operatorname{range}(A^\T)$，
+高斯--牛顿法方程仍相容。若 $g_k\ne0$，任一方程解都满足
+$g_k^\T\delta_k=-\|A_k\delta_k\|_2^2<0$；
+否则 $\|A_k\delta_k\|_2=0$ 将推出 $g_k=0$。这里不能由奇异性推出方程无解或没有任何下降解。
+实际算法仍须处理秩退化及步长控制，尤其不能把该反例误读为一般收敛定理。
+\end{noteattention}
+
+\section{最小二乘问题的信赖域方法}\label{ch05-sec04-trust}
+
+\subsection{LM 方程与正定修正}\label{ch05-sec04-sub-lm}
+\begin{definition}[LM 修正方程]\label{ch05-sec04-def-lm}
+莱文贝格--马夸尔特（Levenberg--Marquardt，简称 LM）方法求解
+\begin{equation}\label{ch05-sec04-eq-lm}
+ (A_k^\T A_k+\mu I)\delta=-A_k^\T r_k,\qquad \mu\ge0 .
+\end{equation}
+$\mu$ 是调节参数。当 $\mu=0$ 时回到高斯--牛顿方程。
+\end{definition}
+
+\begin{proposition}[LM 参数的作用]\label{ch05-sec04-prop-lm}
+对 $\mu>0$，修正矩阵 $M_k+\mu I$ 正定，因此方程有唯一解。
+若 $g_k\ne0$，该解为下降方向，其长度随 $\mu$ 严格减小，并趋于零。
+当 $\mu\to+\infty$ 时，$\mu\delta(\mu)\to-g_k$。
+\end{proposition}
+\begin{proof}
+对任意 $z\ne0$，$z^\T(M_k+\mu I)z=\|A_k z\|_2^2+\mu\|z\|_2^2>0$，
+所以 $g_k^\T\delta=-g_k^\T(M_k+\mu I)^{-1}g_k<0$。
+将对称半正定矩阵 $M_k$ 作正交谱分解，特征值 $\lambda_j\ge0$，
+$g_k$ 在对应单位特征向量上的分量为 $\widehat g_j$。则
+\[
+ \|\delta(\mu)\|_2^2=\sum_j\frac{\widehat g_j^2}{(\lambda_j+\mu)^2}.
+\]
+非零梯度至少有一个非零分量，故该函数严格递减且趋于零。此外，
+\[
+ \mu\delta(\mu)=-(I+M_k/\mu)^{-1}g_k\longrightarrow-g_k .
+\]
+\end{proof}
+因而若 $g_k\ne0$，当 $\mu$ 足够大，$\delta$ 既小又接近负梯度方向；
+由 $f(x_k+\delta)=f(x_k)+g_k^\T\delta+o(\|\delta\|_2)$ 可见目标值下降。
+列满秩时，$\mu\downarrow0$ 的方向趋向高斯--牛顿步。
+课件所说的“介于高斯--牛顿方向与最速下降方向之间”，指这种极限过渡。
+LM 同时解决原矩阵正定性与步长过长的问题。
+
+\begin{algorithm}[初期 LM 方法]\label{ch05-sec04-alg-lm}
+\textbf{输入} $r,A,x_1$、精度容限及规定的下降要求。
+\textbf{输出} 满足精度要求的近似驻点。
+\begin{enumerate}
+ \item 在当前点求梯度，满足终止条件则输出。否则给定 $\mu$ 初值，课件通常从 $0$ 开始。
+ \item 解 LM 方程得 $\delta$。若 $\mu=0$ 时的系数矩阵奇异，先取正的 $\mu$。
+ \item 检查 $f(x_k+\delta)$ 是否达到预定下降量。
+ 若是，接受并置 $x_{k+1}=x_k+\delta$，回到第一步。
+ \item 若下降量不足，则增大 $\mu$，重新求方程的解，并继续检验。
+\end{enumerate}
+\end{algorithm}
+课件给出逐步增大 $\mu$ 的原始策略，未规定每一次的具体增量。它的计算代价来自为试一个合适步子而反复解不同的方程。
+为减少这种盲目的参数试探，下面利用信赖域调节模型的有效范围。
+
+
+\subsection{线性化模型与信赖域子问题}\label{ch05-sec04-sub-model}
+课堂先对残量函数各分量作一阶泰勒展开，而不是直接对目标函数保留完整二阶项：
+\[
+ r_i(x_k+\delta)=r_i(x_k)+\grad r_i(x_k)^\T\delta+O(\|\delta\|_2^2).
+\]
+把各分量排列为列向量，得到
+$r(x_k+\delta)=r_k+A_k\delta+O(\|\delta\|_2^2)$。
+将其线性近似代入平方和，构造二次模型：
+\begin{equation}\label{ch05-sec04-eq-trust-model}
+ q_k(\delta)=\tfrac12\|A_k\delta+r_k\|_2^2
+ =\tfrac12\delta^\T M_k\delta+g_k^\T\delta+f(x_k).
+\end{equation}
+这正是 \cref{ch05-sec03-eq-model}，但现在对步子加长度限制：
+\begin{equation}\label{ch05-sec04-eq-subproblem}
+ \min_{\|\delta\|_2\le\Delta_k} q_k(\delta),\qquad \Delta_k>0.
+\end{equation}
+第三章一般二次模型的二次项可以是不定矩阵。本章模型的二次项来自 $A_k^\T A_k$，因此始终半正定。
+
+\begin{theorem}[LM 方程与信赖域子问题的联系]\label{ch05-sec04-thm-equivalence}
+教材定理 5.4.1。设 $\delta_\ast$ 是
+$(A_k^\T A_k+\mu I)\delta=-A_k^\T r_k$ 在某给定 $\mu>0$ 下的解。
+则 $\delta_\ast$ 也是信赖域子问题
+\[
+ \min_{\|\delta\|_2\le\Delta} \tfrac12\|A_k\delta+r_k\|_2^2,\qquad
+ \Delta=\|\delta_\ast\|_2
+\]
+的全局最优解。
+\end{theorem}
+\begin{proof}
+按课堂板书的直接比较方法，简记 $M=M_k$，$g=g_k$，$c=f(x_k)$。
+由 LM 方程 $g=-(M+\mu I)\delta_\ast$，且 $M$ 对称，
+\begin{align*}
+ q_k(\delta_\ast)
+ &=\tfrac12\delta_\ast^\T M\delta_\ast+g^\T\delta_\ast+c\\
+ &=-\tfrac12\delta_\ast^\T M\delta_\ast-\mu\|\delta_\ast\|_2^2+c .
+\end{align*}
+取任意满足 $\|\delta\|_2\le\Delta=\|\delta_\ast\|_2$ 的可行步，代入
+$g^\T=-\delta_\ast^\T(M+\mu I)$：
+\[
+ q_k(\delta)=\tfrac12\delta^\T M\delta
+ -\delta_\ast^\T M\delta-\mu\delta_\ast^\T\delta+c.
+\]
+将两式相减，合并三个含 $M$ 的项为一个二次型，得
+\begin{align*}
+ q_k(\delta)-q_k(\delta_\ast)
+ &=\tfrac12(\delta-\delta_\ast)^\T M(\delta-\delta_\ast)\\
+ &\quad+\mu(\|\delta_\ast\|_2^2-\delta_\ast^\T\delta)\\
+ &\ge\tfrac12(\delta-\delta_\ast)^\T M(\delta-\delta_\ast)\\
+ &\quad+\mu\|\delta_\ast\|_2(\|\delta_\ast\|_2-\|\delta\|_2)\ge0.
+\end{align*}
+第一个不等号使用柯西--施瓦茨不等式，第二个使用 $M\succeq0$、$\mu>0$ 及可行性。
+定义表明 $\delta_\ast$ 是全局最优解。
+\end{proof}
+
+\begin{corollary}[给定半径时的求解条件]\label{ch05-sec04-cor-radius}
+把第三章二次信赖域的最优性条件用于 \cref{ch05-sec04-eq-subproblem}，
+可用下列式子判断试探步是否为全局最优步：
+\begin{equation}\label{ch05-sec04-eq-kkt}
+ \begin{gathered}
+ (M_k+\mu I)\delta_k=-g_k,\quad \mu\ge0,\quad
+ \|\delta_k\|_2\le\Delta_k,\\
+ \mu(\|\delta_k\|_2-\Delta_k)=0 .
+ \end{gathered}
+\end{equation}
+其中系数矩阵半正定条件自动成立。
+\end{corollary}
+若无约束法方程已有一个落在球内的解，则取 $\mu=0$ 可求得子问题最优解；
+否则需要寻找 $\mu>0$，使 $\|\delta(\mu)\|_2=\Delta_k$。
+当 $M_k$ 奇异时可先检验无约束法方程的最小范数解是否可行。
+在非驻点，每个正特征值方向上的步分量给出
+\cref{ch05-sec04-prop-lm} 的单调关系；零特征值对应的梯度分量为零。
+因而若无约束最小范数步超出半径，可用一维求根确定正的 $\mu$。
+课堂详讲的是定理 5.4.1 的证明及用半径替代盲目试探的思想，具体一维求解器可沿用第三章的方法。
+
+\subsection{实际下降、预测下降与半径调整}\label{ch05-sec04-sub-ratio}
+\begin{definition}[近似比]\label{ch05-sec04-def-ratio}
+对信赖域子问题的试探步 $\delta_k$，定义
+\begin{align}
+ \operatorname{Ared}_k&=f(x_k)-f(x_k+\delta_k),\label{ch05-sec04-eq-ared}\\
+ \operatorname{Pred}_k&=q_k(0)-q_k(\delta_k)
+ =-g_k^\T\delta_k-\tfrac12\delta_k^\T M_k\delta_k,
+ \label{ch05-sec04-eq-pred}
+\end{align}
+当 $\operatorname{Pred}_k>0$ 时，近似比为
+\begin{equation}\label{ch05-sec04-eq-ratio}
+ \rho_k=\frac{\operatorname{Ared}_k}{\operatorname{Pred}_k}
+       =\frac{f(x_k)-f(x_k+\delta_k)}{f(x_k)-q_k(\delta_k)}.
+\end{equation}
+课件把近似比记作 $r_k$；本章用 $\rho_k$ 区别于已记作 $r_k$ 的残量向量。
+\end{definition}
+对非驻点且正半径，沿负梯度可取一个充分短的步使模型严格降低。
+因此精确求解子问题时预测下降量严格为正，而实际下降量可能为负。
+$\rho_k$ 越接近 $1$ 表示模型预测与实际下降越一致。
+$\rho_k$ 太小即说明模型在当前半径内的效果不好，应缩小半径。
+当实际下降十分好且步子达到边界，才进一步扩大半径。
+
+\begin{algorithm}[信赖域型 LM 方法]\label{ch05-sec04-alg-trust-lm}
+\textbf{输入} 残量及其雅可比矩阵，初始点 $x_1$，
+$0<\Delta_1<\Delta_{\max}$，容限 $\varepsilon>0$，
+$0<\eta_1<\eta_2<1$，$0<\gamma_1<1<\gamma_2$。
+\textbf{输出} 满足容限的近似驻点。
+\begin{enumerate}
+ \item 令 $k=1$。在当前点求梯度，若 $\|g_k\|_2\le\varepsilon$ 则停止并输出 $x_k$。
+ \item 求解 \cref{ch05-sec04-eq-subproblem} 得 $\delta_k$，
+ 计算预测下降量、实际下降量和 \cref{ch05-sec04-eq-ratio}。
+ \item 若 $\rho_k<\eta_1$，则拒绝该试探点，$x_k$ 和模型均保持，
+ 令 $\Delta_k\leftarrow\gamma_1\Delta_k$，返回第二步重新求解子问题。
+ \item 否则接受试探点，令 $x_{k+1}=x_k+\delta_k$。设置
+ \[
+ \Delta_{k+1}=
+ \begin{cases}
+ \min\{\gamma_2\Delta_k,\Delta_{\max}\},
+       &\rho_k>\eta_2,\ \|\delta_k\|_2=\Delta_k,\\
+ \Delta_k,&\text{其他情形}.
+ \end{cases}
+ \]
+ 令 $k\leftarrow k+1$，返回第一步。
+\end{enumerate}
+\end{algorithm}
+课上给出参数的常见取法，初始半径可以取 $1$，
+$\eta_1$ 可以取 $0.01$，$\eta_2$ 常取 $0.75$ 或 $0.8$。
+拒绝步时仍在原中心求解，不能先移动中心再缩半径。$\rho_k=\eta_1$ 时按算法接受，
+$\rho_k=\eta_2$ 时按算法不放大。
+
+\begin{noteattention}
+预测下降量为零时，近似比无法定义。理论算法在非驻点、正半径和精确子问题解的前提下不会出现这种情形。
+数值近似解若出现预测下降量非正，应重新检查步子和子问题精度，不能直接除以该值。
+\end{noteattention}
+\begin{keyidea}{本章算法的演进关系}
+基本高斯--牛顿法用 $A^\T A$ 近似完整海塞矩阵，省去二阶残量信息。\\
+阻尼高斯--牛顿法沿求出的方向线搜索，控制步长。\\
+LM 法增加 $\mu I$，兼顾正定性和步子长度；信赖域型 LM 用实际与预测下降比控制半径，减少逐次试参。
+\end{keyidea}
+课件与课堂在这里结束第五章。教材 §5.4 后续的收敛性长证明和软件数值实验没有在这一段讲授，正文按已讲范围收录上述算法和理论联系。
+
+\subsection{教材指定作业与最后一次讲评}\label{ch05-sec04-sub-homework}
+\begin{exercise}[教材第 180 页习题 2]\label{ch05-sec04-exer-homework2}
+设 $f(x)=\frac12\sum_{i=1}^5 r_i(x)^2$，其中
+\[
+ \begin{aligned}
+ r_1(x)&=x_1^2+x_2^2+x_3^2-1,\\
+ r_2(x)&=x_1^2+x_2^2+(x_3-2)^2-1,\\
+ r_3(x)&=x_1+x_2+x_3-1,\\
+ r_4(x)&=x_1+x_2-x_3+1,\\
+ r_5(x)&=x_1^3+3x_2^2+(5x_3-x_1+1)^2-36.
+ \end{aligned}
+\]
+通过计算雅可比矩阵确定 $\grad f(x)$、$M(x)=A(x)^\T A(x)$ 及 $\hess f(x)$。
+判断在 $\bar x=(0,0,1)^\T$ 是否有 $M(\bar x)=\hess f(\bar x)$，并说明理由。
+\end{exercise}
+令 $w=5x_3-x_1+1$。先逐个对残量求偏导：
+\[
+ A(x)=\begin{pmatrix}
+  2x_1&2x_2&2x_3\\
+  2x_1&2x_2&2(x_3-2)\\
+  1&1&1\\
+  1&1&-1\\
+  3x_1^2-2w&6x_2&10w
+ \end{pmatrix}.
+\]
+将 $r=(r_1,\ldots,r_5)^\T$ 代入，
+\[
+ \grad f(x)=A(x)^\T r(x),\qquad M(x)=A(x)^\T A(x).
+\]
+12 月 11 日讲评时老师表示，这两项保留上述正确的矩阵乘积形式即可。
+关键还在于完整海塞矩阵。各残量的二阶导数为
+\[
+ \hess r_1=\hess r_2=2I_3,\qquad
+ \hess r_3=\hess r_4=0,\qquad
+ \hess r_5=\begin{pmatrix}
+  6x_1+2&0&-10\\0&6&0\\-10&0&50
+ \end{pmatrix}.
+\]
+例如 $w^2$ 的海塞矩阵为 $2(-1,0,5)^\T(-1,0,5)$，这给出矩阵中的交叉项 $-10$。
+因此完整答案为
+\begin{equation}\label{ch05-sec04-eq-homework-hessian}
+ \hess f(x)
+ = A(x)^\T A(x)+2(r_1+r_2)I_3
+    +r_5\begin{pmatrix}6x_1+2&0&-10\\0&6&0\\-10&0&50\end{pmatrix}.
+\end{equation}
+在 $\bar x=(0,0,1)^\T$，
+\[
+ r_1(\bar x)=r_2(\bar x)=r_3(\bar x)=r_4(\bar x)=0,\qquad
+ r_5(\bar x)=6^2-36=0 .
+\]
+故 $S(\bar x)=0$，
+\[
+ \boxed{\hess f(\bar x)=M(\bar x).}
+\]
+这正是老师讲评中的零残量理由。若要用数值矩阵验算，在该点
+\[
+ A(\bar x)=
+ \begin{pmatrix}0&0&2\\0&0&-2\\1&1&1\\1&1&-1\\-12&0&60\end{pmatrix},
+ \qquad M(\bar x)=
+ \begin{pmatrix}146&2&-720\\2&2&0\\-720&0&3610\end{pmatrix}.
+\]
+因为 $r(\bar x)=0$，该点也是题中平方和函数的全局极小点。
+一般的驻点仅满足 $A^\T r=0$，不能只凭梯度为零断定 $S=0$。
+
+\section{本章复习}\label{ch05-sec05-review}
+
+\subsection{本章小结}\label{ch05-sec05-sub-summary}
+线性最小二乘的目标函数本身是凸二次型，法方程可一次构造并求解。
+非线性问题的梯度虽然仍为 $A^\T r$，海塞矩阵却还包含各残量的二阶信息。
+高斯--牛顿法根据最小二乘的结构舍去该项，阻尼法用于控制下降方向上的步长，LM 法增加正定性修正。
+LM 方程的解可解释为信赖域子问题的最优步，外层根据模型与实际下降的近似程度调节半径。
+
+\Needspace{15\baselineskip}
+\subsection{必记结论与公式表}\label{ch05-sec05-sub-formulas}
+\begin{table}[H]
+\centering
+\caption{最小二乘问题的常用公式及适用条件}\label{ch05-tab-formulas}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+内容 & 公式 & 条件或核对方法 \\
+\midrule
+线性最小二乘 & $A^\T Ax=A^\T b$ & 任意解均全局最优；列满秩时唯一 \\
+梯度 & $g=A^\T r$ & $A$ 为 $m\times n$，$g$ 为 $n$ 维列向量 \\
+海塞矩阵 & $\hess f=M+S$，见 \cref{ch05-sec03-eq-terms} & 零残量点有 $S=0$ \\
+基本高斯--牛顿 & $M_k\delta_k=-g_k$ & 更新 $x_{k+1}=x_k+\delta_k$ \\
+阻尼高斯--牛顿 & $x_{k+1}=x_k+\alpha_k\delta_k$ & 沿下降方向线搜索 \\
+LM 与信赖域 & $(M_k+\mu I)\delta=-g_k$；\cref{ch05-sec04-eq-kkt} & $\mu>0$ 时矩阵正定，半径与步长关联 \\
+近似比 & \cref{ch05-sec04-eq-ratio} & 分子实际下降，分母预测下降 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{易错点与常见误区}\label{ch05-sec05-sub-traps}
+\begin{enumerate}
+ \item 识别残量的变量和参数。矩阵 $A$ 每一行对应一个残量，每一列对应一个未知变量。
+ \item 线性最小二乘可有非零残量的唯一最优解。法方程总相容，但只有 $A$ 列满秩时可以直接使用逆矩阵公式。
+ \item 非线性最小二乘的法方程用于求修正量 $\delta$，不要误把它当作新迭代点 $x_{k+1}$。
+ \item $A^\T A$ 为半正定矩阵，一般只是完整海塞矩阵的近似。求海塞矩阵时检查每个 $r_i\hess r_i$。
+ \item 全步长可能过长，阻尼法不会改变原矩阵的秩。LM 的正参数同时改善可逆性并缩短步长。
+ \item 信赖域外层判断接受与否时用 $f$ 的真实下降和 $q$ 的模型下降。放大半径要求近似比够大且步长到边界。
+ \item 局部收敛速度的论断需要相应残量、秩及正则条件。不要将一个局部速度结论用于所有初始点。
+\end{enumerate}
+
+\Needspace{14\baselineskip}
+\subsection{术语表}\label{ch05-sec05-sub-terms}
+\begin{table}[H]
+\centering
+\caption{术语对照}\label{ch05-tab-terms}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+中文术语 & 英文术语 \\
+\midrule
+最小二乘、残量 & least squares, residual \\
+超定方程组、线性回归 & overdetermined system, linear regression \\
+法方程组、广义逆 & normal equations, generalized inverse \\
+雅可比矩阵、海塞矩阵 & Jacobian matrix, Hessian matrix \\
+零残量、小残量 & zero residual, small residual \\
+高斯--牛顿法、阻尼高斯--牛顿法 & Gauss--Newton method, damped Gauss--Newton method \\
+LM 法、信赖域 & Levenberg--Marquardt method, trust region \\
+实际下降量、预测下降量 & actual reduction, predicted reduction \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{教材与课程材料对应}\label{ch05-sec06-sources}
+\noindent\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+本章位置 & 教材及课件 & 课堂记录 \\
+\midrule
+\cref{ch05-sec01-model} & 教材 §5.1，第 160--161 页；5-12 批注 PDF 第 1--6 页 & 12 月 1 日前半，拟合、传感器模型 \\
+\cref{ch05-sec02-linear} & 教材 §5.2.1，第 161--166 页；5-12 批注 PDF 第 7--14 页 & 12 月 1 日前半，矩阵秩证明、回归和练习 \\
+\cref{ch05-sec03-gauss-newton} & 教材 §5.3，第 169--173 页；5-34 批注 PDF 第 1--14 页 & 12 月 1 日后半、4 日回顾，导数、基本与阻尼方法 \\
+\cref{ch05-sec04-trust} & 教材 §5.4，第 173--179 页的已讲部分；5-34 批注 PDF 第 15--25 页；习题 2（第 180 页） & 12 月 4 日两段、11 日讲评 \\
+\bottomrule
+\end{tabularx}
+
+\sourcehint{教材 §5.2.2（线性等式约束最小二乘，第 166 页起）为星号节，未讲、不考。两页课件算法标题误沿用 5.2.1 和 5.2.3，第三版教材相应为算法 5.3.1、5.3.3，本笔记按节独立编号。QR、奇异值分解的详算法，以及 §5.4 后续收敛性证明，仅作范围定位。手写和板书已并入批注 PDF 页序。}
+
+

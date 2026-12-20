@@ -1,0 +1,568 @@
+\chapter{线性搜索与信赖域方法}\label{ch03}
+
+\subsection*{本章导读}
+无约束迭代要解决两件事：试探步怎样算，怎样保证它确实推进求解。线性搜索固定方向、只调步长因子；信赖域在当前点附近建立二次模型，同时决定试探步的方向和长度。课件 3-1 第 2 张用
+$f(x_1,x_2)=\log[1+10000(x_2-x_1^2)^2+(1-x_1)^2]$
+说明所面对的非线性几何。函数沿弯曲的谷底下降，唯一最小点是 $(1,1)$。全局收敛策略容许从较广的初始点范围出发；本章证明通常保证梯度趋零或其下极限为零，具体结论由各定理的条件决定。
+
+\begin{keyidea}{知识地图}
+\textbf{精确步长}\enspace 进退法找区间，区间分割或插值缩小区间（\cref{ch03-sec-bracket,ch03-sec-split,ch03-sec-interpolation}）\\
+\textbf{充分下降}\enspace 夹角条件与收敛性，Goldstein、Wolfe、Armijo（\cref{ch03-sec-exact,ch03-sec-inexact}）\\
+\textbf{信赖域}\enspace 二次模型、近似比、柯西步、折线与双折线（\cref{ch03-sec-trust,ch03-sec-dogleg}）
+\end{keyidea}
+
+\begin{examnote}
+依据 12 月 11 日结课考核说明，进退法、Fibonacci 法、Armijo 准则，以及教材带星号的 §3.6 和 §3.8 不考。
+双折线法用到的 $\gamma$、$\eta$ 公式随题给出。
+\end{examnote}
+
+\subsection*{课堂顺序说明}
+手写第 32 页引入第三章。11 月 6 日先回顾进退法和区间分割，再讲插值；11 月 10 日讲精确搜索收敛性和不精确准则；11 月 13 日收束线性搜索，再讲信赖域框架与柯西点；11 月 17 日完成折线、双折线及板书算例，随后转入第四章。前两节缺独立转写，现以课件和教材补记，具体课次及课堂推导取舍见章末说明。
+
+\textbf{【缺课补记】} 涉及\cref{ch03-sec-bracket,ch03-sec-split}，依据课件 3-1 第 4--11 张、3-2 第 2--21 张，教材 §§3.1--3.2、手写第 32--33 页与 11 月 6 日课堂回顾。
+\todo{待核对：缺课内容，依据 PPT/教材补写，老师课堂取舍未知。具体缺课日期待核。}
+
+\section{线性搜索和初始搜索区间}\label{ch03-sec-bracket}
+\sourcehint{缺课补记 · 教材 §3.1、课件 3-1 第 4--11 张，另核对手写第 32--33 页与 11 月 6 日回顾。实际缺课日期待核。}
+
+\begin{definition}[线性搜索]\label{ch03-def-line}
+令 $g_k=\grad f(x_k)$，先取下降方向 $d_k$ 使 $g_k^\T d_k<0$，再在正半轴上研究
+\[
+ \phi_k(\alpha)=f(x_k+\alpha d_k),\qquad
+ \phi_k'(0)=g_k^\T d_k,\qquad
+ x_{k+1}=x_k+\alpha_k d_k .
+\]
+$\alpha_k$ 称为步长因子，步向量为 $\alpha_k d_k$。精确搜索要求 $\alpha_k$ 达到该射线上的最小值。不精确搜索只要求 $\alpha_k$ 满足给定的下降和步长条件。
+\end{definition}
+
+光滑情形若精确步长在射线内部取得，则 $\phi_k'(\alpha_k)=0$。课件还给出取首个正驻点的形式 $\min\{\alpha>0:\phi_k'(\alpha)=0\}$；使用它作为精确极小步长需确认该点是目标极小点，例如严格凸的一维函数。一般函数的首个驻点可能是平稳拐点。精确搜索通常先找含极小点的区间，再做区间分割或多项式插值。不可微时仍可用函数值做一维搜索。
+
+\begin{algorithm}[函数值进退法]\label{ch03-alg-bracket}
+给定起点 $u_0$、初始试探长度 $h>0$ 和扩张倍数 $T>1$（常取 $2$）。
+\begin{enumerate}
+\item 比较 $\phi(u_0+h)$ 与 $\phi(u_0)$。若下降，沿正方向前进。否则试 $u_0-h$：若下降，反向前进；若两边均不低于中点，直接保留这三个点。
+\item 沿选定方向继续，每次将有符号步长乘 $T$。若新点仍下降，保留最近两个点并继续。
+\item 首次出现函数值回升或持平时，用上两个点和当前点组成三点组。将它们按自变量排序为 $a<c<b$，有 $\phi(c)\le\min\{\phi(a),\phi(b)\}$。
+\end{enumerate}
+\end{algorithm}
+
+若在闭区间上连续且两端严格高于 $\phi(c)$，区间内存在一个内点极小值；若同时为单峰区间，可锁定唯一极小点。沿搜索方向下有界本身不能保证进退法有限终止，例如 $\phi(t)=e^{-t}$。一维搜索限制在 $\alpha\ge0$ 时，反向只能试域内点；若下降一直持续到给定右边界，要检查边界值。导数版以 $\phi'(a)<0<\phi'(b)$ 为夹逼目标，负导数往右、正导数往左，导数为零时检查是否已找到极小点。导数信息通常能减少试探，但也增加每步计算量。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.46\textwidth]{line-search-bracket.pdf}
+\caption{进退法要寻找的高--低--高三点}\label{ch03-fig-bracket}
+\end{figure}
+
+\section{精确搜索的区间分割法}\label{ch03-sec-split}
+\sourcehint{缺课补记 · 教材 §3.2、课件 3-2 第 2--21 张。11 月 6 日回顾确认三种分割法已经介绍。}
+
+\begin{definition}[单峰区间]\label{ch03-def-unimodal}
+若存在 $t^\ast\in[a,b]$ 使 $\phi$ 在 $[a,t^\ast]$ 严格递减、在 $[t^\ast,b]$ 严格递增，则称 $[a,b]$ 为单峰区间（函数也称单谷函数）。该定义只涉及单调性，允许不可微，甚至不连续。
+\end{definition}
+设 $a<u<v<b$。若 $\phi(u)\le\phi(v)$，则 $t^\ast\in[a,v]$，否则 $t^\ast\in[u,b]$。例如在第一种情况下，若 $t^\ast>v$，严格递减会给出 $\phi(u)>\phi(v)$。相等时可进一步保留 $[u,v]$。若只能确定若干单峰子区间，则分别搜索并比较各自解与端点。长度容限先控制极小点的定位误差；把它转为函数值误差还需目标的连续性或其他模量条件。
+
+\subsection{$0.618$ 法}\label{ch03-sec02-sub-golden}
+取 $r\in(1/2,1)$，令 $u=a+(1-r)(b-a)$、$v=a+r(b-a)$。一次删除保留 $r(b-a)$；例如保留 $[a,v]$ 时，希望旧点 $u$ 成为新区间的右试探点，故
+\[
+ r^2=1-r,\qquad r=(\sqrt5-1)/2\simeq0.618034.
+\]
+保留左区间时把旧左点及函数值复用为新右点，反之亦然。首次算两个函数值，此后每轮只算一个新值。第 $k$ 次缩区后长度为 $r^k(b_0-a_0)$；达到 $\delta$ 所需次数是满足 $r^k(b_0-a_0)\le\delta$ 的最小非负整数。停止时可报告最终区间，并取已评价点中函数较小者或取区间中点作位置近似。
+
+\begin{example}[课件的黄金分割算例]\label{ch03-ex-golden}
+极小化 $\phi(t)=t^3-2t+1$（$t\ge0$），初始区间 $[0,3]$，$\delta=0.5$。保留足够精度计算，四轮结果如下。精确点是 $\sqrt{2/3}$。
+\[
+\begin{array}{c|rr|rr|c}
+ k&u&v&\phi(u)&\phi(v)&\text{保留区间}\\ \hline
+ 1&1.145898&1.854102&0.212862&3.665631&[0,1.854102]\\
+ 2&0.708204&1.145898&-0.061206&0.212862&[0,1.145898]\\
+ 3&0.437694&0.708204&0.208464&-0.061206&[0.437694,1.145898]\\
+ 4&0.708204&0.875388&-0.061206&-0.079962&[0.708204,1.145898]
+\end{array}
+\]
+最终长度约 $0.437694$，已评价点取 $0.875388$。
+\end{example}
+
+\subsection{Fibonacci 法}\label{ch03-sec02-sub-fibonacci}
+取 $F_1=F_2=1$、$F_{j+1}=F_j+F_{j-1}$。课件用兔子对数说明递推的来源：下一期总数为前一期存活的兔子对数加上已达繁殖年龄者产生的新对数。算法先按目标长度选预算。以第 $k$ 轮剩余指标 $j=n-k+1$ 计，试探点为
+\[
+ u=a+\frac{F_{j-2}}{F_j}(b-a),\qquad
+ v=a+\frac{F_{j-1}}{F_j}(b-a).
+\]
+根据函数值删去一侧，区间长度乘 $F_{j-1}/F_j$，同时把 $j$ 减一。递推式保证一个旧试探点恰好成为新试探点，可复用其函数值。例如保留 $[a,v]$ 时，旧 $u$ 在新区间中的相对位置为 $F_{j-2}/F_{j-1}$。各轮缩短率相乘，课件采用的理想末长为 $(b_1-a_1)/F_n$，据此预先选择 $n$。当最后两个试探点重合时，实际在其中一个点加一极小偏移再比较，选择预算时可给容限留出余量。
+
+相邻 Fibonacci 数之比趋向 $r$，可由递推或特征根公式得到。课件比较同等试探预算下的区间长度，并说明 $0.618$ 法多作一次函数评价通常即可达到同等精度。Fibonacci 法按预定预算改变比例，$0.618$ 法每步比例固定，不用预先列数列。两者主要靠函数值。区间长度估计是线性的。
+
+\subsection{导数二分法}\label{ch03-sec02-sub-derivative-bisection}
+若 $\phi$ 可微、导数连续，且 $\phi'(a)<0<\phi'(b)$，可二分夹逼驻点。对严格单谷、导数在极小点两侧符号相反的情形，它夹逼的是该极小点。如只知道端点导数异号，获得的零点还需分类。每轮取 $c=(a+b)/2$：$\phi'(c)>0$ 则取 $[a,c]$，$\phi'(c)<0$ 则取 $[c,b]$；$\phi'(c)=0$ 时检查或返回该驻点。区间长度每次乘 $1/2$，达到容限后可报中点及误差界 $(b-a)/2$。要使算法有效，只需可靠判断导数的符号。
+
+\begin{example}[用二分法重算课件算例]\label{ch03-ex-bisect}
+对 $\phi(t)=t^3-2t+1$，$\phi'(t)=3t^2-2$。从 $[0,3]$ 开始，三个中点依次为 $1.5,0.75,1.125$，其导数分别为 $4.75,-0.3125,1.796875$。最终区间 $[0.75,1.125]$ 长 $0.375\le0.5$，若用中点则近似值取 $0.9375$。
+\end{example}
+
+\begin{exercise}[教材第 124 页习题 5，课件作业]\label{ch03-exr-5}
+极小化 $x^2+2x$，$-3\le x\le6$，要求末区间长度不超过 $1.2$。导数为 $2x+2$。依次在 $1.5,-0.75,-1.875$ 取符号，得到 $[-3,1.5]$、$[-3,-0.75]$、$[-1.875,-0.75]$，末长为 $1.125$。输出中点 $-1.3125$ 时，位置误差至多 $0.5625$。直接解导数方程可校验真极小点为 $-1$。
+\end{exercise}
+
+\section{逐次插值逼近法}\label{ch03-sec-interpolation}
+\sourcehint{教材 §3.3；课件 3-3 第 2--16 张；11 月 6 日两段转写及手写第 33--34 页。}
+用次数较低且易求极小点的多项式近似 $\phi$。插值点局部信息足够、函数较光滑时，步长估计可以比固定比例的区间分割更快。
+
+\subsection{三点二次插值}\label{ch03-sec03-sub-quadratic-three-point}
+取 $a<t<b$，函数值为 $f_a,f_t,f_b$，且 $f_t\le \min(f_a,f_b)$，至少有一个严格不等式。二次插值多项式 $q(z)=Az^2+Bz+C$ 满足 $q(a)=f_a$、$q(t)=f_t$、$q(b)=f_b$。先相减消去 $C$，得两条割线斜率
+\[
+ m_1=\frac{f_t-f_a}{t-a}=A(a+t)+B,\qquad
+ m_2=\frac{f_b-f_t}{b-t}=A(t+b)+B .
+\]
+因此 $A=(m_2-m_1)/(b-a)>0$，$B=m_1-A(a+t)$。对称轴给出
+\begin{equation}\label{ch03-eq-parabolic}
+ u=\frac{a+t}{2}-\frac{m_1}{2A}
+ =\frac{(t^2-b^2)f_a+(b^2-a^2)f_t+(a^2-t^2)f_b}
+ {2[(t-b)f_a+(b-a)f_t+(a-t)f_b]} .
+\end{equation}
+课堂的轮换式也可从二次拉格朗日插值式
+\[
+ q(z)=\sum_{i=1}^3 \phi(t_i)\prod_{j\ne i}\frac{z-t_j}{t_i-t_j},
+ \qquad (t_1,t_2,t_3)=(a,t,b)
+\]
+令 $q'(z)=0$ 得到。这里用相减公式可直接判断插值抛物线的曲率。
+
+\begin{algorithm}[高--低--高三点的更新]\label{ch03-alg-parabolic}
+先由\cref{ch03-eq-parabolic}求 $u$ 并算 $\phi(u)$。按原中间点 $t$ 检验 $|u-t|\le\varepsilon$，若成立，输出 $u,t$ 中函数值较小者。否则按下表更新并复用已知数值。
+\[
+\begin{array}{c|c|c}
+ & \phi(u)<\phi(t) & \phi(u)\ge\phi(t)\\ \hline
+ u<t & (a,u,t)&(u,t,b)\\
+ u>t & (t,u,b)&(a,t,u)
+\end{array}
+\]
+若二次系数过小、试探点跑出区间或与已知点数值重合，应停止或改用受保护的区间分割步。该终止量衡量相邻中间点与插值点的接近程度。
+\end{algorithm}
+
+课件给出在极小点附近、具备相应光滑性和非退化条件时，三点二次插值的典型收敛阶约为 $1.32$。例如课件列出 $\phi$ 四阶连续可微、$\phi'(t^\ast)=0$、$\phi''(t^\ast)>0$；讨论的是一般局部情形，精确二次模型可能一步到点。
+
+\begin{example}[课件例 3.3.2]\label{ch03-ex-parabolic}
+在 $[0,3]$ 极小化 $\phi(t)=t^3-3t+2$，给定初始中间点 $t_0=2$，容限 $0.05$。由 $\phi(0)=2,\ \phi(2)=4,\ \phi(3)=20$，中间点不满足高--低--高条件，课堂提醒实际选点须先夹逼。本例的初始插值二次系数仍为 $5>0$，且试探点 $0.9$ 建立了有效夹逼，故按题设可继续。
+\[
+\begin{array}{c|c|r|r}
+ \text{轮次}&(a,t,b)&u&|u-t|\\ \hline
+ 1&(0,2,3)&0.900000&1.100000\\
+ 2&(0,0.900000,2)&0.827586&0.072414\\
+ 3&(0.827586,0.900000,2)&0.965772&0.065772\\
+ 4&(0.900000,0.965772,2)&0.983082&0.017309
+\end{array}
+\]
+第一轮 $\phi(0.9)=0.029$，第二轮 $\phi(0.827586)\simeq0.084054$，所以第二次只移动左端点。最后取 $t\simeq0.983082$，$\phi(t)\simeq0.000854$。真极小点为 $1$，最小值为 $0$。
+\end{example}
+
+\subsection{两点二次插值}\label{ch03-sec03-sub-quadratic-two-point}
+设 $a\ne b$，记 $\Delta=b-a$、$\phi_a=\phi(a),\ \phi_b=\phi(b)$，$g_a=\phi'(a),\ g_b=\phi'(b)$。课堂分两种数据配置。
+
+\begin{proposition}[两点二次公式]\label{ch03-prop-two-point}
+用两个函数值和 $a$ 处导数时，令 $q(z)=\phi_a+g_a(z-a)+A(z-a)^2$，由 $q(b)=\phi_b$ 得
+\[
+ A=\frac{\phi_b-\phi_a-g_a\Delta}{\Delta^2},\qquad
+ u=a-\frac{g_a\Delta^2}{2(\phi_b-\phi_a-g_a\Delta)}.
+\]
+若改用 $b$ 处导数，同时交换公式中的 $a,b$。特别地，$a=0$ 时
+\[
+ u=-\frac{\phi'(0)b^2}{2[\phi(b)-\phi(0)-b\phi'(0)]}.
+\]
+用一个函数值和两个导数时，条件 $g_b=g_a+2A\Delta$ 给出
+\[
+ u=a-\frac{g_a\Delta}{g_b-g_a}
+   =b-\frac{g_b\Delta}{g_b-g_a}.
+\]
+后一式也就是对 $\phi'=0$ 使用割线法。
+\end{proposition}
+
+严格正的二次系数才给出抛物线的极小点。设 $a=\alpha_{k-1}, b=\alpha_k$，把 $u$ 记为 $\alpha_{k+1}$ 即得递推式。课堂强调公式中乘在分式上的导数、外层的被减点要成对：用 $g_a$ 就从 $a$ 减，用 $g_b$ 就从 $b$ 减；换锚点时也要同步换符号。两点估计本身没有高--低--高夹逼保证。教材与课件在局部适当条件下给出约 $1.618$ 的典型收敛阶，割线式需要 $\phi'$ 的简单根及足够光滑。公式分母为零或试探点不可靠时，可回退到区间中点等保护步。
+
+\subsection{两点三次插值}\label{ch03-sec03-sub-cubic-two-point}
+在 $a,b$ 同时匹配 $\phi$ 和 $\phi'$。用以 $a$ 为锚点的三次多项式
+\[
+ p(z)=\phi_a+g_a(z-a)+B(z-a)^2+A(z-a)^3,\qquad
+ s=\frac{\phi_b-\phi_a}{b-a}.
+\]
+代入 $p(b)=\phi_b$ 和 $p'(b)=g_b$ 得
+\[
+ B=\frac{3s-2g_a-g_b}{b-a},\qquad
+ A=\frac{g_a+g_b-2s}{(b-a)^2}.
+\]
+解 $p'(z)=0$ 并选择 $p''(z)>0$ 的根。取 $a<b$，课件写法为
+\[
+ U_1=g_a+g_b-3s,\quad U_2=\sqrt{U_1^2-g_ag_b},\qquad
+ u=b-(b-a)\frac{g_b+U_2-U_1}{g_b-g_a+2U_2}.
+\]
+该写法适用于判别式与分母允许且候选点通过曲率检查的情形。退化为二次时直接用二次式。课堂重点是四个插值条件和根的选择；在局部适当条件下，课件给出二阶收敛的结论。
+
+\section{精确线性搜索的收敛性}\label{ch03-sec-exact}
+\sourcehint{教材 §3.4、课件 3-4 全部及 11 月 10 日首段。}
+给定 $x_0$ 与 $\varepsilon$，每轮先检验 $\|g_k\|\le\varepsilon$。否则选 $g_k^\T d_k<0$，沿此方向找精确步长，再按\cref{ch03-def-line}更新。理论上讨论精确停机 $g_k=0$，数值实现才用容限。若精确极小值在射线内部取得，则 $g_{k+1}^\T d_k=0$。对 $g_k\ne0$ 定义夹角
+\[
+ \cos\theta_k=\frac{-g_k^\T d_k}{\|g_k\|\|d_k\|},
+ \qquad \theta_k=\angle(d_k,-g_k)\in[0,\pi/2).
+\]
+只要求 $\theta_k<\pi/2$ 能保证下降方向；总体收敛还需要夹角一致远离直角，即 $\cos\theta_k\ge\delta>0$，等价于某个固定 $\mu>0$ 下有 $\theta_k\le \pi/2-\mu$。
+
+\begin{theorem}[海塞矩阵有界时的单步下降]\label{ch03-thm-exact-decrease}
+若 $f$ 二阶连续可微，沿每条搜索射线有 $\|\nabla^2 f\|\le M$（$M>0$），则精确搜索满足
+\[
+ f(x_k)-f(x_{k+1})\ge \frac{1}{2M}\|g_k\|^2\cos^2\theta_k.
+\]
+\end{theorem}
+\begin{proof}
+沿射线用一阶泰勒展开及二阶余项，得
+$f(x_k+\alpha d_k)\le f(x_k)+\alpha g_k^\T d_k+\frac M2\alpha^2\|d_k\|^2$。
+取右侧二次式的极小步长 $\widehat\alpha=-g_k^\T d_k/(M\|d_k\|^2)>0$。
+精确步长得到的函数值不大于试探步的函数值；代入即得结论。
+\end{proof}
+
+\begin{theorem}[精确搜索的总体收敛]\label{ch03-thm-exact-global}
+设 $f$ 连续可微、$g=\grad f$ 在水平集 $L=\{x:f(x)\le f(x_0)\}$ 上一致连续。每次精确步长存在，且方向夹角满足 $\cos\theta_k\ge\delta>0$。则有限步到达驻点，或 $f(x_k)\to-\infty$，或 $\|g_k\|\to0$。
+\end{theorem}
+\begin{proof}
+排除前两种时，目标值下降到有限极限，故单步下降量趋零。若有一条子列 $\|g_k\|\ge\epsilon>0$，置 $v_k=d_k/\|d_k\|$，则 $g_k^\T v_k\le-\delta\epsilon$。一致连续性给出固定 $h>0$，使 $x_k+t v_k\in L$ 且 $0\le t\le h$ 时，
+\[
+ \grad f(x_k+t v_k)^\T v_k\le-\delta\epsilon/2 .
+\]
+这条短线段确在 $L$：因初始导数严格负，先有一段在 $L$；若在 $h$ 前首次退出，沿保留在 $L$ 的部分积分得到函数值比初值严格低，与到达水平集边界时的函数值矛盾。因此 $f(x_k+h v_k)\le f(x_k)-h\delta\epsilon/2$。精确步长至少达到这一下降量，和相邻目标值差趋零矛盾。
+\end{proof}
+
+该结论控制梯度。在有聚点且梯度连续时，每个聚点都是驻点。整个序列收敛到一个点、驻点是局部或全局极小点，需要结合其余条件判断。
+
+\section{不精确线性搜索及收敛性}\label{ch03-sec-inexact}
+\sourcehint{教材 §3.5 和 §3.6；课件 3-5 第 1--19 张；11 月 10、13 日转写及手写第 37--39 页。}
+外层迭代的初期，搜索方向本身未必理想，在该方向上花大量计算找精确极小点可能得不偿失。牛顿类与拟牛顿类方法也常采用不精确搜索。固定当前外层点与方向，记 $\phi(\alpha)=f(x_k+\alpha d_k)$、$\phi_0=\phi(0)$、$p_0=\phi'(0)<0$。以下比较中的 $\phi_0,p_0$ 全程固定。
+
+\begin{definition}[Goldstein、Wolfe、强 Wolfe 和 Armijo 准则]\label{ch03-def-inexact}
+四种准则共同要求充分下降（Armijo 条件）
+\begin{equation}\label{ch03-eq-armijo}
+ \phi(\alpha)\le\phi_0+\rho\alpha p_0,\qquad \alpha>0 .
+\end{equation}
+\begin{itemize}
+\item \textbf{Goldstein}再要求 $\phi(\alpha)\ge\phi_0+(1-\rho)\alpha p_0$，其中 $0<\rho<1/2$。
+\item \textbf{Wolfe}再要求 $\phi'(\alpha)\ge\sigma p_0$，其中 $0<\rho<\sigma<1$。这称为曲率条件，原变量中写作 $g_{k+1}^\T d_k\ge\sigma g_k^\T d_k$。
+\item \textbf{强 Wolfe}把曲率条件改为 $|\phi'(\alpha)|\le \sigma |p_0|$，参数范围同上。
+\item \textbf{Armijo 回退}在 $\{\tau,\beta\tau,\beta^2\tau,\ldots\}$ 中取首个满足\cref{ch03-eq-armijo}的步长，$\tau>0,\ 0<\beta<1$。
+\end{itemize}
+\end{definition}
+
+Goldstein 把可接受点限制在两条过 $(0,\phi_0)$ 的直线之间。靠近零时割线斜率近于 $p_0<(1-\rho)p_0$，下界失败，所以步长需要增大。对非凸函数，可接受集合可能有多个分支；下界也可能排除真正极小点。例如取 $\phi(t)=\frac14t^4-t$，$t^\ast=1$。若 $\rho=0.4$，下界为 $-0.6$，而 $\phi(1)=-0.75$，故精确点违反下界。Wolfe 的曲率条件接受零导数，充分下降条件仍需另行检验。普通 Wolfe 允许大的正导数。若强 Wolfe 的 $\sigma$ 趋零，曲率条件逼近正交驻点条件；是否为沿线极小点仍由函数形状决定。课堂常用 $\rho=0.1$ 或 $0.2$，$\sigma$ 取 $0.6$ 到 $0.8$。
+
+\begin{algorithm}[Goldstein 的扩张与夹逼]\label{ch03-alg-goldstein}
+开始时下端为 $a=0$，上端 $b=+\infty$ 或预给的试探上限，取 $\alpha$ 在区间内，给定扩张倍数 $T>1$。
+\begin{enumerate}
+\item 若充分下降失败，置 $b=\alpha$，再取区间中点。
+\item 若充分下降成立但 Goldstein 下界失败，置 $a=\alpha$。已有实际夹逼上端时取中点，否则向右扩张（例如 $\alpha\leftarrow T\alpha$）。若碰到人为设定的上限，检查上限或扩大可搜索区间。
+\item 两条不等式都成立时返回 $\alpha$。
+\end{enumerate}
+\end{algorithm}
+
+\begin{example}[课件的 Goldstein 手算]\label{ch03-ex-goldstein}
+$\phi(\alpha)=\alpha^3-2\alpha+1,\ \alpha_0=2,\ \rho=0.2,\ T=2$。基准为 $\phi_0=1,\ p_0=-2$。在 $\alpha=2$，$\phi(2)=5>0.2$，不满足充分下降，令右端为 $2$。取中点 $\alpha=1$ 时 $\phi(1)=0$，落在两条界 $-0.6$ 与 $0.6$ 之间，故接受 $1$。精确点 $\sqrt{2/3}$ 与该可接受步长不同。
+\end{example}
+
+\begin{algorithm}[Wolfe 的二次插值夹逼]\label{ch03-alg-wolfe}
+从 $a=0$、给定上限出发，保存固定的 $\phi_0,p_0$ 与可更新的端点数据 $\phi(a),\phi'(a)$。给定区间内的试探点 $t$。
+\begin{enumerate}
+\item 若 $t$ 不满足充分下降，以 $a$ 与旧 $t$ 的函数值及 $a$ 处导数做二次极小点估计，将旧 $t$ 存为上端。
+\item 若充分下降成立但 $\phi'(t)<\sigma p_0$，以 $a,t$ 两个导数做割线估计，再把旧 $t$ 及其函数值、导数作新的左端数据。
+\item 两条件均成立则接受。否则检验插值估计是否严格留在新区间内并有足够进展，不可靠就取中点。若上端尚未夹逼且仍需向右，先扩张或检查给定上限。
+\end{enumerate}
+这里“旧 $t$”指刚被检验的点。使用强 Wolfe 时还要处理 $\phi'(t)>\sigma|p_0|$ 的正斜率过大情形，将该试探点作为上端再缩区。
+\end{algorithm}
+
+\begin{noteattention}
+\teacherdiff\enspace 教材第 111 页算法 3.5.2 将第 3 步的新端点数据写回 $\phi_1,\phi_1'$。这些缓存可以更新，但不能替换判据中原点的 $\phi(0),\phi'(0)$。课堂特别区分了这两组量。
+\end{noteattention}
+
+Armijo 法常取 $\tau=1$，不合格即乘 $\beta$（或者让缩短因子取在固定子区间 $[\beta_{\min},\beta_{\max}]\subset(0,1)$）。由
+$\phi(\alpha)=\phi_0+\alpha p_0+o(\alpha)$ 与 $p_0<0$，足够小的正步长必满足\cref{ch03-eq-armijo}，所以回退有限终止。首个满足值是试探序列中的最大合格步长。课件也把区间 $[0,t]$ 上的两点二次式
+$-\phi'(0)t^2/\{2[\phi(t)-\phi(0)-t\phi'(0)]\}$
+用作缩短候选，仍需限制缩短比例和重新检查充分下降。
+
+\begin{exercise}[教材第 125 页习题 7，课件作业]\label{ch03-exr-7}
+$\phi(t)=-2t^3+21t^2-60t+50$，$t_0=0.5$、$\rho=0.1$。有 $\phi(0)=50,\ \phi'(0)=-60,\ \phi(0.5)=25$。Goldstein 上、下界分别为 $47$ 和 $23$，故一次接受 $0.5$。Wolfe 取 $\sigma=0.8$，$\phi'(0.5)=-40.5\ge-48$，也接受 $0.5$。此题求的是准则接受的步长。$\phi$ 在正半轴无下界，$t=2$ 是局部极小点。
+\end{exercise}
+
+\subsection{不精确搜索的下降与总体收敛}\label{ch03-sec05-sub-decrease-convergence}
+教材算法 3.6.1 的外层循环与精确搜索相同。每次检查梯度，求下降方向，按 Goldstein 或 Wolfe 准则求可接受步长，更新点和下标。课程同样把 Armijo 回退作为求步长的选项。三种单步条件的收敛结论需要各自的假设。一般地，若 $\phi$ 在正半轴下有界，$h(t)=\phi(t)-\phi_0-\rho t p_0$ 近零处为负，最终为正。第一个正零点满足 Goldstein。若 $\phi$ 连续可微，$h$ 在零点之前的内点极小值有 $\phi'=\rho p_0$，满足强 Wolfe，因而也满足普通 Wolfe。
+
+\begin{theorem}[Wolfe 步的单步下降]\label{ch03-thm-wolfe-decrease}
+若梯度在所考虑的点间满足 Lipschitz 界 $\|g(y)-g(z)\|\le M\|y-z\|$，则 Wolfe 步满足
+\[
+ f(x_k)-f(x_{k+1})\ge \frac{\rho(1-\sigma)}{M}\|g_k\|^2\cos^2\theta_k .
+\]
+\end{theorem}
+\begin{proof}
+曲率条件和 Lipschitz 界给出
+$(1-\sigma)(-g_k^\T d_k)\le (g_{k+1}-g_k)^\T d_k\le M\alpha_k\|d_k\|^2$。
+因此 $\alpha_k\ge (1-\sigma)(-g_k^\T d_k)/(M\|d_k\|^2)$。代入充分下降式即可。若目标值下有界，求和得到 $\sum_k\|g_k\|^2\cos^2\theta_k<\infty$。
+\end{proof}
+
+\begin{theorem}[Goldstein 搜索的总体收敛]\label{ch03-thm-goldstein-global}
+设 $f$ 连续可微，梯度在初始水平集上一致连续，各步满足 Goldstein 条件和一致夹角条件。则有限步达到驻点，或 $f(x_k)\to-\infty$，或 $\|g_k\|\to0$。
+\end{theorem}
+\begin{proof}
+排除前两种时单步下降量趋零。若子列上 $\|g_k\|\ge\epsilon$，则 $v_k=d_k/\|d_k\|$ 满足 $-g_k^\T v_k\ge\delta\epsilon$。按\cref{ch03-thm-exact-global}证明中的短线段论证，取统一小 $h>0$，使试探步 $t v_k$（$0<t\le h$）留在水平集，沿线梯度变化范数小于 $\rho\delta\epsilon/2$。于是
+\[
+ f(x_k+t v_k)
+ \le f(x_k)+t\,g_k^\T v_k+t\rho\delta\epsilon/2
+ < f(x_k)+(1-\rho)t\,g_k^\T v_k .
+\]
+Goldstein 下界因此要求接受步的长度大于 $h$。由充分下降得实际单步下降至少 $\rho h\delta\epsilon>0$，矛盾。
+\end{proof}
+
+\sourcehint{教材补充 · §3.6 的 Wolfe 总体收敛结论。课上以单步下降及 Goldstein 定理为主。}
+若 $f$ 下有界且梯度在初始水平集上一致连续，则 Wolfe 步还给出 $\|g_k\|\cos\theta_k\to0$，夹角一致远离直角时即 $\|g_k\|\to0$。确实，若沿子列 $\|g_k\|\cos\theta_k\ge\epsilon>0$，充分下降和目标值收敛迫使 $\|x_{k+1}-x_k\|\to0$；曲率条件却迫使
+$\|(g_{k+1}-g_k)\|\ge (1-\sigma)\epsilon$，与一致连续性矛盾。
+
+\section{信赖域框架与柯西点}\label{ch03-sec-trust}
+\sourcehint{教材 §3.7--3.8；课件 3-7 第 1--14 张；11 月 13 日两份转写与手写第 39--41 页。}
+线性搜索在方向上找点。信赖域在小区域内极小化局部模型，外层依据模型的实际效果调整区域。课件追溯到 Levenberg（1944）、Marquardt（1963）在非线性最小二乘中的思想，随后 Goldfeld、Quandt、Trotter（1966）和 Powell（1970）推广为在小区域内寻找极小点的方法。
+
+\begin{definition}[信赖域和二次子问题]\label{ch03-def-trust}
+在 $x_k$ 周围取 $\Omega_k=\{x:\|x-x_k\|\le\Delta_k\}$。常用二范数，区域在二维即闭圆盘。令 $s=x-x_k$，选对称矩阵 $B_k$，取
+\begin{equation}\label{ch03-eq-trustmodel}
+ \min_{\|s\|\le\Delta_k} Q_k(s),\qquad
+ Q_k(s)=f(x_k)+g_k^\T s+\tfrac12s^\T B_k s .
+\end{equation}
+$B_k$ 可取海塞矩阵或其近似。$s_k$ 为子问题给出的试探步，$x_k+s_k$ 为试探点。
+\end{definition}
+
+近似海塞矩阵可以节省二阶导数计算，也便于选取正定模型。若 $B_k\succ0$，模型是椭圆抛物面，牛顿步在球内时即为精确解，否则在边界取最小。若 $B_k$ 有负特征值，模型无约束时下方无界，球上仍有最小值，且不能在球内部取到。比如 $f_0+s_1^2-s_2^2$ 是鞍形模型，$f_0+s_1^2+2s_2^2$ 是碗形模型。半径越大允许走得越远，越小则局部模型通常越准确。
+
+对试探步定义实际下降、预测下降和近似比
+\begin{equation}\label{ch03-eq-ratio}
+ \mathrm{ared}_k=f(x_k)-f(x_k+s_k),\quad
+ \mathrm{pred}_k=Q_k(0)-Q_k(s_k),\quad
+ r_k=\frac{\mathrm{ared}_k}{\mathrm{pred}_k}.
+\end{equation}
+当 $g_k\ne0$ 且子问题达到充分下降，分母为正。$r_k<0$ 表示真目标上升；$r_k$ 接近 $1$ 表示实际与预测接近。
+
+\begin{algorithm}[信赖域外层迭代]\label{ch03-alg-trust}
+给定 $x_0$、$0<\Delta_0\le\bar\Delta$、容限 $\varepsilon$，
+$0<\eta_1\le \eta_2<1$ 和 $0<\gamma_1<1<\gamma_2$。
+\begin{enumerate}
+\item 若 $\|g_k\|\le\varepsilon$，停止。否则求满足充分模型下降的试探步 $s_k$，计算 $r_k$。
+\item $r_k\ge\eta_1$ 时接受，令 $x_{k+1}=x_k+s_k$；否则不成功，令 $x_{k+1}=x_k$。
+\item 若 $r_k<\eta_1$，取 $\Delta_{k+1}\in(0,\gamma_1\Delta_k]$。若 $\eta_1\le r_k<\eta_2$，属成功迭代，可取 $[\gamma_1\Delta_k,\Delta_k]$ 中的半径。若 $r_k\ge\eta_2$，属很成功迭代；步长触到边界时可取 $[\Delta_k,\min(\gamma_2\Delta_k,\bar\Delta)]$ 中的半径，未触边时可保持不变。
+\item 更新模型及必要的梯度数据，令 $k$ 加一，回到第一步。
+\end{enumerate}
+\end{algorithm}
+课件建议 $\eta_1=0.01,\eta_2=0.75,\gamma_1=0.5,\gamma_2=2$，$\Delta_0$ 可取 $1$ 或 $\|g_0\|/10$（并遵守半径上界）。很成功和成功都接受试探点。若试探失败，已求得的步被弃用，但外层编号仍推进。课堂指出缩半径是对当前试探的事后调整，求解该子问题的计算开销已发生。
+
+\subsection{柯西步与充分下降}\label{ch03-sec06-sub-cauchy-decrease}
+假设 $g=g_k\ne0$，暂略迭代下标。负梯度是模型在原点的下降方向。沿 $s=-t g$，
+\[
+ Q(-t g)-Q(0)=-t\|g\|^2+\tfrac12t^2 g^\T B g,
+ \qquad 0\le t\le\Delta/\|g\|.
+\]
+柯西步 $s^{\mathrm C}$ 是这个线段上的最小点对应的步。若 $g^\T B g\le0$，走到边界；若 $g^\T B g>0$，取抛物线的极小步长并按边界截断。统一写作
+\[
+ s^{\mathrm C}=-\tau\frac{\Delta}{\|g\|}g,\qquad
+ \tau=
+ \begin{cases}
+ 1,&g^\T B g\le0,\\
+ \min\{1,\|g\|^3/(\Delta\,g^\T B g)\},&g^\T B g>0.
+ \end{cases}
+\]
+位置 $x_k+s_k^{\mathrm C}$ 称为柯西点。该点只极小化负梯度射线在球内的部分。
+
+\begin{lemma}[柯西步的模型下降界]\label{ch03-lem-cauchy}
+\begin{equation}\label{ch03-eq-cauchybound}
+ Q_k(0)-Q_k(s_k^{\mathrm C})
+ \ge \tfrac12\|g_k\|\min\{\Delta_k,\|g_k\|/\|B_k\|\}.
+\end{equation}
+若 $\|B_k\|=0$，将分式理解为 $+\infty$。
+\end{lemma}
+\begin{proof}
+记 $t_{\max}=\Delta/\|g\|$，$a=g^\T B g$。若 $a\le0$，边界步的下降至少 $t_{\max}\|g\|^2=\Delta\|g\|$。若 $a>0$ 且最优点落在边界，则 $a t_{\max}\le\|g\|^2$，下降
+$t_{\max}\|g\|^2-\frac12 a t_{\max}^2\ge\Delta\|g\|/2$。
+若 $a>0$ 且取抛物线内部极小点，则下降为 $\|g\|^4/(2a)\ge\|g\|^2/(2\|B\|)$。三种情况均给出\cref{ch03-eq-cauchybound}。
+\end{proof}
+
+课件把充分下降写作 $\mathrm{pred}_k\ge\beta_1\|g_k\|\min\{\Delta_k,\|g_k\|/\|B_k\|\}$，其中 $\beta_1>0$ 固定。精确子问题解 $s_k^\ast$ 的下降至少等于柯西步；若近似解满足
+\[
+ Q_k(0)-Q_k(s_k)\ge\beta_2[Q_k(0)-Q_k(s_k^\ast)],\qquad 0<\beta_2\le1,
+\]
+则可取 $\beta_1=\beta_2/2$。直接要求达到柯西下降量的固定比例也足够。折线法从负梯度段出发；若沿后续折线继续，模型值不增，故可实现这一要求。
+
+\subsection{总体收敛的课堂思路}\label{ch03-sec06-sub-global-convergence}
+\sourcehint{教材 §3.8 后半；11 月 13 日课堂讲证明主线。下面补写估计以标清其假设。}
+令 $f$ 下有界，$B_k$ 一致有界，梯度在迭代点与邻近试探线段上具有统一的连续性模量，子问题步有固定比例的充分下降。在这些条件下，基本信赖域结论为 $\liminf_k\|g_k\|=0$，或有限步到达驻点。证明的关键是：若从某步起 $\|g_k\|\ge\epsilon>0$，则小半径时 $\mathrm{pred}_k\ge c\Delta_k$。泰勒一阶余项及二次模型项给出
+\[
+ |f(x_k+s_k)-Q_k(s_k)|\le \|s_k\|\omega(\|s_k\|)+\tfrac12\|B_k\|\|s_k\|^2,
+ \qquad \omega(t)\to0 .
+\]
+故小半径时 $|1-r_k|$ 很小，迭代很成功，更新规则阻止半径继续缩小。更具体地，若成功或很成功的迭代无穷多次，目标下有界迫使这些次的 $\Delta_k\to0$；设 $\Delta_k\le h$ 时一定很成功且半径不减。充分靠后的成功半径均小于 $h/\gamma_2$，自其中一次起每个后续半径都小于 $h$（单次最多扩大到原来的 $\gamma_2$ 倍），而且不能再缩小，与成功半径趋零矛盾。若只有有限次成功，之后半径持续按比例收缩，最终也会触发很成功的迭代。课件的充分下降是对模型的要求，外层接受准则才把它转成真实下降。
+
+\section{信赖域子问题的折线法与双折线法}\label{ch03-sec-dogleg}
+\sourcehint{教材 §3.9；课件 3-9 第 1--10 张；11 月 17 日两段转写、手写第 42--43 页。}
+子问题可用折线、双折线或截断共轭梯度等近似求解，课件也提到 Moré 与 Sorensen（1983）的较精确求解方法。直接提高子问题精度会增加单次成本；外层所需的是充分模型下降，所以近似算法常更便宜。本节两个折线算法均设 $G=G_k\succ0$，$g=g_k\ne0$，$\Delta=\Delta_k>0$。
+
+定义未截断的柯西步 $C$ 和牛顿步 $N$：
+\[
+ \alpha_{\mathrm C}=\frac{g^\T g}{g^\T Gg},\qquad
+ C=-\alpha_{\mathrm C}g,\qquad N=-G^{-1}g .
+\]
+第一个式子通过沿负梯度的二次模型求极小得到；第二个来自 $g+GN=0$。用 $C,N$ 表示以 $x_k$ 为原点的向量，点的位置需加 $x_k$。
+
+\subsection{折线法}\label{ch03-sec07-sub-dogleg}
+Powell 的折线路径为 $0\to C\to N$。依半径取步：
+\[
+ s_k=
+ \begin{cases}
+ N, & \|N\|\le\Delta,\\
+ -\Delta g/\|g\|, & \|N\|>\Delta,\ \|C\|\ge\Delta,\\
+ C+\lambda(N-C),&\|C\|<\Delta<\|N\|.
+ \end{cases}
+\]
+若 $C=N$，前两种已覆盖全部情形。对从球内起点 $u$ 到球外端点 $v$ 的线段，令 $w=v-u$，边界交点的系数由
+\begin{equation}\label{ch03-eq-dog-boundary}
+ \|w\|^2\lambda^2+2u^\T w\,\lambda+\|u\|^2-\Delta^2=0
+\end{equation}
+在 $0<\lambda<1$ 中的唯一根给出。沿折线距原点单调增加，模型值单调不增。在 $0$ 到 $C$ 的段上已由一元二次式看出，后续段的证明见下文。
+
+\subsection{双折线法}\label{ch03-sec07-sub-double-dogleg}
+Dennis 和 Mei 在折线法的基础上提前进入牛顿方向。设
+\[
+ P=\eta N,\qquad
+ \gamma=\frac{(g^\T g)^2}{(g^\T Gg)(g^\T G^{-1}g)},\quad
+ \gamma\le\eta\le1,\qquad \eta=0.8\gamma+0.2\ \text{为常用取法}.
+\]
+由柯西--施瓦茨不等式作用于 $G^{1/2}g$ 与 $G^{-1/2}g$，得 $0<\gamma\le1$。双折线路径是 $0\to C\to P\to N$。可沿它在边界截断，或在球内取牛顿步：
+\begin{equation}\label{ch03-eq-double-dog}
+ s_k=
+ \begin{cases}
+ N,&\|N\|\le\Delta,\\
+ -\Delta g/\|g\|,&\|N\|>\Delta,\quad \|C\|\ge\Delta,\\
+ C+\lambda(P-C),&\|C\|<\Delta<\|P\|,\\
+ (\Delta/\|N\|)N,&\|C\|<\Delta,\quad\|P\|\le\Delta<\|N\|.
+ \end{cases}
+\end{equation}
+第三种用\cref{ch03-eq-dog-boundary}。第四种已经进入牛顿方向，但仍要在边界截断。$\eta=1$ 时 $P=N$，退化为折线法。两条路径第一段一致；中间一段双折线向牛顿射线弯得更早，最后一段就在该射线上。
+
+设 $\alpha_{\mathrm C}=g^\T g/(g^\T Gg)$，$D=g^\T G^{-1}g$。因 $\eta D\ge\gamma D=\alpha_{\mathrm C}\|g\|^2$，
+\[
+ C^\T(P-C)=\alpha_{\mathrm C}(\eta D-\alpha_{\mathrm C}\|g\|^2)\ge0 .
+\]
+从 $C$ 出发沿第二段，距离因此单调增加。模型沿此段为凸二次函数，它在 $P$ 处的有向导数为
+$(g+GP)^\T(P-C)=(1-\eta)(-\eta D+\alpha_{\mathrm C}\|g\|^2)\le0$，
+所以整段下降。沿最后一段 $tN$，距原点随 $t$ 增大，模型直至 $t=1$ 单调下降。取 $\eta=1$ 即得到原折线在 $C\to N$ 段的两个性质。在边界恰落端点时相邻分支的步一致。
+
+\begin{noteattention}
+\teacherdiff\enspace 教材第 122 页式（3.9.11）在 $\|P\|\le\Delta$ 时取 $P$，没有继续沿牛顿方向走到边界或取球内牛顿步。课件 3-9 第 8 张及课堂按四种情况处理，本笔记采用\cref{ch03-eq-double-dog}。牛顿步的公式含负号。折线边界方程是对步向量取范数，最后再加 $x_k$ 得试探点。
+\end{noteattention}
+
+\sourcehint{教材补充 · 第 122 页也给出以充分下降式 $f(x_k+s_k)\le f(x_k)+\rho g_k^\T s_k$ 检查试探点的变体，其中 $0<\rho<1/2$。正文外层统一用近似比判断。换用拟牛顿矩阵时，正定情形可沿用上述折线构造。}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.60\textwidth]{dogleg-path.pdf}
+\caption{折线、双折线与信赖域边界}\label{ch03-fig-dogleg}
+\end{figure}
+
+\begin{example}[课堂双折线例与教材例 3.9.1]\label{ch03-ex-double}
+$f(x)=x_1^4+x_1^2+x_2^2$，$x_k=(1,1)^\T$，$\Delta=1/2$，取真实海塞矩阵。有
+\[
+ g=(6,2)^\T,\quad G=\operatorname{diag}(14,2),\quad
+ g^\T Gg=512,\quad g^\T G^{-1}g=32/7 .
+\]
+于是 $C=(-15/32,-5/32)^\T$，$N=(-3/7,-1)^\T$，
+$\gamma=175/256=0.68359375$，$\eta=239/320=0.746875$，
+$P=(-717/2240,-239/320)^\T$。$\|C\|\simeq0.494106<1/2<\|P\|\simeq0.812576$，故交点在 $C$ 到 $P$ 的段上。
+用精确向量代入\cref{ch03-eq-dog-boundary}得到
+\[
+ 0.370937899\,\lambda^2+0.045200893\,\lambda-0.005859375=0 .
+\]
+{\raggedright
+取区间内根 $\lambda\simeq0.0787443$，试探步约 $(-0.457044,-0.202758)^\T$，试探点约 $(0.542956,0.797242)^\T$。若用外层框架检查，$r_k\simeq1.20569$，按课件建议阈值可接受。\par}
+\end{example}
+\sourcehint{教材与课堂差异 · 第三版第 123 页和课堂沿用 $\lambda\simeq0.0775$ 的手算记录，教材列出的第二坐标约为 $0.7982$。按原题精确数据复算如上，并用 $\|s_k\|=1/2$ 校验。}
+
+\begin{exercise}[教材第 125 页习题 9(1)，课件作业]\label{ch03-exr-9}
+$f(x)=\tfrac12 x_1^2+x_2^2$，$x_0=(1,1)^\T$。有
+$g=(1,2)^\T$、$G=\operatorname{diag}(1,2)$、$C=(-5/9,-10/9)^\T$，
+$N=(-1,-1)^\T$，$\|C\|=5\sqrt5/9$。
+若 $\Delta_0=1$，交点在负梯度段，故
+$x_1=(1-1/\sqrt5,1-2/\sqrt5)^\T\simeq(0.553,0.106)^\T$。
+若 $\Delta_0=5/4$，则 $\|C\|<5/4<\|N\|$，交点在 $C$ 到 $N$ 的段上。由\cref{ch03-eq-dog-boundary}得正根 $5/68$，所以
+\[
+ x_1=(7/17,-7/68)^\T\simeq(0.412,-0.103)^\T .
+\]
+两种半径下的实际下降等于预测下降，因此按外层试探规则均接受。
+\end{exercise}
+
+\section{本章复习}\label{ch03-sec-review}
+\subsection*{小结}
+先区分搜索方向是否固定。精确线性搜索先定位区间，再用分割或插值估计极小步长。为降低单步成本，可用不精确准则找可接受的步长。总体收敛证明把每步下降量与方向质量联系起来。信赖域先在球内求模型步，再按真实下降和预测下降的比值决定是否更新，柯西步给出模型下降的基准。正定二次模型下，折线和双折线在这一下降保证下进一步利用牛顿步。
+
+\subsection*{必记结论与公式表}
+\begin{table}[H]
+\centering
+\caption{第三章常用公式与使用条件}\label{ch03-tab-formulas}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+用途 & 结论或检查条件\\
+\midrule
+区间分割 & 单峰比较函数值。黄金比例 $r^2=1-r$；Fibonacci 用相邻项之比；二分夹逼导数零点。\\
+插值 & 三点二次取 $-B/(2A)$，要求 $A>0$；两点公式核对锚点和导数。见\cref{ch03-eq-parabolic,ch03-prop-two-point}。\\
+精确搜索 & 有界海塞矩阵下的单步下降为 $\|g_k\|^2\cos^2\theta_k/(2M)$ 的下界。\\
+不精确搜索 & 先验充分下降。Goldstein 再验函数值下界；Wolfe 再验曲率；强 Wolfe 控制绝对值；Armijo 取首个通过的回退步。\\
+信赖域 & 先算 $\mathrm{pred}_k>0$，再算 $r_k=\mathrm{ared}_k/\mathrm{pred}_k$，分别判断接受与更新半径。\\
+柯西与折线 & 柯西步按 $g^\T B g$ 与边界截断；折线路径上若牛顿步可行先取牛顿步，否则按边界截断。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{易错点与常见误区}
+\begin{itemize}
+\item 两端高不等于全区间单峰。首个驻点还需检验；单峰函数也可能不可微。
+\item 三点二次法先检查旧中间点与新点距离，再更新三点和缓存。两点插值先检查分母和曲率。
+\item Wolfe 的 $\phi(0),\phi'(0)$ 固定在本次外层点。强 Wolfe 的第二条要取绝对值。
+\item 夹角一致远离直角才给出方向质量的统一保证。梯度趋零与迭代点列收敛是不同结论。
+\item 预测下降来自模型，实际下降来自目标函数。拒绝试探后 $x_{k+1}=x_k$，半径仍会调整。
+\item 柯西步、牛顿步与边界交点先在步空间计算。双折线中 $\lambda$ 只用于第二段，两端范数应以未舍入的向量判断。
+\end{itemize}
+
+\subsection*{术语表}
+\begin{table}[H]
+\centering
+\caption{第三章中英术语}\label{ch03-tab-terms}
+\begin{tabularx}{\linewidth}{@{}lYlY@{}}
+\toprule
+中文 & English & 中文 & English\\
+\midrule
+线性搜索 & line search & 步长因子 & step length\\
+进退法 & bracketing search & 单峰区间 & unimodal interval\\
+黄金分割 & golden-section search & 三点二次插值 & three-point quadratic interpolation\\
+充分下降 & sufficient decrease & 曲率条件 & curvature condition\\
+回退法 & backtracking & 信赖域 & trust region\\
+预测下降 & predicted reduction & 实际下降 & actual reduction\\
+柯西点 & Cauchy point & 双折线法 & double dogleg method\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{12\baselineskip}
+\section{教材与课程材料对应}\label{ch03-sec-sources}
+\begin{table}[H]
+\centering
+\caption{第三章材料对应与讲授范围}\label{ch03-tab-sources}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+笔记 & 第三版教材与课件 & 课堂证据\\
+\midrule
+\mbox{§3.1} & 教材 §3.1（95--96 页），3-1 全部 & 手写第 32--33 页、11 月 6 日回顾，缺课补记。\\
+\mbox{§3.2} & 教材 §3.2（96--101 页），3-2 全部，习题 5 & 11 月 6 日回顾、11 月 13 日重申作业，缺课补记。\\
+\mbox{§3.3} & 教材 §3.3（101--106 页），3-3 全部 & 11 月 6 日两段，手写第 33--34 页。\\
+\mbox{§3.4} & 教材 §3.4（106--108 页），3-4 全部 & 11 月 10 日首段，手写第 35--37 页。\\
+\mbox{§3.5} & 教材 §§3.5--3.6（108--115 页），3-5 全部，习题 7 & 11 月 10、13 日，手写第 37--39 页。教材 Wolfe 的总体收敛另标补充。\\
+\mbox{§3.6} & 教材 §§3.7--3.8（115--120 页），3-7 全部 & 11 月 13 日，手写第 39--41 页。记载柯西下降证明与总体收敛的主要估计。\\
+\mbox{§3.7} & 教材 §3.9（120--123 页），3-9 全部，习题 9(1) & 11 月 17 日两段，手写第 42--43 页；采用课堂四种取步。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\sourcehint{范围说明 · 课件 3-3 (1) 与 3-3 完全相同。手写第 42 页把日期写为“11 月 18 日 周二”，对应两份转写均为 11 月 17 日，按转写日期编排。前两节确有前课回顾，具体缺课日期和当堂例题取舍仍待核。结课考核范围见章首考点。}

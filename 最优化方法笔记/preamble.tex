@@ -1,0 +1,37 @@
+% Optimization methods notation, figures, and algorithm environment.
+\usepackage{tikz}
+\ifprintmode
+  \colorlet{NoteAlgorithm}{NoteResult}
+  \colorlet{NoteAlgorithmBack}{NoteResultBack}
+\else
+  \definecolor{NoteAlgorithm}{HTML}{285E61}
+  \definecolor{NoteAlgorithmBack}{HTML}{EDF6F6}
+\fi
+\declaretheoremstyle[
+  spaceabove=4pt,spacebelow=4pt,headfont=\sffamily\bfseries\color{NoteAlgorithm},
+  bodyfont=\normalfont,headpunct={.},postheadspace=0.55em
+]{notesalgorithm}
+\declaretheorem[style=notesalgorithm,numberwithin=section,name=算法]{algorithm}
+\renewcommand*{\theHalgorithm}{\theHsection.\arabic{algorithm}}
+\crefname{algorithm}{算法}{算法}
+\tcolorboxenvironment{algorithm}{notebox=NoteAlgorithmBack}
+
+\colorlet{NoteExam}{NoteFocus}
+\colorlet{NoteExamBack}{NoteFocusBack}
+\ifprintmode
+  \tcbset{exammarker/.style={borderline west={.7pt}{0pt}{black}}}
+\else
+  \tcbset{exammarker/.style={borderline={.35pt}{0pt}{NoteExam}}}
+\fi
+\newtcolorbox{examnote}{
+  notebox=NoteExamBack,exammarker,
+  before upper={\noindent\bfseries\color{NoteExam}考点\par\smallskip\normalfont\color{black}}
+}
+
+\newcommand{\T}{\mathsf T}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\nabla^2}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\twonorm}[1]{\norm{#1}_2}
+\newcommand{\teacherdiff}{\textcolor{NoteFocus}{\upshape\heiti\bfseries【老师补充/差异】}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}

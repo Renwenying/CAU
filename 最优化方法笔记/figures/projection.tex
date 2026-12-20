@@ -1,0 +1,17 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{figures/styles}
+\begin{document}
+\begin{tikzpicture}[x=1.3cm,y=1.3cm]
+  \draw[curve,fill=black!4] (0,0) circle[radius=1.10];
+  \node at (-0.13,-0.31) {$D$};
+  \draw[curve] (1.10,-1.17)--(1.10,1.18) node[above] {$H$};
+  \draw[guide] (2.92,0) circle[radius=1.82];
+  \draw[->,focus] (1.10,0)--(2.92,0) node[midway,above] {$a$};
+  \draw[->,curve] (1.10,0)--(0.06,0.65);
+  \fill (0.06,0.65) circle[radius=1.3pt] node[above left] {$x$};
+  \fill (1.10,0) circle[radius=1.5pt] node[below left] {$p$};
+  \fill (2.92,0) circle[radius=1.5pt] node[below] {$y$};
+\end{tikzpicture}
+\end{document}
+
+

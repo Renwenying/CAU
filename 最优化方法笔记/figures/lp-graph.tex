@@ -1,0 +1,18 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{figures/styles}
+\begin{document}
+\begin{tikzpicture}[x=0.29cm,y=0.29cm]
+  \fill[black!10] (0,0)--(20,0)--(15,7.5)--(6,12)--(0,12)--cycle;
+  \draw[axis] (-1,0)--(26,0) node[right] {$x_1$};
+  \draw[axis] (0,-.7)--(0,16.6) node[above] {$x_2$};
+  \draw[guide] (3.125,17)--(24.375,0) node[below right] {$z=975$};
+  \draw[curve] (0,0)--(20,0)--(15,7.5)--(6,12)--(0,12)--cycle;
+  \draw[focus] (6,12)--(15,7.5);
+  \fill (6,12) circle[radius=1.6pt] node[above right] {$B=(6,12)$};
+  \fill (15,7.5) circle[radius=1.6pt] node[below left] {$C=(15,15/2)$};
+  \fill (20,0) circle[radius=1.35pt] node[below] {$20$};
+  \fill (0,12) circle[radius=1.35pt] node[left] {$12$};
+  \node[below left] at (0,0) {$0$};
+  \node at (6.1,5.2) {$F$};
+\end{tikzpicture}
+\end{document}

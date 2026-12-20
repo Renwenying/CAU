@@ -1,0 +1,22 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{figures/styles}
+\begin{document}
+\begin{tikzpicture}[x=1.08cm,y=1.08cm]
+  \pgfmathsetmacro{\radius}{sqrt(3)}
+  \pgfmathsetmacro{\arcangle}{acos(1/sqrt(3))}
+  \draw[axis] (-2.38,0)--(2.43,0) node[right] {$x_1$};
+  \draw[axis] (0,-.13)--(0,4.05) node[above] {$x_2$};
+  \draw[guide] (0,2) circle[radius=\radius];
+  \filldraw[curve,fill=black!10]
+    (1,{2-sqrt(2)}) arc[start angle=-\arcangle,end angle=\arcangle,radius=\radius] -- cycle;
+  \filldraw[curve,fill=black!10]
+    (-1,{2+sqrt(2)}) arc[start angle={180-\arcangle},end angle={180+\arcangle},radius=\radius] -- cycle;
+  \draw[guide] (-\radius,.23)--(-\radius,3.75);
+  \draw[guide] (1,.23)--(1,{2-sqrt(2)}) (1,{2+sqrt(2)})--(1,3.75);
+  \draw[focus] (1,{2-sqrt(2)})--(1,{2+sqrt(2)});
+  \fill (-\radius,2) circle[radius=1.5pt];
+  \draw (-\radius,.05)--(-\radius,-.05) node[below] {$-\sqrt{3}$};
+  \draw (1,.05)--(1,-.05) node[below] {$1$};
+  \draw (-.05,2)--(.05,2) node[right] {$2$};
+\end{tikzpicture}
+\end{document}

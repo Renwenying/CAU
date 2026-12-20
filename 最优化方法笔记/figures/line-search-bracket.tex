@@ -1,0 +1,21 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Pagella Math}
+\input{figures/styles}
+\begin{document}
+\begin{tikzpicture}[x=1.1cm,y=1.15cm]
+\draw[axis] (0,0)--(5,0) node[right] {$t$};
+\draw[axis] (0,0)--(0,2.1) node[above] {$\phi(t)$};
+\draw[curve,domain=.32:4.62,samples=80]
+  plot (\x,{.28+.29*(\x-2.55)^2});
+\foreach \u/\symbol in {.52/a,2.23/c,4.46/b}{
+  \pgfmathsetmacro{\value}{.28+.29*(\u-2.55)^2}
+  \draw[guide] (\u,0) node[below,black] {$\symbol$} -- (\u,\value);
+  \fill (\u,\value) circle (1.35pt);
+}
+\end{tikzpicture}
+\end{document}

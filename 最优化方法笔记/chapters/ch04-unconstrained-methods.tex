@@ -1,0 +1,829 @@
+\chapter{无约束最优化方法}\label{ch04}
+
+\subsection*{本章导读}
+第三章解决沿给定方向怎样选步长。本章解决怎样构造方向。设 $f\colon\R^n\to\R$，
+$g(x)=\grad f(x)$，$G(x)=\hess f(x)$，$g_k=g(x_k)$，$G_k=G(x_k)$。
+四类方法共享 $x_{k+1}=x_k+\alpha_kd_k$，差别在于 $d_k$ 利用哪些信息。
+最速下降法利用当前梯度，牛顿法利用当前二次模型，共轭梯度法利用两个相邻方向之间的递推，拟牛顿法用连续两次的梯度差积累曲率信息。
+
+\begin{keyidea}{知识地图}
+\textbf{梯度方向}\enspace 单位方向上的最速下降、精确步长、总体收敛和锯齿现象（\cref{ch04-sec01-steepest}）\\
+\textbf{二次模型}\enspace 牛顿方程、阻尼、正定修正和负曲率（\cref{ch04-sec02-newton}）\\
+\textbf{方向递推}\enspace 共轭与正交、二次终止、FR 系数、非二次问题的再开始（\cref{ch04-sec03-cg}）\\
+\textbf{矩阵校正}\enspace 割线条件、DFP 与 BFGS、正定性和 Broyden 族（\cref{ch04-sec04-quasi-newton}）
+\end{keyidea}
+
+\begin{examnote}
+\textbf{考点与考试要求}\quad 12 月 11 日考核板书明确，共轭梯度法的多种 $\beta$ 公式中只要求记 FR 公式，DFP 与 BFGS 的校正公式用到会给。复习时要会从二次函数读出 $G,b$，手算方向、步长、更新点，区分梯度正交与方向共轭，并能运用割线条件和正定性条件。教材 §4.5 为目录星号节，课堂未展开，期末不考。
+\end{examnote}
+
+\subsection*{课堂顺序说明}
+11 月 17 日后半从信赖域转到最速下降法。11 月 20 日先完成牛顿法，再引出共轭方向法；11 月 24 日推导共轭梯度递推、手算例题并证明五组性质；11 月 27 日接续非线性情形和再开始，再讲拟牛顿校正。12 月 4 日回顾共轭梯度及秩一求逆作业。本章沿这个顺序编排，把同一题的三种解法分别放在对应算法之后。本章的课件、转写及板书均有依据，全课一次缺课的补记位于第三章。
+
+\section{最速下降法}\label{ch04-sec01-steepest}
+
+\subsection{负梯度方向与步长}\label{ch04-sec01-sub-direction}
+
+\begin{definition}[欧氏范数下的最速下降方向]\label{ch04-sec01-def-steepest}
+当 $g(x)\ne0$ 时，单位方向 $u$ 的一阶方向导数是 $g(x)^\T u$。使它在 $\|u\|_2=1$ 上最小的方向为 $u=-g(x)/\|g(x)\|_2$。算法取同向向量 $d=-g(x)$，其长度并入步长。
+\end{definition}
+由 $f(x+\alpha u)=f(x)+\alpha g(x)^\T u+o(\alpha)$（固定 $u$），
+以及柯西--施瓦茨不等式 $g(x)^\T u\ge-\|g(x)\|_2$，
+可见最小值恰在 $u=-g(x)/\|g(x)\|_2$ 取得。这里的“最快”比较的是单位方向上的一阶变化率。
+\begin{algorithm}[最速下降法]\label{ch04-sec01-alg-steepest}
+\textbf{输入} 目标函数及其梯度、初始点 $x_0$、容限 $\varepsilon>0$。
+\textbf{输出} 满足梯度容限的近似驻点。
+\begin{enumerate}
+ \item 在 $x_k$ 计算 $g_k$。若 $\|g_k\|_2\le\varepsilon$，输出 $x_k$ 并停止。
+ \item 置 $d_k=-g_k$，沿 $d_k$ 用第三章的线搜索选正步长 $\alpha_k$。
+ \item 令 $x_{k+1}=x_k-\alpha_k g_k$，用新点重复计算。
+\end{enumerate}
+\end{algorithm}
+
+\begin{proposition}[正定二次函数的精确步长]\label{ch04-sec01-prop-quadratic-step}
+设 $f(x)=\frac12 x^\T Gx-b^\T x+c$，$G=G^\T\succ0$，$g_k=Gx_k-b\ne0$。负梯度射线上的精确步长为
+\begin{equation}\label{ch04-sec01-eq-steepest-step}
+ \alpha_k=\frac{g_k^\T g_k}{g_k^\T Gg_k},\qquad
+ g_{k+1}=g_k-\alpha_k Gg_k.
+\end{equation}
+\end{proposition}
+\begin{proof}
+沿 $-g_k$ 展开得到
+$\phi_k(\alpha)=f(x_k)-\alpha g_k^\T g_k+\tfrac12\alpha^2g_k^\T Gg_k$。
+二次项系数为正，令 $\phi_k'(\alpha)=0$ 即得正步长。把新点代入 $g(x)=Gx-b$ 得第二式。
+\end{proof}
+
+\subsection{总体收敛、条件数与锯齿}\label{ch04-sec01-sub-global}
+以下收敛结论讨论理论停止条件 $g_k=0$，计算时以梯度容限代替。记
+$L(x_0)=\{x:f(x)\le f(x_0)\}$。
+\begin{theorem}[精确最速下降法的总体收敛]\label{ch04-sec01-thm-steepest-global}
+若梯度在 $L(x_0)$ 上存在且一致连续，精确线搜索的最速下降法或者有限步达到驻点，或者 $f(x_k)\to-\infty$，或者 $\|g_k\|_2\to0$。
+\end{theorem}
+\begin{proof}
+将 $d_k=-g_k$ 代入 \cref{ch03-thm-exact-global}。非驻点处 $d_k$ 与 $-g_k$ 的夹角为零，满足一致夹角条件。如果目标值有下界，无限点列满足 $\|g_k\|_2\to0$。
+\end{proof}
+\begin{theorem}[有界海塞矩阵时的下降估计]\label{ch04-sec01-thm-steepest-hessian}
+设 $f$ 二阶连续可微且 $\|G(x)\|_2\le M$，其中 $M>0$。精确最速下降法在非驻点处满足
+\begin{equation}\label{ch04-sec01-eq-steepest-decrease}
+ f(x_k)-f(x_{k+1})\ge\frac{\|g_k\|_2^2}{2M}.
+\end{equation}
+因此也有 \cref{ch04-sec01-thm-steepest-global} 的三种结局。
+\end{theorem}
+\begin{proof}
+沿 $-g_k$ 作泰勒估计，取试探步长 $1/M$，得到
+$f(x_k-M^{-1}g_k)\le f(x_k)-\|g_k\|_2^2/(2M)$。
+精确步长的目标值至多等于试探值，得 \cref{ch04-sec01-eq-steepest-decrease}。
+若无限迭代且 $f(x_k)$ 有下界，逐步相加得到
+$\sum_{k=0}^{N-1}\|g_k\|_2^2\le 2M[f(x_0)-f(x_N)]$。
+右端有界，故梯度平方可求和，梯度趋于零。无下界时，单调性给出 $f(x_k)\to-\infty$。
+\end{proof}
+
+精确线搜索的内部最小步长满足 $g_{k+1}^\T d_k=0$，故最速下降法还满足
+\begin{equation}\label{ch04-sec01-eq-steepest-orthogonal}
+ g_{k+1}^\T g_k=0,\qquad d_{k+1}^\T d_k=0\quad(g_{k+1}\ne0).
+\end{equation}
+\begin{problem}[课堂讨论：圆形等值线为何一步到中心]\label{ch04-sec01-problem-circle}
+对 $f(x)=\|x\|_2^2$，任意非零初始点的负梯度 $-2x_0$ 指向原点。
+沿该方向的二次函数为 $(1-2\alpha)^2\|x_0\|_2^2$，精确步长为 $1/2$，所以一步到中心。
+\end{problem}
+狭长椭圆中，前一步走到谷底附近，下一步转九十度，常会来回横切谷底。课堂指出，不精确线搜索可以打破相邻方向的严格正交，实际表现还取决于所选步长。
+
+\begin{definition}[正定矩阵的谱条件数]\label{ch04-sec01-def-condition}
+若 $G=G^\T\succ0$，记 $\kappa(G)=\lambda_{\max}(G)/\lambda_{\min}(G)$。正定二次函数的水平椭圆越狭长，$\kappa(G)$ 越大。
+\end{definition}
+\begin{proposition}[精确最速下降法的二次模型误差界]\label{ch04-sec01-prop-steepest-rate}
+记 $e_k=x_k-x^\ast$，$\kappa=\kappa(G)$，$q=(\kappa-1)/(\kappa+1)$。对正定二次函数和非零误差，有
+\begin{align}
+ \frac{f(x_{k+1})-f(x^\ast)}{f(x_k)-f(x^\ast)}
+ &\le q^2,\label{ch04-sec01-eq-steepest-value-rate}\\
+ \frac{\|e_{k+1}\|_2}{\|e_k\|_2}
+ &\le \sqrt{\kappa}\,q.\label{ch04-sec01-eq-steepest-point-rate}
+\end{align}
+\end{proposition}
+\begin{proof}[误差界的简要推导]
+令 $\|e\|_G^2=e^\T Ge$，$f(x)-f(x^\ast)=\|e\|_G^2/2$。
+用固定步长 $a=2/(\lambda_{\max}+\lambda_{\min})$ 试探。$I-aG$ 在 $G$ 的特征向量方向上的伸缩因子绝对值均不超过 $q$，故
+$\|(I-aG)e_k\|_G\le q\|e_k\|_G$。精确线搜索的函数误差至多为该试探步的误差。
+再用 $\lambda_{\min}\|e\|_2^2\le\|e\|_G^2\le\lambda_{\max}\|e\|_2^2$ 得点误差界。
+\end{proof}
+\begin{remark}[局部二次近似]\label{ch04-sec01-rem-local-rate}
+课件还用非退化极小点 $x^\ast$ 的 $G(x^\ast)$ 说明非二次情形的局部速度。
+若 $f$ 在 $x^\ast$ 附近二阶连续可微、$g(x^\ast)=0$、$G(x^\ast)\succ0$，
+沿趋于该点的精确最速下降迭代，函数误差比至多为
+$q(G(x^\ast))^2+o(1)$。这里 $q(A)=(\kappa(A)-1)/(\kappa(A)+1)$。
+这个局部估计允许非二次项带来的高阶偏差。
+\end{remark}
+\begin{proof}[局部估计的依据]
+令 $A=G(x^\ast)$，取 $a=2/(\lambda_{\max}(A)+\lambda_{\min}(A))$，
+则 $x_k-ag_k-x^\ast=(I-aA)e_k+o(\|e_k\|_2)$，且
+$f(x_k)-f(x^\ast)=\tfrac12\|e_k\|_A^2+o(\|e_k\|_2^2)$。
+精确步不劣于该试探，故函数误差比至多为 $q(A)^2+o(1)$。
+\end{proof}
+
+\begin{example}[课堂板演的两次精确最速下降]\label{ch04-sec01-ex-two-steps}
+设 $f(x)=x_1^2+25x_2^2$，$x_0=(2,2)^\T$，$G=\operatorname{diag}(2,50)$。
+第一步 $g_0=(4,100)^\T$，代入 $(2-4\alpha,2-100\alpha)^\T$ 得
+\[
+ \phi_0(\alpha)=250016\alpha^2-10016\alpha+104,\qquad
+ \alpha_0=\frac{313}{15626}.
+\]
+于是 $x_1=(15000,-24)^\T/7813$，$g_1=(30000,-1200)^\T/7813$。
+第二步按 \cref{ch04-sec01-eq-steepest-step} 得
+\[
+ \alpha_1=\frac{30000^2+1200^2}{2(30000)^2+50(1200)^2}=\frac{313}{650},\qquad
+ x_2=x_1-\alpha_1g_1=\frac{7200}{101569}(1,1)^\T.
+\]
+课上第一步把 $\alpha_0\simeq0.0200307$ 近似为 $0.02$，从而在该取整路径上得到
+$\widetilde x_1=(1.92,0)^\T$，再用 $\widetilde\alpha_1=1/2$ 到原点。
+精确迭代中 $x_2\ne0$，且 $g_0^\T g_1=0$，可用来核对分数计算。
+\end{example}
+课件还用 $f(x,y)=10^3x^2+10^{-3}y^2$，$(x_0,y_0)=(0.01,1)$，展示狭长水平线。
+此时 $\kappa=10^6$，起步方向为 $(-20,-0.002)^\T$。
+按课件从 $x_1$ 计为初始点，所列五次更新如下，表内数值按有效位缩写。
+\begin{table}[htbp]
+\centering
+\caption{狭长水平线例题中课件展示的近似点}\label{ch04-tab-zigzag-values}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+课件记号 & 第一分量 & 第二分量 \\
+\midrule
+$x_2$ & $1.1316\times10^{-4}$ & $0.99999901$ \\
+$x_3$ & $1.2806\times10^{-6}$ & $0.99999802$ \\
+$x_4$ & $-7.9556\times10^{-7}$ & $0.99999640$ \\
+$x_5$ & $1.2614\times10^{-6}$ & $0.99999382$ \\
+$x_6$ & $-7.8369\times10^{-7}$ & $0.99999219$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+课堂借 \cref{ch04-tab-zigzag-values} 观察第一分量在零附近摆动、第二分量几乎不变。
+将 \cref{ch04-sec01-eq-steepest-step} 用于该起点，第一步精确步长约为 $0.000500000005$，
+得到的新点约为 $(-10^{-10},0.999999)^\T$，第二步的第二分量约为 $0.009901$。
+因此课件表格与解析精确步长的轨迹有差异。狭长椭圆下确实存在很慢的精确迭代：
+同一函数从 $(10^{-6},1)^\T$ 出发，两梯度分量初始绝对值相同，
+以后每步的第二分量乘以 $(10^6-1)/(10^6+1)$，第一分量交替变号。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.3]
+ \draw[NoteMuted,thin,->] (-1.05,0)--(1.07,0) node[right] {$x_1$};
+ \draw[NoteMuted,thin,->] (0,-1.62)--(0,1.69) node[above] {$x_2$};
+ \draw[NoteMuted,thin] (0,0) ellipse (.783 and 1.565);
+ \draw[NoteMuted,thin] (0,0) ellipse (.470 and .939);
+ \draw[NoteMuted,thin] (0,0) ellipse (.282 and .563);
+ \draw[NoteAccent,thick,->] (.35,1.4)--(-.21,.84);
+ \draw[NoteAccent,thick,->] (-.21,.84)--(.126,.504);
+ \draw[NoteAccent,thick,->] (.126,.504)--(-.0756,.3024);
+ \node[right] at (.35,1.4) {$x_0$};
+ \node[left] at (-.21,.84) {$x_1$};
+ \node[right] at (.126,.504) {$x_2$};
+ \fill[NoteAccent] (0,0) circle (1pt) node[below right] {$x^\ast$};
+\end{tikzpicture}
+\caption{椭圆等值线上的最速下降示意。用相邻垂直的方向重绘课件中的锯齿现象。}\label{ch04-fig-zigzag}
+\end{figure}
+
+\section{牛顿法}\label{ch04-sec02-newton}
+
+\subsection{牛顿步与局部收敛}\label{ch04-sec02-sub-model}
+\begin{definition}[牛顿方向]\label{ch04-sec02-def-newton}
+在 $x_k$ 处建立 $m_k(d)=f(x_k)+g_k^\T d+\tfrac12d^\T G_kd$。
+若 $G_k$ 可逆，牛顿方向由
+\begin{equation}\label{ch04-sec02-eq-newton}
+ G_k d_k=-g_k,\qquad x_{k+1}=x_k+d_k
+\end{equation}
+给出右式的纯牛顿迭代。若 $G_k\succ0$，$d_k$ 是 $m_k$ 的唯一极小点。
+\end{definition}
+对正定 $G_k$ 和非零 $g_k$，$g_k^\T d_k=-g_k^\T G_k^{-1}g_k<0$。
+课堂将二次模型和信赖域模型作比较，纯牛顿步直接用无半径约束的极小点。实际用线性方程组求步，公式中的逆主要用于分析。
+\begin{proposition}[正定二次函数一步终止]\label{ch04-sec02-prop-newton-once}
+对 $f(x)=\tfrac12 x^\T Gx-b^\T x+c$，$G\succ0$，纯牛顿法一步得到 $x^\ast=G^{-1}b$。
+\end{proposition}
+\begin{proof}
+二次函数的泰勒模型等于原函数在平移坐标下的表达式。代数上 $g_k=Gx_k-b$，
+故 $x_{k+1}=x_k-G^{-1}(Gx_k-b)=G^{-1}b$，从任意初始点成立。
+\end{proof}
+\begin{theorem}[纯牛顿法的局部二次收敛]\label{ch04-sec02-thm-local}
+设 $\grad f(x^\ast)=0$，$G(x^\ast)\succ0$，且 $G$ 在 $x^\ast$ 的邻域内满足 Lipschitz 条件。
+初始点充分接近 $x^\ast$ 时，纯牛顿迭代有定义并满足
+$\|x_{k+1}-x^\ast\|_2\le C\|x_k-x^\ast\|_2^2$，其中 $C$ 是与 $k$ 无关的常数。
+\end{theorem}
+\begin{proof}
+课堂说明教材证明使用向量值函数的泰勒展开，此处按课堂安排略去该定理的证明。保留局部初值、正定和海塞矩阵正则性三项条件。
+\end{proof}
+
+\subsection{带步长因子的牛顿法}\label{ch04-sec02-sub-damped}
+\begin{algorithm}[带步长因子的牛顿法]\label{ch04-sec02-alg-damped}
+\textbf{输入} $f$、梯度与海塞矩阵、$x_0$、梯度容限 $\varepsilon>0$。
+\textbf{输出} 满足容限的近似驻点。
+\begin{enumerate}
+ \item 求 $g_k$。若 $\|g_k\|_2\le\varepsilon$，输出 $x_k$ 并停止。
+ \item 解 $G_kd_k=-g_k$。当 $G_k$ 正定时直接用所得方向，否则按 \cref{ch04-sec02-sub-modified} 检查或修正。
+ \item 沿下降方向取精确步长，或用 Wolfe 条件取不精确步长。更新 $x_{k+1}=x_k+\alpha_kd_k$ 并循环。
+\end{enumerate}
+\end{algorithm}
+
+\begin{theorem}[阻尼牛顿法的总体收敛]\label{ch04-sec02-thm-global}
+设 $f\in C^2(\R^n)$ 且下有界，对每个 $x_0$ 存在 $m>0$，使 $L(x_0)$ 上
+\begin{equation}\label{ch04-sec02-eq-uniform-pd}
+ u^\T G(x)u\ge m\|u\|_2^2\qquad(x\in L(x_0),\ u\in\R^n).
+\end{equation}
+理论迭代用 $g_k=0$ 停止。取精确线搜索或 Wolfe 不精确线搜索，若有限步停止，则止于唯一极小点；若产生无限点列，则 $g_k\to0$ 且 $x_k$ 趋于该点。
+\end{theorem}
+\begin{proof}
+条件对每个初始点成立，故任取 $x$，用 $x_0=x$ 即知 $G(x)\succ0$，因此 $f$ 严格凸，$L=L(x_0)$ 为凸集。
+在 $x_0$ 与 $x\in L$ 间积分 \cref{ch04-sec02-eq-uniform-pd}，得
+$f(x)\ge f(x_0)+g_0^\T(x-x_0)+m\|x-x_0\|_2^2/2$。
+于是 $L$ 闭且有界，所以 $f$ 在 $L$ 上取得极小，亦为全局极小，且由严格凸性唯一。
+连续的 $G$ 在 $L$ 上有统一上界 $M$。用 $g_k=-G_kd_k$，
+\begin{equation}\label{ch04-sec02-eq-newton-angle}
+ \cos\theta_k
+ =\frac{-g_k^\T d_k}{\|g_k\|_2\|d_k\|_2}
+ =\frac{d_k^\T G_kd_k}{\|G_kd_k\|_2\|d_k\|_2}
+ \ge \frac mM .
+\end{equation}
+若有限步梯度为零，严格凸性即给出结论。无限迭代时，精确搜索的下降估计为
+$f(x_k)-f(x_{k+1})\ge \|g_k\|_2^2\cos^2\theta_k/(2M)$。
+此处只需在初始水平集内使用 Hessian 上界。沿射线下降到试探步
+$t=-g_k^\T d_k/(M\|d_k\|_2^2)$ 前，若有首次离开水平集的边界点，泰勒上界在该点给出严格下降，矛盾。
+因而该试探步的估计有效。
+
+若采用 Wolfe 参数 $0<c_1<c_2<1$，曲率条件和梯度的上界给出
+\[
+ (1-c_2)(-g_k^\T d_k)
+ \le (g_{k+1}-g_k)^\T d_k\le M\alpha_k\|d_k\|_2^2 .
+\]
+两端点都在凸的 $L$ 内，故梯度差可用同一上界。充分下降给出
+$f(x_k)-f(x_{k+1})\ge c_1(1-c_2)M^{-1}\|g_k\|_2^2\cos^2\theta_k$。
+这两种下降量均趋零，结合 \cref{ch04-sec02-eq-newton-angle} 得 $g_k\to0$。
+紧性保证有聚点，每个聚点均驻定。唯一极小点也是唯一驻点，所以整个序列收敛。
+\end{proof}
+
+\subsection{非正定修正与负曲率}\label{ch04-sec02-sub-modified}
+\begin{example}[加线搜索仍可能卡住]\label{ch04-sec02-ex-nondescent}
+取 $f(x)=x_1^4+x_1x_2+(1+x_2)^2$，$x_0=(0,0)^\T$。此处
+\[
+ g_0=\begin{pmatrix}0\\2\end{pmatrix},\qquad
+ G_0=\begin{pmatrix}0&1\\1&2\end{pmatrix},\qquad
+ d_0=\begin{pmatrix}-2\\0\end{pmatrix}.
+\]
+牛顿方程有解，但 $g_0^\T d_0=0$，而 $f(x_0+\alpha d_0)=1+16\alpha^4$，
+沿该方向选最小步只能取 $\alpha=0$。此例解释为何应先验方向，再搜索步长。
+\end{example}
+
+\begin{proposition}[非正定海塞矩阵时的方向修正]\label{ch04-sec02-prop-modified}
+若 $g_k\ne0$ 且 $G_k$ 可逆，令 $q_k=g_k^\T G_k^{-1}g_k$。
+当 $q_k>0$ 时取 $-G_k^{-1}g_k$，当 $q_k<0$ 时取 $G_k^{-1}g_k$。
+$q_k=0$ 或 $G_k$ 奇异时可改用 $-g_k$。上述各分支提供 $g_k^\T d_k<0$。
+\end{proposition}
+课件另给 Gill--Murray 修正。正定时用 $LDL^\T$ 分解和三角方程求方向。
+非正定时通过强迫正定的分解得到 $\widehat G_k=G_k+E_k=LDL^\T\succ0$，
+其中 $E_k$ 是对角修正，再解 $\widehat G_kd_k=-g_k$。
+修正的目的在于恢复下降性并尽量保留原曲率信息。
+仅检验当步下降还不足以推出 \cref{ch04-sec02-thm-global} 的统一收敛假设。
+
+\begin{definition}[负曲率方向]\label{ch04-sec02-def-negative-curvature}
+满足 $d^\T G_kd<0$ 的非零向量 $d$ 称为 $x_k$ 处的负曲率方向。
+\end{definition}
+若 $g_k=0$，则
+$f(x_k+td)=f(x_k)+\tfrac12t^2d^\T G_kd+o(t^2)$。
+存在负曲率方向时，充分小的非零 $t$ 使函数值下降，可沿此方向继续求解。
+若 $G_k\succ0$，$x_k$ 为严格局部极小点；若 $G_k$ 半正定但奇异，这一检验不能决定其性质。
+
+\subsection{教材习题 1 的手算}\label{ch04-sec02-sub-homework}
+\begin{exercise}[同一正定二次函数的两种迭代]\label{ch04-sec02-exer-homework1}
+教材第四章习题 1 取
+\[
+ f(x)=\tfrac32 x_1^2+\tfrac12 x_2^2-x_1x_2-2x_1,\qquad x_0=(-2,4)^\T.
+\]
+用最速下降法算两步，并用牛顿法求解。
+\end{exercise}
+写成 $f(x)=\tfrac12 x^\T Gx-b^\T x$，其中
+$G=\left(\begin{smallmatrix}3&-1\\-1&1\end{smallmatrix}\right)\succ0$，$b=(2,0)^\T$。
+最速下降第一步 $g_0=(-12,6)^\T$，$Gg_0=(-42,18)^\T$，
+$\alpha_0=180/612=5/17$，所以 $x_1=(26,38)^\T/17$。
+代入 $Gx_1-b$ 得 $g_1=(6,12)^\T/17$，
+$Gg_1=(6,6)^\T/17$，故
+\[
+ \alpha_1=\frac{180}{108}=\frac53,\qquad
+ x_2=x_1-\alpha_1g_1=\frac1{17}(16,18)^\T .
+\]
+牛顿法解 $Gd_0=(12,-6)^\T$ 得 $d_0=(3,-3)^\T$，故 $x_1^{\rm N}=(1,1)^\T$，
+代入 $Gx-b=0$ 验证为最优解。同一题的共轭梯度计算见 \cref{ch04-sec03-ex-fr-case}。
+
+
+
+\section{共轭梯度法}\label{ch04-sec03-cg}
+
+\subsection{共轭方向与二次终止性}\label{ch04-sec03-sub-conjugacy}
+\begin{definition}[$G$ 共轭]\label{ch04-sec03-def-conjugacy}
+设 $G=G^\T\succ0$。两个非零向量 $d_i,d_j$ 满足 $d_i^\T Gd_j=0$ 时，称它们关于 $G$ 共轭。
+若一组非零方向中任意两个不同的方向均满足该关系，称它们为一组 $G$ 共轭方向。
+$G=I$ 时，共轭就是通常的正交。
+\end{definition}
+\begin{lemma}[共轭向量组线性无关]\label{ch04-sec03-lem-independence}
+任一组 $G$ 共轭的非零方向线性无关。
+\end{lemma}
+\begin{proof}
+设 $\sum_j\lambda_jd_j=0$，左乘 $d_i^\T G$，除第 $i$ 项外全部消去，
+得 $\lambda_i d_i^\T Gd_i=0$。正定性给出 $d_i^\T Gd_i>0$，故每个 $\lambda_i=0$。
+\end{proof}
+本节用二次函数 $f(x)=\tfrac12x^\T Gx-b^\T x+c$。极小化等价于解 $Gx=b$。
+课件将 $r_k=Gx_k-b$ 称为残量，它与梯度 $g_k$ 相同。采用 $b-Gx_k$ 作残量的写法时，要相应改变搜索方向的符号。
+沿下降方向 $d_k$ 的精确步长、梯度递推和一阶条件为
+\begin{align}
+ \alpha_k&=-\frac{g_k^\T d_k}{d_k^\T Gd_k},\label{ch04-sec03-eq-cg-step}\\
+ g_{k+1}&=g_k+\alpha_k Gd_k,\qquad g_{k+1}^\T d_k=0.\label{ch04-sec03-eq-residual}
+\end{align}
+将 $x_k+\alpha d_k$ 代入二次目标函数，所得抛物线的一次项是 $\alpha g_k^\T d_k$，
+二次项是 $\alpha^2 d_k^\T Gd_k/2$。求其对称轴得到精确步长。从梯度的仿射表达式得到递推。
+\begin{algorithm}[共轭方向法]\label{ch04-sec03-alg-conjugate-direction}
+\textbf{输入} $G=G^\T\succ0$、$b$、$x_0$ 与梯度容限 $\varepsilon>0$。
+\textbf{输出} 满足容限的近似解。
+\begin{enumerate}
+ \item 计算 $g_k=Gx_k-b$，若 $\|g_k\|_2\le\varepsilon$ 则输出 $x_k$。
+ \item 构造非零 $d_k$，使 $d_k^\T Gd_j=0$（$j<k$），并使 $g_k^\T d_k<0$。初始方向可取 $-g_0$。
+ \item 按 \cref{ch04-sec03-eq-cg-step} 作精确搜索，更新 $x_{k+1}=x_k+\alpha_kd_k$。以新点继续。
+\end{enumerate}
+\end{algorithm}
+非驻点时，$g_k$ 已与旧方向都正交，可从 $-g_k$ 中扣除其在旧方向上的 $G$ 正交投影，得到第二步所需的向量。共轭梯度法会把这一步简化为两项递推。
+\begin{theorem}[共轭方向法的二次终止性]\label{ch04-sec03-thm-finite}
+在精确算术下，从任意 $x_0$ 出发，采用两两 $G$ 共轭方向及精确线搜索，正定二次函数至多经过 $n$ 步即到达 $x^\ast$。
+\end{theorem}
+\begin{proof}
+精确搜索给出 $g_{j+1}^\T d_j=0$。对 $j\le k$，逐次写开
+\[
+ g_{k+1}^\T d_j
+ =g_{j+1}^\T d_j+\sum_{\ell=j+1}^{k}\alpha_\ell d_j^\T Gd_\ell
+ =0 .
+\]
+前项由精确搜索为零，各求和项由共轭性为零。这就是新梯度与先前所有搜索方向正交的原因。
+若未提前停止，$n$ 个方向由 \cref{ch04-sec03-lem-independence} 成为一组基，
+$g_n$ 与这组基正交，因此 $g_n=0$。正定性保证这个驻点是唯一极小点。
+\end{proof}
+
+\subsection{两项递推与各系数的等价性}\label{ch04-sec03-sub-beta}
+共轭梯度法取 $d_0=-g_0$，以后用
+\begin{equation}\label{ch04-sec03-eq-direction}
+ d_{k+1}=-g_{k+1}+\beta_kd_k,\qquad y_k=g_{k+1}-g_k.
+\end{equation}
+只要求相邻方向 $d_{k+1}^\T Gd_k=0$，就可解出
+$\beta_k=g_{k+1}^\T Gd_k/(d_k^\T Gd_k)$。
+由 \cref{ch04-sec03-eq-residual} 将 $Gd_k$ 换成 $y_k/\alpha_k$，得到不显含 $G$ 的公式。
+如果已经有所有旧方向之间的共轭性，由 \cref{ch04-sec03-thm-finite} 证明中的关系，$g_{k+1}$ 与 $d_k,d_{k-1}$ 均正交。
+又因 $g_k=-d_k+\beta_{k-1}d_{k-1}$，得到 $g_{k+1}^\T g_k=0$。
+同理，$g_k^\T d_k=-\|g_k\|_2^2$，故
+$d_k^\T y_k=-d_k^\T g_k=\|g_k\|_2^2$。于是
+\begin{equation}\label{ch04-sec03-eq-fr}
+ \beta_k^{\mathrm{FR}}=\frac{\|g_{k+1}\|_2^2}{\|g_k\|_2^2}.
+\end{equation}
+这里是先用已有的共轭性来解释公式的等价性。
+从 FR 递推出发能否得到所有方向的共轭性，要由后面的归纳证明保证。
+
+\begin{table}[htbp]
+\centering
+\caption{课件中的共轭系数（$y_k=g_{k+1}-g_k$）}\label{ch04-tab-beta}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+名称 & 公式 \\
+\midrule
+海斯滕斯--施蒂费尔（含 $G$ 的写法） & $g_{k+1}^\T Gd_k/(d_k^\T Gd_k)$ \\
+克劳德--沃尔夫（课件记作 CW） & $g_{k+1}^\T y_k/(d_k^\T y_k)$ \\
+弗莱彻--里夫斯（FR） & $\|g_{k+1}\|_2^2/\|g_k\|_2^2$ \\
+波拉克--里比埃尔--波利亚克（PRP） & $g_{k+1}^\T y_k/\|g_k\|_2^2$ \\
+迪克森（Dixon） & $-\|g_{k+1}\|_2^2/(d_k^\T g_k)$ \\
+戴--袁 & $\|g_{k+1}\|_2^2/(d_k^\T y_k)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\teacherdiff\enspace 名称按课件列出，第一行和第二行在正定二次模型下经梯度递推互相转换。
+正定二次函数配精确线搜索及精确算术时，梯度正交、$d_k^\T g_k=-\|g_k\|_2^2$，
+所以各式等价。一般非二次函数中它们可能给出不同方向。
+课堂常用 FR、PRP，期末对这些系数只要求记 FR。
+
+\subsection{正定二次函数的 FR 递推及手算}\label{ch04-sec03-sub-fr}
+\begin{algorithm}[正定二次函数的 FR 共轭梯度法]\label{ch04-sec03-alg-fr-quadratic}
+\textbf{输入} $G=G^\T\succ0$、$b$、$x_0$、容限 $\varepsilon>0$。
+\textbf{输出} 满足容限的近似解。
+\begin{enumerate}
+ \item 计算 $g_0=Gx_0-b$，令 $d_0=-g_0$。
+ \item 若 $\|g_k\|_2\le\varepsilon$ 则输出 $x_k$，否则计算
+ $\alpha_k=-g_k^\T d_k/(d_k^\T Gd_k)$。精确算术下分子也可写成 $\|g_k\|_2^2$。
+ \item 更新 $x_{k+1}=x_k+\alpha_kd_k$、$g_{k+1}=g_k+\alpha_k Gd_k$。
+ 若 $g_{k+1}$ 已满足容限，输出 $x_{k+1}$。
+ \item 按 \cref{ch04-sec03-eq-fr} 求 $\beta_k$，按 \cref{ch04-sec03-eq-direction} 更新方向，继续。
+\end{enumerate}
+\end{algorithm}
+笔算时可直接代入 $Gx_{k+1}-b$ 求新梯度，与递推式等价。若不记二次步长公式，可将 $x_k+\alpha d_k$ 代入目标函数求最小值。
+\begin{example}[课件例 4.3.5 的 FR 精确计算]\label{ch04-sec03-ex-fr-case}
+对 \cref{ch04-sec02-exer-homework1} 的函数和初值，$d_0=(12,-6)^\T$。
+第一步与最速下降法相同，$\alpha_0=5/17$、$x_1=(26,38)^\T/17$、$g_1=(6,12)^\T/17$。
+计算
+\[
+\begin{aligned}
+ \beta_0&=\frac{180/289}{180}=\frac1{289},\\
+ d_1&=-g_1+\beta_0d_0=\frac1{289}(-90,-210)^\T,\qquad
+ Gd_1=\frac1{289}(-60,-120)^\T .
+\end{aligned}
+\]
+于是
+\[
+ \alpha_1=\frac{180/289}{(5400+25200)/289^2}=\frac{17}{10},\qquad
+ x_2=x_1+\alpha_1 d_1=(1,1)^\T,\qquad g_2=0 .
+\]
+用 $d_0^\T Gd_1=0$ 和 $g_0^\T g_1=0$ 两项可分别检查方向与梯度。
+\end{example}
+
+\begin{exercise}[教材习题 5]\label{ch04-sec03-exer-fr-homework}
+从课堂指定的 $x_0=(0,0)^\T$ 出发，用 FR 法极小化
+$f(x)=1+x_1-x_2+x_1^2+2x_2^2$。
+\end{exercise}
+有 $G=\operatorname{diag}(2,4)$、$b=(-1,1)^\T$，$g_0=(1,-1)^\T$，$d_0=(-1,1)^\T$。
+由 $d_0^\T Gd_0=6$ 得 $\alpha_0=1/3$，故 $x_1=(-1,1)^\T/3$，$g_1=(1,1)^\T/3$。
+由 $\beta_0=1/9$ 得 $d_1=(-4,-2)^\T/9$，$d_1^\T Gd_1=48/81$。
+于是 $\alpha_1=(2/9)/(48/81)=3/8$，$x_2=(-1/2,1/4)^\T$。
+此时 $g_2=0$，最小值为 $5/8$。
+
+\subsection{五组性质与子空间}\label{ch04-sec03-sub-krylov}
+\begin{definition}[克雷洛夫子空间]\label{ch04-sec03-def-krylov}
+\raggedright
+对矩阵 $G$ 和向量 $g_0$，记
+$\mathcal K_{i+1}(G,g_0)=\operatorname{span}\{g_0,Gg_0,\ldots,G^i g_0\}$。
+\end{definition}
+\begin{theorem}[正定二次函数上 FR 法的五组性质]\label{ch04-sec03-thm-five}
+设 $d_0=-g_0$，采用精确线搜索且无舍入误差。对终止前已构造的 $g_i,d_i$，有
+\begin{align}
+ d_i^\T Gd_j&=0 &&(j<i),\label{ch04-sec03-eq-five-conjugate}\\
+ g_i^\T g_j&=0 &&(j<i),\label{ch04-sec03-eq-five-gradient}\\
+ d_i^\T g_i&=-\|g_i\|_2^2,\label{ch04-sec03-eq-five-descent}\\
+ \operatorname{span}\{g_0,\ldots,g_i\}&=\mathcal K_{i+1}(G,g_0),\label{ch04-sec03-eq-five-grad-span}\\
+ \operatorname{span}\{d_0,\ldots,d_i\}&=\mathcal K_{i+1}(G,g_0).\label{ch04-sec03-eq-five-dir-span}
+\end{align}
+故该算法至多 $n$ 步到达精确解。
+\end{theorem}
+\begin{proof}
+$i=0$ 时由 $d_0=-g_0$ 成立。以下先证梯度正交，再证共轭。
+假设性质直到第 $i$ 步成立。对 $j<i$，用
+$g_{i+1}=g_i+\alpha_i Gd_i$ 以及 $g_j=-d_j+\beta_{j-1}d_{j-1}$（$j=0$ 只取 $-d_0$），有
+\[
+ g_{i+1}^\T g_j
+ =g_i^\T g_j+\alpha_i d_i^\T G(-d_j+\beta_{j-1}d_{j-1})=0.
+\]
+对 $j=i$，同样展开有
+$g_{i+1}^\T g_i=\|g_i\|_2^2-\alpha_i d_i^\T Gd_i=0$，
+其中用到了精确步长和 $g_i^\T d_i=-\|g_i\|_2^2$。
+再算
+\[
+ d_{i+1}^\T Gd_j
+ =-\frac{g_{i+1}^\T(g_{j+1}-g_j)}{\alpha_j}+\beta_i d_i^\T Gd_j .
+\]
+若 $j<i$，两项均为零。若 $j=i$，第一项是 $-\|g_{i+1}\|_2^2/\alpha_i$，
+第二项为 $\beta_i d_i^\T Gd_i=\|g_{i+1}\|_2^2/\alpha_i$，仍然相消。
+最后，由精确搜索的 $g_{i+1}^\T d_i=0$，
+直接用 $d_{i+1}=-g_{i+1}+\beta_i d_i$ 得第三组等式。
+若 $g_{i+1}=0$，算法在构造下一个方向之前终止。
+
+对两组子空间，方向递推及其反写说明 $\operatorname{span}\{d_0,\ldots,d_i\}$ 和
+$\operatorname{span}\{g_0,\ldots,g_i\}$ 相同。
+归纳时 $g_{i+1}=g_i+\alpha_i Gd_i\in\mathcal K_{i+2}$，得第一向包含。
+反过来，$G^{i+1}g_0$ 属于
+$G\mathcal K_{i+1}=\operatorname{span}\{Gd_0,\ldots,Gd_i\}$，
+而每个 $Gd_j=(g_{j+1}-g_j)/\alpha_j$ 均在新梯度张成的空间中。
+这给出反向包含。二次终止性由 \cref{ch04-sec03-thm-finite} 得出。
+\end{proof}
+\begin{remark}[子空间极小化]\label{ch04-sec03-rem-subspace}
+第 $i$ 步的点在 $x_0+\operatorname{span}\{d_0,\ldots,d_{i-1}\}$ 内，且 $g_i$ 与该方向空间正交。
+由于目标严格凸，$x_i$ 是这一仿射子空间上的极小点。
+课件比较收敛快慢时，最速下降的因子取决于 $\kappa(G)$，
+共轭梯度的经典多步界使用 $\sqrt{\kappa(G)}$：
+\begin{equation}\label{ch04-sec03-eq-cg-rate}
+ \|x_i-x^\ast\|_G\le 2\left(\frac{\sqrt{\kappa(G)}-1}{\sqrt{\kappa(G)}+1}\right)^i
+ \|x_0-x^\ast\|_G \qquad(i\ge1).
+\end{equation}
+教材式 (4.3.39) 将根号条件数因子写成每一步的误差比上界，首步已可能超过该值。
+例如 $G=\operatorname{diag}(1,4)$，$b=0$，$x_0=(1,1/4)^\T$，
+则 $g_0=(1,1)^\T$，$\alpha_0=2/5$，$x_1=(3/5,-3/20)^\T$，
+得到首步的 $G$ 范数误差比为 $3/5$，而书中所列单步因子为 $1/3$。
+复习时应使用多步界来理解条件数的平方根效应。
+\end{remark}
+多步界由子空间极小化得到。若 $e_0=x_0-x^\ast$，仿射子空间中的候选误差可写为
+$p(G)e_0$，其中 $p$ 的次数至多为 $i$ 且 $p(0)=1$。
+记 $m=\lambda_{\min}(G)$、$M=\lambda_{\max}(G)$，若 $M=m$ 则一步终止。
+当 $M>m$，取切比雪夫多项式 $T_i$ 并置
+$p(\lambda)=T_i((M+m-2\lambda)/(M-m))/T_i((M+m)/(M-m))$。
+分子在谱区间上绝对值不超过 $1$。令 $q=(\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$，
+分母等于 $(q^{-i}+q^i)/2$。因此候选误差的 $G$ 范数至多为 $2q^i\|e_0\|_G$，
+实际迭代点的误差至多为这个候选值。
+
+对非奇异的 $C$，令 $\widehat x=Cx$，方程变为
+$(C^{-\T}GC^{-1})\widehat x=C^{-\T}b$。在新变量中用共轭梯度法，
+最后按 $x=C^{-1}\widehat x$ 还原。若变换后的条件数显著变小，迭代可能更快，
+但须把构造及应用 $C$ 的代价算入。课堂介绍了这一预处理思想，未展开专门的预处理算法。
+
+\subsection{非二次情形与再开始}\label{ch04-sec03-sub-nonlinear}
+\begin{algorithm}[非线性 FR 共轭梯度法]\label{ch04-sec03-alg-fr-nonlinear}
+\textbf{输入} 可微目标函数及梯度、$x_0$、容限 $\varepsilon>0$、线搜索规则。
+\textbf{输出} 满足梯度容限的近似驻点。
+\begin{enumerate}
+ \item 计算 $g_0$，取 $d_0=-g_0$。每步先检查 $\|g_k\|_2\le\varepsilon$ 并在达到容限时停止。
+ \item 沿下降方向 $d_k$ 作线搜索得 $\alpha_k>0$，计算 $x_{k+1}=x_k+\alpha_kd_k$ 及 $g(x_{k+1})$。
+ \item 新梯度达到容限时停止，否则用 \cref{ch04-sec03-eq-fr,ch04-sec03-eq-direction} 产生下一方向。若方向失去下降性，按 \cref{ch04-sec03-alg-restart} 再开始。
+\end{enumerate}
+\end{algorithm}
+一般函数没有二次模型的显式步长和仿射梯度递推，也不保证有限步终止。由于只用梯度和向量内积，所需的矩阵计算和存储较少。
+精确线搜索使 $g_{k+1}^\T d_k=0$，因此新方向满足 $g_{k+1}^\T d_{k+1}=-\|g_{k+1}\|_2^2$。
+教材定理 4.3.9 在有界初始水平集、连续可微且下有界的假设下，写出精确搜索 FR 的结论：
+有限时最后一点为驻点，无限时任一聚点为驻点，节末还讨论线性收敛。
+课堂指出该证明使用了搜索方向收敛这一额外事实，原假设未交代充分，所以该证明不要求掌握。
+应用具体收敛结论时应核对所用版本的附加假设。
+
+\begin{proposition}[强 Wolfe 条件保证 FR 方向下降的一组参数]\label{ch04-sec03-prop-strong-wolfe}
+设每步采用强 Wolfe 条件，曲率参数 $0<c_2<1/2$，初始方向为 $-g_0$。则非驻点处 FR 递推方向满足
+\begin{equation}\label{ch04-sec03-eq-fr-descent}
+ -\frac1{1-c_2}\le \frac{g_k^\T d_k}{\|g_k\|_2^2}
+ \le-\frac{1-2c_2}{1-c_2}<0 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+记 $r_k=g_k^\T d_k/\|g_k\|_2^2$。FR 系数使
+$r_{k+1}=-1+g_{k+1}^\T d_k/\|g_k\|_2^2$，
+而强 Wolfe 曲率条件给 $\lvert r_{k+1}+1\rvert\le c_2\lvert r_k\rvert$。
+从 $r_0=-1$ 归纳：若 $|r_k|\le 1/(1-c_2)$，则
+$-1-c_2/(1-c_2)\le r_{k+1}\le -1+c_2/(1-c_2)$，即得所列界。
+这把课件中“用曲率限制额外项”的下降性分析写成了明确的参数条件。
+\end{proof}
+
+\begin{algorithm}[带再开始的非线性 FR 法]\label{ch04-sec03-alg-restart}
+\textbf{输入} $f,g,x_0$、容限 $\varepsilon>0$、周期 $p$（课件基本取 $n$）、正交性阈值 $\nu$（课件举 $\nu=0.1$）。
+\textbf{输出} 满足梯度容限的近似驻点。
+\begin{enumerate}
+ \item 初始或再开始时，以当前点作为新循环的起点，令循环步数 $\ell=0$，方向取 $-g$。
+ 若该点梯度达到容限，输出并停止。
+ \item 作线搜索并更新点，令 $\ell\leftarrow\ell+1$，求新梯度。达到容限时立即停止。
+ \item 若 $\ell=p$ 或 $g_{k+1}^\T g_k/\|g_{k+1}\|_2^2\ge\nu$，
+ 则以新点再开始。否则计算 FR 候选方向。
+ \item 若候选方向与新梯度内积非负，则以新点再开始，否则采用该候选并继续。
+\end{enumerate}
+\end{algorithm}
+\teacherdiff\enspace 课堂提醒，教材再开始后需重置循环步数，循环计数不等于累计迭代次数。
+课件上升检测写作 $g^\T d>0$，实现时同时重启等于零的情形以维持严格下降。
+大规模问题可采用小于维数的周期。
+课堂给出周期再开始的总体收敛思路：各周期的梯度步提供充分下降。
+局部模型接近正定二次模型时，$n$ 步二次收敛是适当正则条件下的周期结论，意思是按周期比较误差，并非每一步均二次收敛。
+
+
+
+\section{拟牛顿法}\label{ch04-sec04-quasi-newton}
+
+\subsection{割线条件、插值和迭代}\label{ch04-sec04-sub-secant}
+\begin{definition}[拟牛顿条件]\label{ch04-sec04-def-secant}
+记 $s_k=x_{k+1}-x_k=\alpha_kd_k$，$y_k=g_{k+1}-g_k$。
+用于近似 $G_{k+1}$ 的矩阵 $B_{k+1}$ 满足
+\begin{equation}\label{ch04-sec04-eq-secant}
+ B_{k+1}s_k=y_k .
+\end{equation}
+若 $H_{k+1}=B_{k+1}^{-1}$，等价地有 $H_{k+1}y_k=s_k$。这两个等式称为拟牛顿条件，也称割线条件。
+\end{definition}
+在 $x_{k+1}$ 附近，用梯度的一阶泰勒展开
+$g(x_k)\simeq g_{k+1}+G_{k+1}(x_k-x_{k+1})$，
+故 $G_{k+1}s_k\simeq y_k$。正定二次函数中等号严格成立。
+拟牛顿法把这一已经由两次梯度揭示的曲率信息固定下来。
+它在模型
+\[
+ m_{k+1}(x)=f(x_{k+1})+g_{k+1}^\T(x-x_{k+1})
+       +\tfrac12(x-x_{k+1})^\T B_{k+1}(x-x_{k+1})
+\]
+中保证 $m_{k+1}(x_{k+1})=f(x_{k+1})$、$\grad m_{k+1}(x_{k+1})=g_{k+1}$，
+且 $\grad m_{k+1}(x_k)=g_{k+1}-B_{k+1}s_k=g_k$。
+\begin{noteattention}
+插值条件对新点匹配函数值与梯度，对旧点匹配梯度。旧点函数值一般不必相同。
+用第 $k$ 步的 $B_k$ 构造方向，用第 $k$ 步获得的 $s_k,y_k$ 校正到 $B_{k+1}$。
+\end{noteattention}
+
+\begin{algorithm}[线搜索拟牛顿法]\label{ch04-sec04-alg-quasi}
+\textbf{输入} $f,g,x_0$，容限 $\varepsilon>0$，对称正定的 $B_0$（或 $H_0$），线搜索与矩阵校正规则。
+\textbf{输出} 满足梯度容限的近似驻点。
+\begin{enumerate}
+ \item 求 $g_k$。若 $\|g_k\|_2\le\varepsilon$，输出 $x_k$。
+ \item 解 $B_kd_k=-g_k$，若存的是逆近似则直接取 $d_k=-H_kg_k$。
+ \item 沿 $d_k$ 求 $\alpha_k>0$，更新 $x_{k+1}=x_k+\alpha_kd_k$，求新梯度。达到容限则停止。
+ \item 计算 $s_k,y_k$，以选定校正产生满足割线条件的 $B_{k+1}$ 或 $H_{k+1}$，转到下一次迭代。
+\end{enumerate}
+\end{algorithm}
+$B_0=I$ 或 $H_0=I$ 时，首步就是最速下降步。保持正定便保持下降性。
+课件比较了常规稠密计算：复用并校正矩阵分解，或直接保存逆近似并作秩二更新，
+单步主要矩阵运算可为 $O(n^2)$；经典牛顿法每步重新分解稠密海塞矩阵通常为 $O(n^3)$。
+比较的是相应矩阵运算，另有梯度评估和线搜索成本。课上介绍了拟牛顿法在合适条件下的超线性速度，详细理论属于教材星号 §4.5。
+
+\subsection{DFP 与 BFGS 校正}\label{ch04-sec04-sub-updates}
+省略单步下标，记 $s=s_k$，$y=y_k$，$c=s^\T y$，
+$H_+=H_{k+1}$，$B_+=B_{k+1}$。以下在 $c>0$ 且原近似正定的情形写更新式。
+\begin{definition}[DFP 逆近似校正与 BFGS 正向校正]\label{ch04-sec04-def-dfp-bfgs}
+DFP 直接修正逆近似，BFGS 的经典写法可直接修正正向近似：
+\begin{align}
+ H_+^{\rm DFP}&=H+\frac{ss^\T}{c}-\frac{Hyy^\T H}{y^\T Hy},\label{ch04-sec04-eq-dfp-h}\\
+ B_+^{\rm BFGS}&=B+\frac{yy^\T}{c}-\frac{Bss^\T B}{s^\T Bs}.\label{ch04-sec04-eq-bfgs-b}
+\end{align}
+\end{definition}
+\begin{proof}[课堂给出的秩二校正推导]
+假设 $H_+$ 由 $H$ 加两个对称秩一项。在这两个项中分别选方向 $s$、$Hy$，
+令 $H_+=H+a ss^\T+b(Hy)(Hy)^\T$。
+将等式右乘 $y$，得到
+$H_+y=a c s+(1+b\, y^\T Hy)Hy$。
+取 $a=1/c$、$b=-1/(y^\T Hy)$，即得 $H_+y=s$ 和 \cref{ch04-sec04-eq-dfp-h}。
+互换 $H,B$ 和 $s,y$，得到 \cref{ch04-sec04-eq-bfgs-b}，此式也称互补 DFP 校正。
+各改变量的秩至多为二，不要求恰为二。
+\end{proof}
+DFP 的名称来自戴维登、弗莱彻、鲍威尔。BFGS 来自布罗伊登、弗莱彻、戈德法布、尚诺。
+真正计算时应先辨认给的是 $B$ 还是 $H$，然后判断该用解方程还是矩阵乘法求方向。
+
+\begin{lemma}[逆的秩一校正]\label{ch04-sec04-lem-rank-one}
+设 $A$ 非奇异，$u,v\in\R^n$，且 $w=1+v^\T A^{-1}u\ne0$。
+则 $A+uv^\T$ 非奇异，并且
+\begin{equation}\label{ch04-sec04-eq-rank-one}
+ (A+uv^\T)^{-1}=A^{-1}-\frac{A^{-1}uv^\T A^{-1}}{1+v^\T A^{-1}u}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+令 $a=A^{-1}u$。分解 $A+uv^\T=A(I+a v^\T)$。
+有 $(I+a v^\T)(I-a v^\T/w)=I$，
+因为 $a v^\T$ 的系数为 $1-(1+v^\T a)/w=0$。
+这既验证了右端是一个逆，也证明了非奇异性。
+\end{proof}
+\begin{exercise}[教材习题 7 与条件核对]\label{ch04-sec04-exer-rank-one}
+课上要求证明舍尔曼--莫里森公式，按上面的因式分解或直接相乘均可。
+教材第 159 页题干的条件应读作 $1+v^\T A^{-1}u\ne0$。课件 4-4 末页已按该条件给出作业。
+\end{exercise}
+
+\begin{proposition}[BFGS 逆近似与 DFP 正向近似]\label{ch04-sec04-prop-dual-forms}
+\raggedright
+若 $H=B^{-1}$，令 $\rho=1/c$，则与
+\cref{ch04-sec04-eq-bfgs-b,ch04-sec04-eq-dfp-h} 分别互逆的更新为
+\begin{align}
+ H_+^{\rm BFGS}
+ &=(I-\rho s y^\T)H(I-\rho y s^\T)+\rho ss^\T,\label{ch04-sec04-eq-bfgs-h}\\
+ B_+^{\rm DFP}
+ &=(I-\rho y s^\T)B(I-\rho s y^\T)+\rho yy^\T.\label{ch04-sec04-eq-dfp-b}
+\end{align}
+\end{proposition}
+\begin{proof}[课件求逆步骤的展开]
+对 $B_+^{\rm BFGS}$ 先加 $\rho yy^\T$，再减 $uu^\T/t$，其中
+$u=Bs$、$t=s^\T Bs$。记 $b_0=y^\T Hy$。第一次用
+\cref{ch04-sec04-eq-rank-one} 得到中间逆矩阵
+$H_1=H-Hyy^\T H/(c+b_0)$。
+计算 $H_1u=s-cHy/(c+b_0)$、$t-u^\T H_1u=c^2/(c+b_0)>0$。
+第二次求逆得到 $H_+=H_1+(H_1u)(H_1u)^\T/(t-u^\T H_1u)$，整理为
+\[
+ H_+^{\rm BFGS}
+ =H-\frac{s(Hy)^\T+(Hy)s^\T}{c}
+   +\left(1+\frac{y^\T Hy}{c}\right)\frac{ss^\T}{c}.
+\]
+展开 \cref{ch04-sec04-eq-bfgs-h} 给出同一式。互换 $H,B$ 和 $s,y$ 得
+\cref{ch04-sec04-eq-dfp-b}。
+\end{proof}
+从乘积式直接验证 $H_+^{\rm BFGS}y=s$ 和 $B_+^{\rm DFP}s=y$，
+也可用来检查转置、符号和乘法次序。
+
+\subsection{正定性、曲率和 Broyden 族}\label{ch04-sec04-sub-positive}
+\begin{theorem}[DFP 和 BFGS 校正保持正定的条件]\label{ch04-sec04-thm-positive}
+若初始近似对称正定、$s,y\ne0$，则 DFP 和 BFGS 的相应更新保持正定，当且仅当 $s^\T y>0$。
+\end{theorem}
+\begin{proof}
+如果结果 $H_+$ 正定且满足割线条件，则 $y^\T H_+y=y^\T s>0$；
+用 $s^\T B_+s=s^\T y$ 也得到必要性。
+充分性先证 DFP 的逆更新。设 $H=LL^\T$，$\xi=L^\T z$，$\eta=L^\T y$。
+对 $z\ne0$，有
+\[
+ z^\T H_+z=\|\xi\|_2^2-\frac{(\xi^\T\eta)^2}{\|\eta\|_2^2}
+     +\frac{(z^\T s)^2}{s^\T y}.
+\]
+第一、二项合起来由柯西--施瓦茨不等式为非负，第三项也是非负。
+如果第一部分为零，则 $\xi=\lambda\eta$，因 $L$ 可逆且 $z\ne0$，有 $z=\lambda y$ 且 $\lambda\ne0$。
+此时 $z^\T s=\lambda y^\T s\ne0$，第三项严格正。
+于是 $H_+\succ0$。交换 $s,y$ 和 $H,B$ 可证明 BFGS 的正向更新；取逆保持正定，故另两种矩阵写法也成立。
+从任意正定初值出发，只要每步满足曲率条件，就可逐步保持正定。
+\end{proof}
+
+\begin{corollary}[正曲率的三种来源]\label{ch04-sec04-cor-curvature}
+正定二次函数取任意非零步，或一般光滑目标沿下降方向取正的精确内部步长、Wolfe 步长，都有 $s_k^\T y_k>0$。
+\end{corollary}
+\begin{proof}
+正定二次情形 $y_k=Gs_k$，直接给 $s_k^\T y_k=s_k^\T Gs_k>0$。
+设 $s_k=\alpha_kd_k$，$g_k^\T d_k<0$。
+精确搜索时 $g_{k+1}^\T d_k=0$，故 $s_k^\T y_k=-\alpha_k g_k^\T d_k>0$。
+Wolfe 曲率条件为 $g_{k+1}^\T d_k\ge c_2 g_k^\T d_k$，其中 $c_2<1$，从而
+\[
+ s_k^\T y_k\ge\alpha_k(c_2-1)g_k^\T d_k>0 .
+\]
+强 Wolfe 也蕴含这个下界。
+\end{proof}
+课堂用“方向下降、线搜索给出正曲率、更新保持正定、下一方向仍下降”串起四步。
+对正定二次目标，在精确线搜索及精确算术下，DFP 和 BFGS 产生共轭方向，故具备二次终止性。
+课堂仅给结论，说明该证明较长，未展开。
+
+\begin{definition}[Broyden 校正族]\label{ch04-sec04-def-broyden}
+令 $\omega=y/(y^\T s)-Bs/(s^\T Bs)$。对实参数 $\phi$，
+\begin{equation}\label{ch04-sec04-eq-broyden}
+ B_+^\phi=\phi B_+^{\rm DFP}+(1-\phi)B_+^{\rm BFGS}
+       =B_+^{\rm BFGS}+\phi(s^\T Bs)\omega\omega^\T .
+\end{equation}
+$\phi=0$ 为 BFGS，$\phi=1$ 为 DFP。
+\end{definition}
+\begin{proof}[秩一表示和正定性]
+展开 \cref{ch04-sec04-eq-dfp-b} 并减去 \cref{ch04-sec04-eq-bfgs-b}，
+得
+\[
+ B_+^{\rm DFP}-B_+^{\rm BFGS}
+ =\frac{t}{c^2}yy^\T-\frac{y(Bs)^\T+(Bs)y^\T}{c}
+    +\frac{(Bs)(Bs)^\T}{t}=t\omega\omega^\T ,
+\]
+其中 $t=s^\T Bs$。两端同乘 $s$ 时 $\omega^\T s=0$，所以拟牛顿条件保持。
+若 $B\succ0$ 且 $c>0$，$B_+^{\rm BFGS}\succ0$。当 $\phi\ge0$ 时加上半正定项，
+对任意 $z\ne0$，$z^\T B_+^\phi z=z^\T B_+^{\rm BFGS}z+\phi t(\omega^\T z)^2>0$。
+\end{proof}
+
+\subsection{课件的 BFGS 算例}\label{ch04-sec04-sub-bfgs-example}
+\begin{example}[课件例 4.4.3 的起点与校正]\label{ch04-sec04-ex-bfgs-case}
+设 $f(x)=(x_1-2)^4+(x_1-2)^2x_2^2+(x_2+1)^2$，
+$x_0=(1,1)^\T$，各项非负且同时为零时 $x^\ast=(2,-1)^\T$。
+课件起点取 $B_0=G(x_0)$，课堂指出通常可取 $I$，这样既节省二阶求导，又保证首步下降。
+以下核算课件初值下、采用精确步长的一步校正。令 $u=x_1-2$，则
+$g(x)=(4u^3+2ux_2^2,\,2u^2x_2+2(x_2+1))^\T$，
+$g_0=(-6,6)^\T$，$B_0=\left(\begin{smallmatrix}14&-4\\-4&4\end{smallmatrix}\right)$。
+解 $B_0d_0=-g_0$ 得 $d_0=(0,-3/2)^\T$。
+沿该方向 $x_1$ 分量固定为 $1$，目标在 $x_2=-1/2$ 取最小值，所以 $\alpha_0=1$。
+记新迭代点为 $x^{(1)}=(1,-1/2)^\T$，有
+\[
+ g_1=(-9/2,0)^\T,\quad s_0=(0,-3/2)^\T,\quad y_0=(3/2,-6)^\T,\quad
+ s_0^\T y_0=s_0^\T B_0s_0=9.
+\]
+代入 \cref{ch04-sec04-eq-bfgs-b}，得
+$B_1=\left(\begin{smallmatrix}41/4&-1\\-1&4\end{smallmatrix}\right)$。
+课件还报出该例由相同起点出发约用 BFGS 10 步、DFP 12 步、牛顿法 6 到 7 步。
+这些是该例的演示结果，复习时用来区分迭代次数与单步成本。
+\end{example}
+
+\section{本章复习}\label{ch04-sec05-review}
+
+\subsection{本章小结}\label{ch04-sec05-sub-summary}
+对正定二次函数，纯牛顿法直接解一个线性方程组，一步到达极小点。
+共轭梯度法用向量递推在至多 $n$ 步求解，最速下降一般要迭代多步。
+一般非线性函数中，牛顿方向的下降性要由曲率保证，共轭梯度要检查方向或再开始，
+拟牛顿法则由线搜索和校正互相配合维持近似矩阵正定。
+
+\subsection{必记结论与公式表}\label{ch04-sec05-sub-formulas}
+\begin{table}[htbp]
+\centering
+\caption{四种方法的手算起点与验算条件}\label{ch04-tab-review}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+方法 & 第一步和关键公式 & 手算核对 \\
+\midrule
+最速下降 & $d_k=-g_k$，二次步长见 \cref{ch04-sec01-eq-steepest-step} & 精确搜索下相邻梯度正交 \\
+牛顿 & $G_kd_k=-g_k$，纯牛顿取 $\alpha_k=1$ & 检查正定性和方向，正定二次一步终止 \\
+共轭梯度 & $d_0=-g_0$，$\beta_k=\|g_{k+1}\|_2^2/\|g_k\|_2^2$ & 旧系数乘旧方向，方向共轭、梯度正交 \\
+拟牛顿 & $B_kd_k=-g_k$ 或 $d_k=-H_kg_k$，$B_{k+1}s_k=y_k$ & 先辨矩阵类型，再验证 $s_k^\T y_k>0$ 与割线条件 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{易错点与常见误区}\label{ch04-sec05-sub-traps}
+\begin{enumerate}
+ \item 梯度为零只给出驻点。判断极小还要看二阶条件或凸性；若有负曲率即可继续下降。
+ \item 写二次标准形时保留 $\tfrac12$，$x_ix_j$ 项由两个对称矩阵元共同产生。使用 $-b^\T x$ 时，线性项系数的符号要反过来。
+ \item 正定二次等式的分数保留到最后。精确步长取整会破坏正交性，甚至改变表面上的终止步数。
+ \item 共轭是 $d_i^\T Gd_j=0$，梯度的正交是 $g_i^\T g_j=0$。“二次终止”指二次目标上的有限步性质，与误差的“二次收敛”是两个概念。
+ \item 先算 $g_{k+1}$ 再算 $\beta_k$。非二次情形直接重算梯度，不能使用 $g_{k+1}=g_k+\alpha_kGd_k$。
+ \item 割线方程匹配 $B_{k+1}$ 与 $(s_k,y_k)$。DFP、BFGS 均有正向与逆向两种写法，交叉检查 $B_+s=y$ 或 $H_+y=s$。
+\end{enumerate}
+
+\subsection{术语表}\label{ch04-sec05-sub-terms}
+\begin{table}[htbp]
+\centering
+\caption{术语对照}\label{ch04-tab-terms}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+中文术语 & 英文术语 \\
+\midrule
+最速下降、阻尼牛顿 & steepest descent, damped Newton method \\
+海塞矩阵、负曲率 & Hessian, negative curvature \\
+共轭方向、共轭梯度 & conjugate direction, conjugate gradient \\
+克雷洛夫子空间、预处理、再开始 & Krylov subspace, preconditioning, restart \\
+拟牛顿条件、秩二校正 & secant condition, rank-two update \\
+二次终止、超线性收敛 & quadratic termination, superlinear convergence \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{教材与课程材料对应}\label{ch04-sec06-sources}
+\noindent\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+本章位置 & 教材、PPT & 课堂及板书 \\
+\midrule
+\cref{ch04-sec01-steepest} & 教材 §4.1，第 126--128 页；4-1 第 1--13 张 & 11 月 17 日后半，手写第 44--45 页 \\
+\cref{ch04-sec02-newton} & 教材 §4.2，第 128--133 页；4-2 第 1--14 张；习题 1 & 11 月 20 日两段，手写第 46--47 页 \\
+\cref{ch04-sec03-cg} & 教材 §4.3，第 133--144 页；4-3 第 1--23 张，批注 PDF 第 1--30 页；习题 5 & 11 月 20 日后半至 27 日上半，手写第 48--50 页及课件插页 \\
+\cref{ch04-sec04-quasi-newton} & 教材 §4.4，第 145--152 页；4-4 第 1--19 张，批注 PDF 第 1--23 页；习题 7 & 11 月 27 日两段，12 月 4 日作业回顾 \\
+\bottomrule
+\end{tabularx}
+
+\sourcehint{教材 §4.5 第 153 页起为未讲的星号节。教材的软件调用示例未见本章课件或课堂讲解，按课程范围留作自读。考试要求据 12 月 11 日板书与逐字转写。}
+
