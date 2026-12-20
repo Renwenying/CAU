@@ -1,9 +1,9 @@
 \chapter{数值分析与科学计算引论}\label{ch01-introduction}
 
 \subsection*{本章导读}
-同一个数学问题可以用不同的算式或递推式求解。计算机只保留有限位数字，
-所以数学上等价的两种写法可能给出精度相差很大的结果。本章先建立衡量结果精度的办法，
-再用几个课堂算例研究怎样设计计算过程。
+用同一把尺量一件小物体和一条跑道，读数都可能差半毫米。这两次测量一样精确吗？
+如果用读数去算面积，误差也只有半毫米吗？如果再把两个很接近的测量结果相减，差值还能信几位？
+这三个问题分别指向\textbf{怎样比较精度、怎样估计运算误差、怎样选择稳定的计算方法}。
 
 \begin{keyidea}{知识地图}
 {\centering\input{figures/error-flow.tex}\par}
@@ -18,52 +18,89 @@
 随后进入插值问题。9 月 24 日开场回看了误差估计作业和短区间积分的两种改写。
 误差估计题集中整理在\cref{ch01-sec03-accuracy}，短区间积分见\cref{ch01-sec04-ex-arctan}。
 
-\section{数值分析研究什么}\label{ch01-sec01-subject}
+\section{为什么要学习数值分析}\label{ch01-sec01-subject}
 
-\subsection{从数学问题到可执行的计算方法}\label{ch01-sec01-sub-computing}
-建模把实际问题转成数学问题。数值分析研究怎样用计算机求解这些问题，
-并说明所得结果何时可信、计算需要多少工作。即使已经知道解存在且唯一，
-仍需选择可以在有限精度和有限时间内计算的方法。
-数值分析属于计算数学，涉及数值方法、理论和软件实现。
-课件给出的科学计算流程为「实际问题—数学模型—数值计算方法—程序设计—上机计算结果」。
-检验结果后，还可以回到前面的环节修正模型或计算过程。
+\subsection{四类典型问题与传统解法的局限}\label{ch01-sec01-sub-computing}
+微积分、线性代数和常微分方程告诉我们怎样描述问题、判断解的性质。
+要把问题交给计算机，还需回答两个问题。用哪些有限步骤求出近似解？怎样知道它已经足够准确？
 
-\begin{example}[课程导论中的求解问题]\label{ch01-sec01-ex-motivation}
+\begin{example}[方程求根与线性方程组]\label{ch01-sec01-ex-motivation}
+\textnormal{\bfseries 方程求根。} 课件给出的两个方程为
+\[
+ x^5-3x+7=0,\qquad \econst^{-x}-\cos\frac{\pi x}{3}=0.
+\]
+代数基本定理保证第一个方程在复数域中按重数计有五个根，却没有直接给出各根的数值。
+超越方程一般可能无解、有有限个解或有无穷多个解。求根时还要说明求哪个范围内的根、精确到什么程度。
+
+\textnormal{\bfseries 解线性方程组。} 将 \(n\) 个方程写成
+\[
+ \begin{cases}
+ a_{11}x_1+a_{12}x_2+\cdots+a_{1n}x_n=b_1,\\
+ \qquad\vdots\\
+ a_{n1}x_1+a_{n2}x_2+\cdots+a_{nn}x_n=b_n
+ \end{cases}
+ \quad\Longleftrightarrow\quad Ax=b.
+\]
+\(b=0\) 时为齐次方程组，至少有零解。\(b\ne0\) 时为非齐次方程组，可能无解、有唯一解或有无穷多解。
+若 \(D=\det A\ne0\)，用 \(b\) 替换 \(A\) 的第 \(j\) 列得 \(A_j\)，令 \(D_j=\det A_j\)。
+克莱默法则给出唯一解 \(x_j=D_j/D\)，\(j=1,\ldots,n\)。这个公式能否用来做大规模计算？
+\end{example}
+
+\begin{example}[按排列展开计算克莱默法则的代价]\label{ch01-sec01-ex-cramer}
+一个 \(n\) 阶行列式有 \(n!\) 个排列项。每项由 \(n\) 个数相乘，需要 \(n-1\) 次乘法。
+分母算一次，再算 \(n\) 个分子，单是这些乘积就需要
+\[
+ N=(n+1)n!(n-1)
+\]
+次乘法，此外还有求和与 \(n\) 次除法。取 \(n=20\)，按每秒 \(10^{12}\) 次乘法换算，
+\[
+ N=21\cdot20!\cdot19\approx9.71\times10^{20},\qquad
+ \frac{N}{10^{12}\cdot60\cdot60\cdot24\cdot365}\approx30.8\ \text{年}.
+\]
+这里逐项展开行列式才有阶乘级的代价。改变计算方法，就能改变运算量。
+\end{example}
+\sourcehint{课件 1-1 第 12–13 张。第 13 张所列年数与给定计算速度不符，以上按题设重算。}
+
+\begin{example}[定积分与常微分方程初值问题]\label{ch01-sec01-ex-integral-ode}
+\textnormal{\bfseries 定积分。} 若 \(f\) 在 \([a,b]\) 上连续，且 \(F'=f\)，则
+\(\int_a^b f(x)\diff x=F(b)-F(a)\)。实际求值会遇到三种困难。
 \begin{enumerate}
-  \item \textnormal{\bfseries 方程求根。} 课堂举了高次代数方程 \(x^5-3x+7=0\)
-    和超越方程 \(\econst^{-x}-\cos(\pi x/3)=0\)。
-    复数域中，若按重数计，多项式的根数等于次数。超越方程的解可能没有、有限或无穷多。
-    数值求根需要把寻找根的过程转成可执行的计算。
-  \item \textnormal{\bfseries 线性方程组。} 对 \(Ax=b\)，\(b=0\) 时称为齐次方程组，
-    齐次方程组必有零解。\(b\neq0\) 时称为非齐次方程组，可能有唯一解、无解或无穷多解。
-    若 \(A\) 为方阵且 \(\det A\neq0\)，
-    克莱默法则给出 \(x_j=\det(A_j)/\det(A)\)，其中 \(A_j\) 是用 \(b\) 替换第 \(j\) 列得到的矩阵。
-  \item \textnormal{\bfseries 定积分。} 若已知原函数 \(F\)，可用牛顿–莱布尼茨公式 \(F(b)-F(a)\)。
-    对 \(\sin(x^2)\)、\(\sin x/x\) 等课上提到的被积函数，原函数不便表示。
-    有时原函数存在初等表达式，但式子很复杂。若只有若干测量点上的函数值，也可用这些数据近似求积。
-  \item \textnormal{\bfseries 常微分方程初值问题。} 由 \(y'=f(x,y)\) 与 \(y(x_0)=y_0\) 求未知函数 \(y\)。
-    例如由 \(y'=2x\) 积分得到 \(y=x^2+C\)，再由 \(y(0)=0\) 得 \(C=0\)。
-    对解析解难求的问题，可根据初值逐步近似求出所需位置的函数值。
+ \item \(\sin(x^2)\)、\(\sin x/x\) 的原函数不能用有限个初等函数表示。
+ \item 有时能写出原函数，计算却不方便。例如对 \(f(x)=x^2\sqrt{2x^2+3}\)，令
+ \(s=\sqrt{2x^2+3}\)，课件给出的一个原函数是
+ \[
+ F(x)=\frac{x^3s}{4}+\frac{3xs}{16}
+       -\frac{9}{16\sqrt2}\ln(\sqrt2\,x+s).
+ \]
+ \item 如果只给出一组测量值 \((x_i,y_i)\)，其中 \(y_i=f(x_i)\)，连函数的完整表达式都未必知道。
 \end{enumerate}
+这时可以考虑直接用若干函数值近似积分。
+
+\textnormal{\bfseries 常微分方程。} 初值问题 \(y'=f(x,y),\ y(x_0)=y_0\) 的未知量是函数 \(y(x)\)。
+例如 \(y'=2x,\ y(0)=0\)，由 \(\diff y=2x\diff x\) 积分得 \(y=x^2+C\)，代入初值得 \(C=0\)。
+对 \(y'=1-2xy,\ y(0)=0\) 或 \(y'=2x^y,\ y(0)=0\)，求值就没有这样直接。
+后一个式子在起点涉及 \(0^0\)，使用前还需说明右端在起点的定义。
+数值解法的目标是从初值出发，逐步得到所需各点上的近似函数值。
 \end{example}
 
-\begin{example}[按定义展开的克莱默法则有多贵]\label{ch01-sec01-ex-cramer}
-求 \(n\) 阶非奇异方程组的全部分量，需要计算 \(n+1\) 个 \(n\) 阶行列式。
-按排列展开，每个行列式有 \(n!\) 个乘积，每个乘积需要 \(n-1\) 次乘法，
-所以仅这些乘积就需要 \((n+1)n!(n-1)\) 次乘法，另外还有求和及 \(n\) 次除法。
-当 \(n=20\) 时，乘法约为 \(9.71\times10^{20}\) 次。
-按课件设定的每秒 \(10^{12}\) 次乘法换算，仅乘法就约需 \(31\) 年。
-这个估计针对按定义展开的计算方式。
-\end{example}
+\subsection{研究对象与有效算法}\label{ch01-sec01-sub-criteria}
+\begin{definition}[数值分析]\label{ch01-sec01-def-analysis}
+数值分析是计算数学的主要组成部分，研究用计算机求解数学问题的数值方法、相应理论及软件实现。
+\end{definition}
+沿章首知识地图看，建模把实际问题转化为数学问题，计算数学侧重从数学模型到数值结果的过程。
+检验结果若不符合实际，应回到相应环节检查数据、模型、方法或程序。
 
-\subsection{怎样评价一种数值方法}\label{ch01-sec01-sub-criteria}
-课堂提出三个基本要求，即\textbf{理论正确、可以实现、计算足够快}。
-课件进一步从四个方面评价方法。首先是\textbf{可实现性}，计算步骤可以用计算机可执行的运算表示。
-其次是\textbf{理论保证}，包括误差、近似过程的收敛性和对扰动的稳定性。
-再次是\textbf{计算复杂性}，既要考虑时间，也要考虑存储空间。
-最后用\textbf{数值试验}检查方法在实际数据上的表现。
-课堂用乘除次数作粗略的代价比较，并指出加法次数、存储及实现方式也会影响实际开销。
-迭代次数少的方法，每次迭代也可能花费更多。遇到理论结论暂不完整的方法，数值试验可提供实际表现的证据。
+\begin{keyidea}{老师强调的三个要求}
+\textbf{理论正确、计算机上可实现、运算足够快。}
+例如克莱默法则给出了正确的公式，但\cref{ch01-sec01-ex-cramer}中的逐项展开很快就超出可接受的时间。
+\end{keyidea}
+课件从四方面说明怎样评价方法。
+\begin{enumerate}
+ \item \textbf{可实现性。} 把求解过程分解为机器能够执行的算术、比较与逻辑运算。一个存在性证明未必告诉我们如何计算。
+ \item \textbf{理论保证。} 说明近似过程是否收敛、误差能否达到要求、扰动在运算中是否受到控制。
+ \item \textbf{计算复杂性。} 时间复杂性衡量计算工作量，空间复杂性衡量存储需求。课堂常粗略比较乘除次数，实际开销还受加减、存取和实现方式影响。迭代次数少，每次迭代的工作量却可能更大。
+ \item \textbf{数值试验。} 用不同数据检验精度和耗时。对理论尚不完整的启发式方法，试验能提供其实际表现的证据，不能由有限次试验推出对所有输入都成立的结论。
+\end{enumerate}
 
 \section{误差的来源与度量}\label{ch01-sec02-errors}
 
@@ -81,7 +118,31 @@
 数值分析从给定的数学问题和输入出发，主要研究计算中的截断误差和舍入误差。
 误差分析有时只能给出一个界。这个界越紧，越能说明所得近似值的精度。
 
-\subsection{绝对误差与相对误差}\label{ch01-sec02-sub-measures}
+\subsection{小扰动与病态问题}\label{ch01-sec02-sub-conditioning}
+
+\begin{definition}[病态问题]\label{ch01-sec02-def-conditioning}
+一个数值问题如果对输入的微小相对扰动非常敏感，输出可能有很大的相对变化，
+就称为\textbf{病态问题}。性态描述的是输入到解的对应关系。
+\end{definition}
+
+\begin{example}[课件中的线性方程组扰动]\label{ch01-sec02-ex-sensitive-system}
+课件在同一个系数矩阵下改变了第二个方程的右端。把两个方程组统一写成
+\[
+  u+v=2,\qquad u+0.9999v=c.
+\]
+两式相减得 \(v=(2-c)/0.0001\)。当 \(c=1.9999\) 时，\((u,v)=(1,1)\)；
+当 \(c=2.0001\) 时，\((u,v)=(3,-1)\)。
+右端这一分量的相对变化为 \(0.0002/1.9999\approx0.01\%\)。
+若用无穷范数比较两组解，解的相对变化为 \(2/1=200\%\)。
+分母 \(0.0001\) 说明了原因。第二个方程几乎重复第一个方程，右端差值每改变一单位，\(v\) 就反向改变一万单位。
+这种敏感性在精确运算中也会出现。到线性方程组直接法一章，再用条件数定量研究这一现象。
+\end{example}
+
+\sourcehint{课件 1-2 第 8–12 张。第 9 张的 \(0.0002=0.02\%\) 是差值本身的百分数写法。相对变化还要除以原值 \(1.9999\)。}
+课件随后用层层转述观测彗星的通知作比喻。每次转述只改动一点，最后的消息却可能相差很远。
+分析计算误差也要同时问清最初差了多少、每一步又怎样改变这个差异。
+
+\subsection{绝对误差与绝对误差限}\label{ch01-sec02-sub-measures}
 
 \begin{definition}[绝对误差与绝对误差限]\label{ch01-sec02-def-absolute}
 记准确值为 \(x\)，其近似值为 \(x^\ast\)。课堂和教材取
@@ -100,72 +161,102 @@
 同一个近似值可以给出多个误差限。绝对误差和它的限与原量具有相同单位。
 \end{noteattention}
 
-\begin{definition}[相对误差与相对误差限]\label{ch01-sec02-def-relative}
-若 \(x\neq0\)，以 \(e_r(x^\ast)=e(x^\ast)/x\) 表示\textbf{相对误差}。
-\(|e_r(x^\ast)|\) 的非负上界称为\textbf{相对误差限}。两者都是无量纲量，
-可写成百分数。
-\end{definition}
-
-真值未知时，课堂按近似值估计
-\begin{equation}\label{ch01-sec02-eq-relative-practical}
-  e_r(x^\ast)\approx \frac{e(x^\ast)}{x^\ast},\qquad
-  \varepsilon_r(x^\ast)\approx
-  \frac{\varepsilon(x^\ast)}{|x^\ast|}.
-\end{equation}
-这要求 \(x^\ast\neq 0\)，且误差与 \(|x^\ast|\) 相比足够小。确实，令
-\(t=e(x^\ast)/x^\ast\)，由 \(x=x^\ast(1-t)\) 得
-\[
-  e_r(x^\ast)-t=\frac{t^2}{1-t}.
-\]
-若要求真值分母下的严格界，且 \(|x^\ast|>\varepsilon(x^\ast)\)，则
-\[
-  |e_r(x^\ast)|\leq \frac{\varepsilon(x^\ast)}
-  {|x^\ast|-\varepsilon(x^\ast)}.
-\]
-当区间包含零时，应先检查相对误差是否适用。
-
-\begin{example}[相同的绝对误差限]\label{ch01-sec02-ex-ruler}
-课堂比较 \(5.63\,\mathrm{cm}\) 与 \(100\,\mathrm m\) 的测量值，均用
-\(0.5\,\mathrm{mm}\) 作绝对误差限。按近似值作分母，分别得到
-\(0.05/5.63\approx0.89\%\) 与 \(0.0005/100=0.0005\%\)。
-尽管绝对误差限相同，后一结果的相对误差限小得多。
+\begin{example}[从误差限读出真值范围]\label{ch01-sec02-ex-length}
+测得长度为 \(5\,\mathrm m\)，绝对误差限为 \(0.01\,\mathrm m\)，只能断定真值在
+\([4.99,5.01]\,\mathrm m\) 内。若真值恰为 \(5.006\,\mathrm m\)，则误差为
+\(-0.006\,\mathrm m\)，误差的绝对值为 \(0.006\,\mathrm m\)。
+\(0.01\,\mathrm m\) 和 \(0.02\,\mathrm m\) 都是误差限，前者给出的区间更窄。
 \end{example}
 
-\subsection{小扰动与病态问题}\label{ch01-sec02-sub-conditioning}
+\subsection{相对误差与相对误差限}\label{ch01-sec02-sub-relative}
+同是 \(0.5\,\mathrm{mm}\) 的误差限，对几厘米的物体和百米跑道意味着什么？
+把误差除以所测量本身的大小，就能在不同尺度下比较精度。
 
-\begin{definition}[病态问题]\label{ch01-sec02-def-conditioning}
-一个数值问题如果对输入的微小相对扰动非常敏感，输出可能有很大的相对变化，
-就称为\textbf{病态问题}。性态描述的是输入到解的对应关系。
+\begin{definition}[相对误差与相对误差限]\label{ch01-sec02-def-relative}
+设 \(x\ne0\)。近似值的\textbf{相对误差}为
+\[
+ e_r(x^\ast)=\frac{e(x^\ast)}{x}=\frac{x^\ast-x}{x}.
+\]
+能使 \(|e_r(x^\ast)|\le\varepsilon_r(x^\ast)\) 成立的非负上界称为\textbf{相对误差限}。
+相对误差有正负，比较大小时看绝对值。相对误差及其限均无量纲。
 \end{definition}
 
-\begin{example}[课件中的线性方程组扰动]\label{ch01-sec02-ex-sensitive-system}
-课件在同一个系数矩阵下改变了第二个方程的右端。写成
+\begin{proposition}[只知道近似值和绝对误差限时的严格界]\label{ch01-sec02-prop-relative}
+设 \(|x^\ast-x|\le\varepsilon\)。若 \(|x^\ast|>\varepsilon\)，则真值一定非零，且
+\begin{equation}\label{ch01-sec02-eq-relative-bound}
+ |e_r(x^\ast)|\le \frac{\varepsilon}{|x^\ast|-\varepsilon}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+分子已有上界，分母需要的是\textbf{正的下界}。由 \(x^\ast=x+e(x^\ast)\) 及三角不等式，
 \[
-  u+v=2,\qquad u+0.9999v=c.
+ |x^\ast|\le |x|+|e(x^\ast)|\le |x|+\varepsilon
+ \quad\Longrightarrow\quad |x|\ge |x^\ast|-\varepsilon>0.
 \]
-两式相减得 \(v=(2-c)/0.0001\)。当 \(c=1.9999\) 时，\((u,v)=(1,1)\)；
-当 \(c=2.0001\) 时，\((u,v)=(3,-1)\)。
-右端这一分量的相对变化为 \(0.0002/1.9999\approx0.01\%\)。
-若用无穷范数比较两组解，解的相对变化为 \(2/1=200\%\)。
-这种敏感性在精确运算中也会出现。到线性方程组直接法一章，再用条件数定量研究这一现象。
+取倒数时不等号反向，故
+\[
+ \frac{|e(x^\ast)|}{|x|}\le\frac{\varepsilon}{|x|}
+ \le\frac{\varepsilon}{|x^\ast|-\varepsilon}.
+\]
+取允许区间中离零最近的端点 \(x=x^\ast-\operatorname{sgn}(x^\ast)\varepsilon\)，
+分子恰为 \(\varepsilon\)，分母恰为 \(|x^\ast|-\varepsilon\)，等号可以达到。
+\end{proof}
+
+\textbf{课堂计算为什么又用 \(x^\ast\) 作分母？}
+设 \(x^\ast\ne0\)，记 \(t=e(x^\ast)/x^\ast\)，\(\rho=\varepsilon/|x^\ast|<1\)。
+由 \(x=x^\ast(1-t)\) 得
+\[
+ e_r(x^\ast)=\frac{t}{1-t}=t+\frac{t^2}{1-t},\qquad
+ \left|e_r(x^\ast)-t\right|\le\frac{\rho^2}{1-\rho}.
+\]
+当 \(\rho\) 很小时，替换分母带来的差异是二阶小量。课件的实用写法为
+\begin{equation}\label{ch01-sec02-eq-relative-practical}
+ e_r(x^\ast)\approx\frac{e(x^\ast)}{x^\ast},\qquad
+ \varepsilon_r(x^\ast)\approx \frac{\varepsilon}{|x^\ast|}=\rho .
+\end{equation}
+这里 \(\rho\) 严格控制的是 \(|t|\)。真值作分母时，\cref{ch01-sec02-eq-relative-bound}给出的是
+\(\rho/(1-\rho)\)，两数相差 \(\rho^2/(1-\rho)\)。
+
+\begin{noteattention}
+以 \(5\pm0.01\) 为例，近似分母给出 \(0.01/5=0.2\%\)，真值若为 \(4.99\)，
+实际相对误差的绝对值为 \(0.01/4.99>0.2\%\)。所以小一点的估计值未必是可靠的上界。
+若 \(|x^\ast|\le\varepsilon\)，允许区间包含零。真值为零时相对误差无定义；
+若 \(x^\ast\ne0\) 且真值可任意接近零，就没有统一的有限相对误差界。
+\end{noteattention}
+
+\begin{example}[相同的绝对误差限]\label{ch01-sec02-ex-ruler}
+课堂比较 \(5.63\,\mathrm{cm}\) 与 \(100\,\mathrm m\) 的测量值。统一单位后，
+\(0.5\,\mathrm{mm}=0.05\,\mathrm{cm}=0.0005\,\mathrm m\)。按近似值作分母，
+\[
+ \rho_1=\frac{0.05}{5.63}\approx0.89\%,\qquad
+ \rho_2=\frac{0.0005}{100}=0.0005\%.
+\]
+同一绝对误差限占跑道长度的比例小得多，因此后者的相对精度保证更好。
 \end{example}
 
 \section{有效数字与运算误差估计}\label{ch01-sec03-accuracy}
 
 \subsection{如何数有效数字}\label{ch01-sec03-sub-digits}
 
-\begin{definition}[有效数字]\label{ch01-sec03-def-digits}
-设非零近似值 \(x^\ast\) 的首个非零数字位于 \(10^m\) 位。
-如果 \(|x^\ast-x|\leq \tfrac12\,10^{m-n+1}\)，则 \(x^\ast\) 至少有 \(n\) 位有效数字。
-实际判断时，从首个非零数字数到所确定的精确位，
-报告由已知误差或误差限能保证的最多位数。
+把 \(\pi=3.14159265\ldots\) 舍入到百分位得 \(3.14\)。百分位的一个单位是 \(0.01\)，
+相邻两个候选数相隔 \(0.01\)。舍入到最近的一个，最远只相差间距的一半，即 \(0.005\)。
+因此单凭舍入方式，就能确定 \(3.14\) 精确到百分位。从百分位的 \(4\) 向左数到首个非零数字 \(3\)，共三位。
+
+\begin{definition}[有效数字与精确到某位]\label{ch01-sec03-def-digits}
+若近似值 \(x^\ast\) 的误差绝对值不超过某一位的\textbf{半个单位}，就说它精确到该位。
+从这一位向左数到 \(x^\ast\) 的第一位非零数字，两端都计入，共有 \(n\) 位，
+就说 \(x^\ast\) 至少有 \(n\) 位有效数字。
 \end{definition}
 
-四舍五入到 \(10^j\) 位时，误差不超过这一位的半个单位
-\(\tfrac12\,10^j\)。已知绝对误差限时，从近似值已有的位数中
-找满足要求的最小半单位，再从该位数到首个非零数字。
-近似值开头用于占位的零不计入，有意义的末尾零要保留。
-已知为准确数时，误差为零，因而可以给出任意多位有效数字。
+\textbf{先定末位，再数位数。} 若给出的误差限并非恰好是半个单位，就把它向上放到能盖住它的最小半单位，
+不能向下舍入。例如 \(0.005<0.02585\le0.05\)，只能据此保证十分位。
+若非零近似值的首位在 \(10^m\) 位，往右移 \(n-1\) 位便到 \(10^{m-n+1}\) 位，故判据为
+\begin{equation}\label{ch01-sec03-eq-half-unit}
+ |x^\ast-x|\le \tfrac12\,10^{m-n+1}.
+\end{equation}
+开头用于占位的零不计入，中间的零要计入，末尾表明精度的零也要计入。
+例如 \(0.037856\) 的首位在 \(10^{-2}\) 位，末位在 \(10^{-6}\) 位，计五位。
+准确数的误差为零，任意一位的半单位条件都满足，因而可认为有无穷多位有效数字。
 
 \begin{example}[\(\pi\) 的近似值]\label{ch01-sec03-ex-pi}\leavevmode\par\nobreak
 \begin{center}
@@ -189,69 +280,101 @@
 两者的实际误差绝对值都是 \(0.00028\)。只按所报告的舍入位置，绝对误差限分别可取
 \(0.005\) 与 \(0.0005\)，相应能保证三位和四位有效数字。
 \(4.270\) 的末尾零表明保留到了千分位。若已知真值，按实际误差判断，两种写法的数值精度相同。
-课堂顺带复习把
-\(187.9325,\ 0.03785551,\ 8.000033,\ 2.7182818\)
-写为五位有效数字，结果分别为
-\(187.93,\ 0.037856,\ 8.0000,\ 2.7183\)。
-\end{example}
 
-\begin{proposition}[有效位数与误差限]\label{ch01-sec03-prop-digits-bound}
-设 \(x^\ast\) 已知至少有 \(n\) 位有效数字，首位的数量级为 \(m\)。
-相应的绝对误差限可取
-\(\tfrac12\,10^{m-n+1}\)。若 \(x^\ast\) 的首个非零数字为 \(a_1\)，
-则以近似值为分母的相对误差限可取
-\(\tfrac1{2a_1}10^{1-n}\)。
-\end{proposition}
-\begin{proof}
-先用\cref{ch01-sec03-def-digits}给出的半单位作上界，
-再用 \(|x^\ast|\geq a_1\,10^m\) 作分母下界。
-\end{proof}
-\sourcehint{依据课堂对有效位数与误差限的比较，参照第 6 版第 5–6 页整理。}
-课件说「有效数字越多，误差越小」。在上述判据中，固定首位数量级 \(m\)，
-增加有效位数会缩小能保证的绝对误差上界。比较不同数量级的近似数时，应结合相对误差；
-仅凭有效位数无法确定两个数的实际绝对误差大小。
-
-\subsection{用微分估计误差}\label{ch01-sec03-sub-differential}
-
-\begin{proposition}[一阶误差传播]\label{ch01-sec03-prop-differential}
-设 \(y=f(x_1,\ldots,x_m)\)，\(y^\ast=f(x_1^\ast,\ldots,x_m^\ast)\)，
-记 \(e_i=x_i^\ast-x_i\) 和 \(e=(e_1,\ldots,e_m)\)。若 \(f\) 在近似输入点可微，则
-\begin{equation}\label{ch01-sec03-eq-differential}
-  e(y^\ast)=\sum_{i=1}^{m} \partial_i f(x^\ast)e_i+o(\|e\|).
-\end{equation}
-若 \(|e_i|\leq\varepsilon_i\)，课堂的一阶绝对误差限估计为
-\begin{equation}\label{ch01-sec03-eq-limits}
-  \varepsilon(y^\ast)\approx
-  \sum_{i=1}^m|\partial_i f(x^\ast)|\,\varepsilon_i.
-\end{equation}
-课件单列的二元情形可展开为
+课堂还复习了四舍五入到五位有效数字的写法。下式用箭头左侧的数作输入，右侧保留五位。
 \[
  \begin{aligned}
- e(y^\ast)&\approx
- \partial_1f(x_1^\ast,x_2^\ast)e_1+
- \partial_2f(x_1^\ast,x_2^\ast)e_2,\\
- \varepsilon(y^\ast)&\approx
- |\partial_1f(x_1^\ast,x_2^\ast)|\varepsilon_1+
- |\partial_2f(x_1^\ast,x_2^\ast)|\varepsilon_2.
+ 187.9325&\longrightarrow187.93,&
+ 0.03785551&\longrightarrow0.037856,\\
+ 8.000033&\longrightarrow8.0000,&
+ 2.7182818&\longrightarrow2.7183.
  \end{aligned}
 \]
-当 \(y^\ast\neq0\) 且输出误差较小时，再除以 \(|y^\ast|\) 得相对误差限估计。
-在一元情形 \(y=f(x)\) 中，若 \(x^\ast\) 和 \(f(x^\ast)\) 均非零，且输入、输出相对误差都小，则
+例如 \(0.03785551\) 从 \(3\) 数起，第五位是 \(5\)，下一位为 \(5\) 且其后还有非零数字，故进一位。
+\(8.0000\) 末尾四个零都表示所保留的精度。
+\end{example}
+
+\begin{theorem}[有效位数与相对误差限]\label{ch01-sec03-prop-digits-bound}
+设 \(x^\ast\ne0\) 的第一位非零数字为 \(a_1\)，所在位是 \(10^m\)。
+沿用教材的实用分母，令 \(\rho\) 为 \(|e(x^\ast)|/|x^\ast|\) 的上界。
+\begin{enumerate}
+ \item 已知至少有 \(n\) 位有效数字，则可取
+ \(\displaystyle \varepsilon=\tfrac12\,10^{m-n+1},\quad \rho=\frac{10^{1-n}}{2a_1}\)。
+ \item 反过来，若已知 \(\displaystyle \rho\le\frac{10^{1-n}}{2(a_1+1)}\)，
+ 则至少有 \(n\) 位有效数字。
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+把 \(x^\ast\) 写成 \(\pm(a_1.a_2a_3\cdots)\times10^m\)，则
 \[
- e_r(y^\ast)\approx \frac{x^\ast f'(x^\ast)}{f(x^\ast)}e_r(x^\ast),\qquad
- \varepsilon_r(y^\ast)\approx
- \left|\frac{x^\ast f'(x^\ast)}{f(x^\ast)}\right|\varepsilon_r(x^\ast).
+ a_1\,10^m\le|x^\ast|<(a_1+1)10^m.
+\]
+从位数估计相对误差时要除以 \(|x^\ast|\)，故用左侧的下界。由\cref{ch01-sec03-eq-half-unit}，
+\[
+ \frac{|e(x^\ast)|}{|x^\ast|}\le
+ \frac{\tfrac12\,10^{m-n+1}}{a_1\,10^m}=\frac{10^{1-n}}{2a_1}.
+\]
+从相对误差限反推位数时要乘以 \(|x^\ast|\)，故用右侧的上界。
+\[
+ |e(x^\ast)|\le |x^\ast|\rho
+ \le (a_1+1)10^m\frac{10^{1-n}}{2(a_1+1)}
+ =\tfrac12\,10^{m-n+1}.
+\]
+最后再按半单位判据数位数。这也解释了为什么两个方向的分母不同。
+\end{proof}
+\sourcehint{第 6 版书页 5–6，定理 1.1。若题目指定真值作分母，需按\cref{ch01-sec02-prop-relative}换算。}
+
+\begin{keyidea}{怎样理解「有效数字越多，误差越小」}
+固定首位数量级 \(m\)，每多保证一位，半单位给出的绝对误差限就缩小为原来的十分之一。
+首位数字 \(a_1\) 不变时，上述相对误差限也缩小为十分之一。
+这比较的是精度保证。数量级不同，不能只按位数给实际绝对误差排序。
+即使数值相同，\(4.27\) 与 \(4.270\) 也可以传递不同的精度信息。
+\end{keyidea}
+
+\subsection{用微分估计运算误差}\label{ch01-sec03-sub-differential}
+输入有误差，代入公式后会怎样？这里先假定代入后的算术运算精确，只追踪输入误差。
+对每个量沿用\textbf{近似值减真值}的约定。记
+\[
+ e_x=x^\ast-x,\quad |e_x|\le\varepsilon_x,\qquad
+ r_x=e_r(x^\ast)=\frac{e_x}{x},\quad \rho_x=\frac{\varepsilon_x}{|x^\ast|}.
+\]
+\(r_x\) 只在 \(x\ne0\) 时定义，\(\rho_x\) 要求 \(x^\ast\ne0\)。其他变量采用对应下标。
+下文用 \(\widehat\varepsilon_y,\widehat\rho_y\) 记一阶估计中选取的绝对、相对误差限，
+帽号提醒我们尚未把高阶余项计入。\textbf{要作严格保证，就必须控制余项和分母。}
+
+\begin{proposition}[一元函数的误差估计]\label{ch01-sec03-prop-univariate}
+设 \(y=f(x),\ y^\ast=f(x^\ast)\)，\(f\) 在 \(x^\ast\) 处可微。输入误差足够小时，
+\[
+ e_y\approx f'(x^\ast)e_x,\qquad
+ \widehat\varepsilon_y=|f'(x^\ast)|\varepsilon_x .
+\]
+若 \(x,x^\ast,y,y^\ast\) 均非零且输入、输出相对误差都小，则
+\[
+ r_y\approx \frac{x^\ast f'(x^\ast)}{f(x^\ast)}r_x,\qquad
+ \widehat\rho_y=\left|\frac{x^\ast f'(x^\ast)}{f(x^\ast)}\right|\rho_x .
 \]
 \end{proposition}
 \begin{proof}
-在近似点 \(x^\ast\) 展开 \(f(x)=f(x^\ast-e)\)，
-用 \(f(x^\ast)\) 减去展开式，再对线性部分取绝对值并应用三角不等式。
-一元情形中，若区间内二阶导数存在且由 \(M\) 控制，
-泰勒余项的绝对值另由 \(M\varepsilon_1^2/2\) 控制。
-二元情形的线性部分有两个偏导项，多元情形对全部分量求和。
-一元相对误差式把 \(e(y^\ast)\approx f'(x^\ast)e(x^\ast)\) 除以 \(f(x^\ast)\)，
-再用 \(e(x^\ast)\approx x^\ast e_r(x^\ast)\) 得到。
+由 \(x=x^\ast-e_x\)，在可计算的点 \(x^\ast\) 展开，
+\[
+ f(x)=f(x^\ast-e_x)=f(x^\ast)-f'(x^\ast)e_x+o(|e_x|).
+\]
+两边用 \(f(x^\ast)\) 去减，得到 \(e_y=f'(x^\ast)e_x+o(|e_x|)\)。
+线性项满足 \(|f'(x^\ast)e_x|\le|f'(x^\ast)|\varepsilon_x\)。
+求相对误差时，先换用近似分母，再乘除 \(x^\ast\)，
+\[
+ \frac{e_y}{y}\approx \frac{f'(x^\ast)e_x}{f(x^\ast)}
+ =\frac{x^\ast f'(x^\ast)}{f(x^\ast)}\frac{e_x}{x^\ast}
+ \approx\frac{x^\ast f'(x^\ast)}{f(x^\ast)}r_x.
+\]
+对系数取绝对值并用 \(|e_x|/|x^\ast|\le\rho_x\)，便得到相对误差限估计。
 \end{proof}
+若 \(f\) 在输入区间上二阶连续可导，且 \(|f''|\le M\)，泰勒公式给出某个介于真值与近似值之间的 \(\xi\)，使
+\[
+ e_y=f'(x^\ast)e_x-\tfrac12 f''(\xi)e_x^2,\qquad
+ |e_y|\le |f'(x^\ast)|\varepsilon_x+\tfrac12M\varepsilon_x^2.
+\]
+若 \(f'(x^\ast)=0\)，一阶估计为零也不能断言没有误差，此时尤其要看余项。
 
 \begin{example}[由边长估计正方形面积的误差]\label{ch01-sec03-ex-square}
 课堂取边长近似值 \(x^\ast=5.13\,\mathrm{cm}\)，绝对误差限
@@ -260,80 +383,292 @@
 \[
  \varepsilon(S^\ast)\approx 2(5.13)(0.05)=0.513\,\mathrm{cm}^2.
 \]
-若把二次项也计入，利用 \((x^\ast-e)^2\) 展开，可取严格上界
-\(0.513+0.05^2=0.5155\,\mathrm{cm}^2\)。
+为什么是边长误差的 \(2x^\ast\) 倍？直接作差，
+\[
+ S^\ast-S=(x^\ast+x)(x^\ast-x)=(2x^\ast-e_x)e_x=2x^\ast e_x-e_x^2 .
+\]
+只取线性项得到先前的估计。把二次项也计入，就得到严格界
+\[
+ |S^\ast-S|\le (0.513+0.05^2)\,\mathrm{cm}^2=0.5155\,\mathrm{cm}^2 .
+\]
+相对误差的一阶放大系数为 \(x^\ast(2x^\ast)/(x^\ast)^2=2\)。
+因此，面积的相对误差限约为边长的两倍，即 \(\widehat\rho_S=2(0.05/5.13)\approx1.95\%\)。
 \end{example}
+
+\begin{proposition}[二元函数的误差估计]\label{ch01-sec03-prop-bivariate}
+设 \(y=f(x_1,x_2)\)，在近似点 \(X^\ast=(x_1^\ast,x_2^\ast)\) 可微，
+\(y^\ast=f(X^\ast)\)。记 \(e_i=x_i^\ast-x_i,\ |e_i|\le\varepsilon_i\)，且
+\[
+ A_1=\frac{\partial f}{\partial x_1}(x_1^\ast,x_2^\ast),\qquad
+ A_2=\frac{\partial f}{\partial x_2}(x_1^\ast,x_2^\ast).
+\]
+对小扰动有
+\[
+ e_y\approx A_1e_1+A_2e_2,\qquad
+ \widehat\varepsilon_y=|A_1|\varepsilon_1+|A_2|\varepsilon_2 .
+\]
+若 \(y,y^\ast\ne0\) 且输出相对误差小，则
+\[
+ r_y\approx\frac{A_1e_1+A_2e_2}{y^\ast},\qquad
+ \widehat\rho_y=\frac{|A_1|\varepsilon_1+|A_2|\varepsilon_2}{|y^\ast|}.
+\]
+\end{proposition}
+\begin{proof}
+求 \(A_1\) 时固定 \(x_2\)，只对 \(x_1\) 求导，求 \(A_2\) 时固定 \(x_1\)，只对 \(x_2\) 求导。
+两次都是先求导，再代入同一组近似值。由全微分公式，
+\[
+ f(x_1^\ast-e_1,x_2^\ast-e_2)=y^\ast-A_1e_1-A_2e_2+o\bigl(\sqrt{e_1^2+e_2^2}\bigr).
+\]
+用 \(y^\ast\) 减去上式，取线性部分。实际误差可能相消，求上界时不能预先假定相消，
+\[
+ |A_1e_1+A_2e_2|\le|A_1||e_1|+|A_2||e_2|
+ \le |A_1|\varepsilon_1+|A_2|\varepsilon_2 .
+\]
+带符号误差除以 \(y^\ast\)，上界除以 \(|y^\ast|\)，分别得到两条相对误差估计式。
+\end{proof}
+
+\begin{proposition}[多元函数的一阶误差传播]\label{ch01-sec03-prop-differential}
+设 \(X=(x_1,\ldots,x_m)\)，\(X^\ast=(x_1^\ast,\ldots,x_m^\ast)\)，
+\(y=f(X),\ y^\ast=f(X^\ast)\)，\(f\) 在 \(X^\ast\) 可微。令
+\[
+ e=X^\ast-X,\quad e_i=x_i^\ast-x_i,\quad |e_i|\le\varepsilon_i,\quad
+ A_i=\frac{\partial f}{\partial x_i}(x_1^\ast,\ldots,x_m^\ast)
+ \quad(1\le i\le m).
+\]
+当 \(e\to0\) 时，
+\begin{equation}\label{ch01-sec03-eq-differential}
+ e_y=\sum_{i=1}^m A_i e_i+o(\|e\|).
+\end{equation}
+保留一阶项，并在 \(y,y^\ast\ne0\) 且输出相对误差小时换用近似分母，得
+\begin{equation}\label{ch01-sec03-eq-limits}
+ \begin{aligned}
+ e_y&\approx\sum_{i=1}^m A_i e_i,&
+ \widehat\varepsilon_y&=\sum_{i=1}^m |A_i|\varepsilon_i,\\
+ r_y&\approx\sum_{i=1}^m \frac{A_i}{y^\ast}e_i,&
+ \widehat\rho_y&=\frac{\sum_{i=1}^m|A_i|\varepsilon_i}{|y^\ast|}.
+ \end{aligned}
+\end{equation}
+若各 \(x_i,x_i^\ast\ne0\)，且输入相对误差也小，令 \(r_i=e_i/x_i,\ \rho_i=\varepsilon_i/|x_i^\ast|\)，则
+\[
+ r_y\approx\sum_{i=1}^m\frac{x_i^\ast A_i}{y^\ast}r_i,\qquad
+ \widehat\rho_y=\sum_{i=1}^m\left|\frac{x_i^\ast A_i}{y^\ast}\right|\rho_i .
+\]
+\end{proposition}
+\begin{proof}
+按可微的定义，\(f(X^\ast+h)=f(X^\ast)+\sum_{i=1}^m A_i h_i+R(h)\)，
+其中 \(R(h)/\|h\|\to0\)。取 \(h=-e\)，则
+\[
+ y=y^\ast-\sum_{i=1}^m A_i e_i+R(-e),\qquad
+ y^\ast-y=\sum_{i=1}^m A_i e_i-R(-e).
+\]
+负号不改变余项的阶，这就得到\cref{ch01-sec03-eq-differential}。
+对线性部分逐项应用三角不等式，
+\[
+ \left|\sum_{i=1}^m A_i e_i\right|
+ \le\sum_{i=1}^m|A_i|\,|e_i|\le \sum_{i=1}^m|A_i|\varepsilon_i .
+\]
+上式只控制线性项，完整误差还要加上 \(|R(-e)|\) 的界。
+再用 \(e_y/y\approx e_y/y^\ast\) 得\cref{ch01-sec03-eq-limits}第二行。
+将其中每一项写成
+\(\frac{A_i e_i}{y^\ast}=\frac{x_i^\ast A_i}{y^\ast}\frac{e_i}{x_i^\ast}\)，
+用 \(e_i/x_i^\ast\approx r_i\) 估计带符号量，用 \(|e_i/x_i^\ast|\le\rho_i\) 估计其大小，即得最后两式。
+\end{proof}
+\sourcehint{课件 1-2 第 29–34 张，9 月 17 日全微分讲解。余项及分母条件按第 6 版书页 4–7 补明。}
 
 \subsection{加减乘除的误差}\label{ch01-sec03-sub-operations}
 
-\begin{proposition}[和差的绝对误差]\label{ch01-sec03-prop-sum}
-令 \(u=x\pm y\)，\(u^\ast=x^\ast\pm y^\ast\)。则
+课件 1-2 第 35–46 张为了简写省去了星号。这里保留星号，以辨认真值和近似值。
+设 \(x^\ast=x+e_x,\ y^\ast=y+e_y\)，\(|e_x|\le\varepsilon_x,\ |e_y|\le\varepsilon_y\)。
+对每种运算，以 \(u\) 表示准确结果，\(u^\ast\) 表示把近似输入代入同一个算式所得的结果。
+先求 \(e_u=u^\ast-u\)，再求误差限，最后讨论相对误差。
+
+\begin{proposition}[加法]\label{ch01-sec03-prop-sum}
+令 \(u=x+y,\ u^\ast=x^\ast+y^\ast\)。绝对误差及可取的严格误差限为
 \begin{equation}\label{ch01-sec03-eq-sum}
- e(u^\ast)=e(x^\ast)\pm e(y^\ast),\qquad
- |e(u^\ast)|\leq\varepsilon(x^\ast)+\varepsilon(y^\ast).
+ e_u=e_x+e_y,\qquad \varepsilon_u=\varepsilon_x+\varepsilon_y .
 \end{equation}
-若 \(u^\ast\neq0\)，则以近似值为分母的相对误差绝对值可用
-\((\varepsilon(x^\ast)+\varepsilon(y^\ast))/|u^\ast|\) 控制。
-\end{proposition}
-\begin{proof}
-从 \(u^\ast-u=(x^\ast-x)\pm(y^\ast-y)\) 出发，对右端取绝对值后应用三角不等式。
-\end{proof}
-
-\begin{proposition}[积与商的误差估计]\label{ch01-sec03-prop-product-quotient}
-设 \(x^\ast,y^\ast\) 是非零近似值，分别记
-\(\delta_x=e(x^\ast)/x^\ast,\ \delta_y=e(y^\ast)/y^\ast\)。
-当分母远离零且输入误差较小时，积与商的相对误差以输出近似值为分母，
-一阶量分别为 \(\delta_x+\delta_y\) 和 \(\delta_x-\delta_y\)。
-两者的相对误差限均可用输入的相对误差限之和作一阶估计。
-写 \(e_x=e(x^\ast)\)、\(e_y=e(y^\ast)\)，带符号的绝对误差一阶估计为
+当 \(u,u^\ast\ne0\) 且输出相对误差小时，
 \[
-  e(x^\ast y^\ast)\approx y^\ast e_x+x^\ast e_y,\qquad
-  e(x^\ast/y^\ast)\approx \frac{e_x}{y^\ast}-\frac{x^\ast e_y}{(y^\ast)^2}.
+ r_u=\frac{e_x+e_y}{x+y}\approx\frac{e_x+e_y}{x^\ast+y^\ast},\qquad
+ \widehat\rho_u=\frac{\varepsilon_x+\varepsilon_y}{|x^\ast+y^\ast|}.
 \]
-相应的绝对误差限估计是
-\begin{align}
-  \varepsilon(x^\ast y^\ast)&\approx
-   |y^\ast|\varepsilon(x^\ast)+|x^\ast|\varepsilon(y^\ast),
-   \label{ch01-sec03-eq-product}\\
-  \varepsilon(x^\ast/y^\ast)&\approx
-   \frac{\varepsilon(x^\ast)}{|y^\ast|}
-   +\frac{|x^\ast|\,\varepsilon(y^\ast)}{|y^\ast|^2}.
-   \label{ch01-sec03-eq-quotient}
-\end{align}
 \end{proposition}
 \begin{proof}
-积由 \(xy=x^\ast y^\ast(1-\delta_x)(1-\delta_y)\) 给出。
-把积误差除以 \(x^\ast y^\ast\)，得
-\(\delta_x+\delta_y-\delta_x\delta_y\)。
-商由 \(x/y=(x^\ast/y^\ast)(1-\delta_x)/(1-\delta_y)\) 给出。
-把商误差除以 \(x^\ast/y^\ast\)，得
-\((\delta_x-\delta_y)/(1-\delta_y)\)。保留一阶项，再用三角不等式，
-即得相对误差限的估计。乘回相应输出近似值的绝对值，得到\cref{ch01-sec03-eq-product,ch01-sec03-eq-quotient}。
+展开得 \((x^\ast+y^\ast)-(x+y)=(x^\ast-x)+(y^\ast-y)\)。
+所以 \(|e_u|=|e_x+e_y|\le |e_x|+|e_y|\le\varepsilon_x+\varepsilon_y\)。
+除以 \(u\) 得真实相对误差。改用 \(u^\ast\) 估计时，绝对误差限除以 \(|u^\ast|\)。
+若 \(|x^\ast+y^\ast|>\varepsilon_x+\varepsilon_y\)，由\cref{ch01-sec02-prop-relative}可得严格界
+\[
+ |r_u|\le\frac{\varepsilon_x+\varepsilon_y}
+ {|x^\ast+y^\ast|-(\varepsilon_x+\varepsilon_y)} .
+\]
 \end{proof}
-\sourcehint{课堂给出积与商的结论并留出自行推导。这里补齐推导，保留一阶近似的条件。}
 
+\begin{proposition}[减法]\label{ch01-sec03-prop-difference}
+令 \(u=x-y,\ u^\ast=x^\ast-y^\ast\)。绝对误差及可取的严格误差限为
+\begin{equation}\label{ch01-sec03-eq-difference}
+ e_u=e_x-e_y,\qquad \varepsilon_u=\varepsilon_x+\varepsilon_y .
+\end{equation}
+当 \(u,u^\ast\ne0\) 且输出相对误差小时，
+\[
+ r_u=\frac{e_x-e_y}{x-y}\approx\frac{e_x-e_y}{x^\ast-y^\ast},\qquad
+ \widehat\rho_u=\frac{\varepsilon_x+\varepsilon_y}{|x^\ast-y^\ast|}.
+\]
+\end{proposition}
+\begin{proof}
+展开得 \((x^\ast-y^\ast)-(x-y)=(x^\ast-x)-(y^\ast-y)\)。
+所以 \(|e_u|=|e_x-e_y|\le|e_x|+|e_y|\le\varepsilon_x+\varepsilon_y\)。
+特别地，取 \(e_x=\varepsilon_x,\ e_y=-\varepsilon_y\) 时，差的误差正好等于两限之和。
+把误差除以真差值 \(x-y\) 得 \(r_u\)，再以计算出的差值作近似分母便得到估计式。
+若 \(|x^\ast-y^\ast|>\varepsilon_x+\varepsilon_y\)，则
+\[
+ |r_u|\le\frac{\varepsilon_x+\varepsilon_y}
+ {|x^\ast-y^\ast|-(\varepsilon_x+\varepsilon_y)} .
+\]
+\end{proof}
+两数相减时，分子仍由两输入限之和控制，分母却可能很小。
+当 \(|x^\ast-y^\ast|\le\varepsilon_x+\varepsilon_y\) 时，给定的两个区间有交集，
+仅凭这些数据甚至无法排除真差值为零的可能。
+
+\begin{proposition}[乘法]\label{ch01-sec03-prop-product-quotient}
+令 \(u=xy,\ u^\ast=x^\ast y^\ast\)。绝对误差的精确式和一阶估计为
+\[
+ e_u=y^\ast e_x+x^\ast e_y-e_x e_y\approx y^\ast e_x+x^\ast e_y .
+\]
+一阶绝对误差限与计入乘积项后的严格界分别为
+\begin{equation}\label{ch01-sec03-eq-product}
+ \widehat\varepsilon_u=|y^\ast|\varepsilon_x+|x^\ast|\varepsilon_y,\qquad
+ |e_u|\le\widehat\varepsilon_u+\varepsilon_x\varepsilon_y .
+\end{equation}
+若两输入真值及近似值都非零，且相对误差小，则
+\[
+ r_u=r_x+r_y+r_xr_y\approx r_x+r_y,\qquad
+ \widehat\rho_u=\rho_x+\rho_y .
+\]
+\end{proposition}
+\begin{proof}
+代入 \(x=x^\ast-e_x,\ y=y^\ast-e_y\)，有
+\[
+ xy=x^\ast y^\ast-y^\ast e_x-x^\ast e_y+e_xe_y .
+\]
+用 \(x^\ast y^\ast\) 减去这个乘积，最后一项变为 \(-e_xe_y\)。逐项取绝对值即得严格界。
+若改从真值出发，用 \(x^\ast=x(1+r_x),\ y^\ast=y(1+r_y)\)，则
+\[
+ r_u=\frac{x^\ast y^\ast}{xy}-1=(1+r_x)(1+r_y)-1=r_x+r_y+r_xr_y.
+\]
+这里交叉项为正，因为展开的基点已经换成真值。仅保留一阶项，误差限的计算为
+\[
+ \frac{\widehat\varepsilon_u}{|x^\ast y^\ast|}
+ =\frac{|y^\ast|\varepsilon_x+|x^\ast|\varepsilon_y}{|x^\ast y^\ast|}
+ =\rho_x+\rho_y .
+\]
+若已知真值分母下的严格界 \(|r_x|\le R_x,\ |r_y|\le R_y\)，则由精确式得
+\(\displaystyle |r_u|\le R_x+R_y+R_xR_y\)。
+\end{proof}
+
+\begin{proposition}[除法]\label{ch01-sec03-prop-division}
+令 \(u=x/y,\ u^\ast=x^\ast/y^\ast\)，其中 \(y,y^\ast\ne0\)。
+当 \(\varepsilon_y/|y^\ast|\) 很小时，
+\[
+ e_u=\frac{y^\ast e_x-x^\ast e_y}{y^\ast(y^\ast-e_y)}
+ \approx\frac{e_x}{y^\ast}-\frac{x^\ast e_y}{(y^\ast)^2}.
+\]
+一阶绝对误差限为
+\begin{equation}\label{ch01-sec03-eq-quotient}
+ \widehat\varepsilon_u=
+ \frac{\varepsilon_x}{|y^\ast|}+
+ \frac{|x^\ast|\varepsilon_y}{|y^\ast|^2}.
+\end{equation}
+若 \(x,x^\ast\ne0\) 且两输入相对误差小，则
+\[
+ r_u=\frac{r_x-r_y}{1+r_y}\approx r_x-r_y,\qquad
+ \widehat\rho_u=\rho_x+\rho_y .
+\]
+\end{proposition}
+\begin{proof}
+先通分，把误差留在原来的位置上，
+\[
+ \frac{x^\ast}{y^\ast}-\frac{x^\ast-e_x}{y^\ast-e_y}
+ =\frac{x^\ast(y^\ast-e_y)-y^\ast(x^\ast-e_x)}
+        {y^\ast(y^\ast-e_y)}
+ =\frac{y^\ast e_x-x^\ast e_y}{y^\ast(y^\ast-e_y)}.
+\]
+分子已经是误差的一次式，分母用 \((y^\ast)^2\) 代替即得一阶式。
+要保留严格性，若 \(|y^\ast|>\varepsilon_y\)，就用 \(|y^\ast-e_y|\ge |y^\ast|-\varepsilon_y>0\)，得到
+\[
+ |e_u|\le\frac{|y^\ast|\varepsilon_x+|x^\ast|\varepsilon_y}
+ {|y^\ast|(|y^\ast|-\varepsilon_y)} .
+\]
+再从相对误差定义出发，
+\[
+ r_u=\frac{x^\ast/y^\ast}{x/y}-1=\frac{1+r_x}{1+r_y}-1
+ =\frac{r_x-r_y}{1+r_y}.
+\]
+取一阶项得 \(r_x-r_y\)。一阶误差限则为
+\[
+ \frac{\widehat\varepsilon_u}{|x^\ast/y^\ast|}
+ =\left(\frac{\varepsilon_x}{|y^\ast|}
+ +\frac{|x^\ast|\varepsilon_y}{|y^\ast|^2}\right)
+ \frac{|y^\ast|}{|x^\ast|}=\rho_x+\rho_y .
+\]
+若 \(|r_x|\le R_x,\ |r_y|\le R_y<1\)，则 \(|1+r_y|\ge1-R_y\)，故严格界为
+\(\displaystyle |r_u|\le(R_x+R_y)/(1-R_y)\)。
+\end{proof}
+
+\begin{keyidea}{课堂填空辨析}
+和、差的\textbf{误差}分别为误差的和、差，二者的\textbf{绝对误差限}均可取输入限之和。
+积、商的\textbf{相对误差}一阶近似分别为相对误差的和、差，
+二者的\textbf{一阶相对误差限}均取输入相对误差限之和。
+\end{keyidea}
+\sourcehint{课件 1-2 第 35–46 张、9 月 17 日课堂及手写第 5 页。按课堂给出的结论补全推导，严格界另列。}
+
+\Needspace{14\baselineskip}
+\subsection{从输入精度到结果的有效数字}\label{ch01-sec03-sub-applications}
 
 \begin{example}[由三个近似输入计算 \(p=a+bc\)]\label{ch01-sec03-ex-composite-error}
 已知 \(a^\ast=2.31,\ b^\ast=1.93,\ c^\ast=2.24\)，均有三位有效数字。
-每个输入的绝对误差限可取 \(0.005\)。直接代入得到
-\(p^\ast=2.31+1.93\times2.24=6.6332\)。由三个偏导数 \(1,c,b\)，
+\textnormal{\bfseries 第一步，确定输入误差限并计算近似值。}
+三个数的首位都在个位，第三位都在百分位，所以
 \[
- \varepsilon(p^\ast)\approx 0.005(1+2.24+1.93)=0.02585,\qquad
- \varepsilon_r(p^\ast)\approx\frac{0.02585}{6.6332}\approx0.39\%.
+ \varepsilon_a=\varepsilon_b=\varepsilon_c=\tfrac12\times10^{-2}=0.005,\qquad
+ p^\ast=2.31+1.93\times2.24=2.31+4.3232=6.6332 .
 \]
-把一阶估计与半单位比较，有 \(0.005<0.02585<0.05\)。
-若要严格判定，可再把乘积的二阶误差项加上，得到上界
-\(0.02585+0.005^2=0.025875<0.05\)。而当三个真值均比各自近似值大 \(0.005\) 时，
-误差绝对值达到 \(0.025875>0.005\)。因此依据题设，能保证两位有效数字。
+
+\textnormal{\bfseries 第二步，先算积，再算和。}
+积 \(bc\) 的一阶绝对误差限是 \(2.24(0.005)+1.93(0.005)=0.02085\)。
+再加上 \(a\) 的误差限，得到
+\[
+ \widehat\varepsilon_p=0.005+0.02085=0.02585,\qquad
+ \widehat\rho_p=\frac{0.02585}{6.6332}\approx0.39\%.
+\]
+也可用全微分核对。\(p=a+bc\) 分别对 \(a,b,c\) 求偏导得 \(1,c,b\)，
+在近似点代入即得 \(0.005(1+2.24+1.93)=0.02585\)。
+
+\textnormal{\bfseries 第三步，比较相邻两个半单位。}
+因 \(0.005<0.02585\le0.05\)，一阶估计指向十分位。从十分位向左数到个位，共两位。
+
+\textnormal{\bfseries 严格核验。} 由\cref{ch01-sec03-eq-product}，计入乘积的二次项后，
+\[
+ |e_p|\le0.02585+0.005^2=0.025875<0.05 .
+\]
+要说明三位没有保证，还要找到一种允许的误差使百分位条件失败。
+取三个真值均比各自近似值大 \(0.005\)，则
+\(p-p^\ast=0.005(1+2.24+1.93)+0.005^2=0.025875>0.005\)。
+因此 \(p^\ast=6.6332\) 能保证两位有效数字。这里保留计算值，以免再次舍入引入新的误差。
 \end{example}
 
 \begin{example}[综合应用的作答格式]\label{ch01-sec03-ex-cosine}
 9 月 22 日讲评的历年题以 \(u=\cos y/x\) 为例。
 录音可确认 \(x^\ast=1.30\)，\(\varepsilon_x=0.005\)，\(y^\ast=0.871\)，本题计算器设为弧度制。
 先算 \(u^\ast=\cos(0.871)/1.30\approx0.495432\)，再对 \(x,y\) 分别取偏导，
+\[
+ \frac{\partial u}{\partial x}(x,y)=-\frac{\cos y}{x^2},\qquad
+ \frac{\partial u}{\partial y}(x,y)=-\frac{\sin y}{x}.
+\]
+在 \((1.30,0.871)\) 处代入，取系数绝对值后分别乘输入误差限，
 得到
 \[
- \varepsilon(u^\ast)\approx
+ \widehat\varepsilon_u=
  \frac{|\cos(0.871)|}{1.30^2}(0.005)
  +\frac{|\sin(0.871)|}{1.30}\,\varepsilon_y
  \approx 0.001906+0.588441\,\varepsilon_y.
@@ -353,12 +688,12 @@
 \[
   \ln x^\ast-\ln x=\ln(1+\delta)\approx\delta.
 \]
-若 \(n\) 为正整数且 \(x\neq0\)，则 \(x^n\) 的带符号相对误差为
+若 \(n\) 为固定的正整数且 \(x\neq0\)，则 \(x^n\) 的带符号相对误差为
 \((1+\delta)^n-1\approx n\delta\)。题给 \(\delta=2\%\) 时，一阶结果为 \(2n\%\)。若 \(2\%\) 是输入相对误差的上界，
 则 \((1.02)^n-1\) 可用作严格的相对误差限。
-课件的第 3 和第 4 题分别应用半单位判据和\cref{ch01-sec03-eq-limits}。
+第 3 题用半单位判据确定有效位数。第 4 题先由各个输入的有效位数求出误差限，再按\cref{ch01-sec03-eq-limits}估计函数值误差。
 \end{exercise}
-\sourcehint{课件 1-2 末页、第 6 版书页 16–17、9 月 22 日习题布置及 9 月 24 日开场讲评。}
+\sourcehint{课件 1-2 末页与教材第 16–17 页。题号与作答要求据 9 月 22 日和 24 日课堂记录。}
 
 \section{浮点运算、稳定性与计算设计}\label{ch01-sec04-stability}
 
@@ -382,6 +717,13 @@
 阶码范围有限，还可能发生溢出。
 乘除要对运算结果舍入。加减时先把两数调整到较大的阶码，再对尾数求和或差，
 并规范化、舍入结果。若两个量相差很大，较小量的全部有效数字可能移出保留范围。
+例如，以下用四位十进制尾数说明对阶的影响，
+\[
+ 0.1000\times10^{10}+0.1000\times10^1
+ =(0.1000+0.0000000001)\times10^{10}
+ \longrightarrow 0.1000\times10^{10}.
+\]
+真实的和比原来的大数多 \(1\)，存回四位尾数后却与原来的大数相同。
 
 \begin{definition}[数值稳定性]\label{ch01-sec04-def-stability}
 本章从误差传播理解数值稳定性。计算方法中的初始扰动或中间舍入误差
@@ -400,7 +742,7 @@
 
 \subsection{原则一　避免相近数相减}\label{ch01-sec04-sub-cancellation}
 
-当 \(x,y\) 很接近时，\cref{ch01-sec03-eq-sum}中差的绝对误差界仍由输入误差限之和控制，
+当 \(x,y\) 很接近时，\cref{ch01-sec03-eq-difference}中差的绝对误差界仍由输入误差限之和控制，
 但相对误差估计要除以很小的差值。结果可能丢失很多有效数字。
 
 \begin{example}[计算 \(\sqrt{1001}-\sqrt{1000}\)]\label{ch01-sec04-ex-square-root}
@@ -530,20 +872,29 @@
 倒推时 \(d_{n-1}=-d_n/n\)，故 \(|d_1|=|d_9|/9!\)。
 \end{proposition}
 \begin{proof}
-用近似递推式减去精确递推式，常数 \(1\) 抵消。顺推从 \(n=2\) 到 \(9\)
-逐次乘系数 \(-n\)，倒推则从 \(9\) 到 \(2\) 逐次乘 \(-1/n\)。
-最后取绝对值。若某步另有舍入量，在相应的误差递推式右端再加这一舍入量。
+把近似值和真值分别代入同一递推式，再相减，
+\[
+ \begin{aligned}
+ d_n&=(1-n\widehat E_{n-1})-(1-nE_{n-1})=-n d_{n-1},\\
+ d_{n-1}&=\frac{1-\widehat E_n}{n}-\frac{1-E_n}{n}=-\frac{d_n}{n}.
+ \end{aligned}
+\]
+于是 \(d_2=-2d_1,\ d_3=(-3)(-2)d_1\)，一直到
+\(d_9=(-9)(-8)\cdots(-2)d_1=9!d_1\)。
+反过来，\(d_8=-d_9/9,\ d_7=d_9/(9\cdot8)\)，最后 \(d_1=d_9/9!\)。
+两式取绝对值就得到所求的放大与缩小倍数。若某步另有舍入量，在相应的误差递推式右端再加这一舍入量。
 \end{proof}
 
 \begin{example}[同一组积分的顺推和倒推]\label{ch01-sec04-ex-recursion-table}
 顺推从 \(\widehat E_1=0.3679\) 开始，
 得到 \(E_2\) 的近似值 \(1-2(0.3679)=0.2642\)，
 再得 \(E_3\) 的近似值 \(1-3(0.2642)=0.2074\)。
-倒推时可以先求一个粗略的 \(E_9\)。按第 6 版的比较例，由
+倒推时可以先求一个粗略的 \(E_9\)。按第 6 版的比较例，在 \(0<x<1\) 上有
+\(\econst^{-1}x^9<x^9\econst^{x-1}<x^9\)，三项从 \(0\) 到 \(1\) 积分可得
 \[
  \frac{\econst^{-1}}{10}< E_9 < \frac{1}{10}
 \]
-取中点舍入后的 \(0.0684\) 启动。于是第一步为 \((1-0.0684)/9\approx0.1035\)，
+取区间中点 \((1+\econst^{-1})/20\approx0.0684\) 启动。于是第一步为 \((1-0.0684)/9\approx0.1035\)，
 继续倒推得\cref{ch01-sec04-tab-recursion}。
 
 \textup{\teacherdiff}\ 课堂还演示用梯形面积启动倒推。被积函数 \(x^9\econst^{x-1}\) 在两个端点的值为 \(0,1\)，
@@ -554,7 +905,7 @@
 
 \begin{table}[H]
 \centering
-\caption{从不同端点递推的积分近似值。表中数值按四位小数显示}
+\caption{从不同端点递推的积分近似值。倒推以 \(0.0684\) 启动，计算后统一显示四位小数}
 \label{ch01-sec04-tab-recursion}
 \begin{tabular}{@{}rcc@{\qquad}rcc@{}}
 \toprule
@@ -587,6 +938,10 @@
 \begin{examnote}
 \teacherexam
 \begin{itemize}
+  \item \textbf{12 月 14 日期末复习。} 绝对误差、绝对误差限、相对误差、相对误差限、有效数字这五个概念，题目给足数据的要会算。
+    给出函数和自变量误差，要会估计函数值误差。另要掌握算法稳定性的概念，复习五条设计原则的对应题目。
+    老师特别提醒看课件例题和书后作业，题型可能是填空，也可能是大题。
+    \sourcehint{据 12 月 14 日《数值分析期末复习重点与考试安排》第二段 35:28–37:44。}
   \item \textbf{两块范围。} 老师在第一章小结中把本章考试内容概括为
     误差的概念与计算、稳定计算方法的设计。误差概念包括绝对误差、相对误差及二者的误差限。
     误差题先明确近似值与给定的误差限，
@@ -627,11 +982,11 @@
 用途 & 公式与条件\\
 \midrule
 度量近似误差 & \(e=x^\ast-x\)，\(|e|\leq\varepsilon\)。
-相对误差为 \(e/x\)，小误差时可用 \(x^\ast\) 作近似分母。\\
+相对误差为 \(e/x\)，严格界见\cref{ch01-sec02-eq-relative-bound}。小误差时可用 \(x^\ast\) 作近似分母。\\
 判断有效数字 & 首位在 \(10^m\) 位时，用 \(\tfrac12\,10^{m-n+1}\) 检验 \(n\) 位是否有保证。\\
-函数误差估计 & \(e(f(x^\ast))\approx\sum_i\partial_i f(x^\ast)e_i\)。
+函数误差估计 & \(e_y\approx\sum_{i=1}^m\frac{\partial f}{\partial x_i}(X^\ast)e_i\)。
 一阶误差限用偏导数绝对值乘相应输入限后求和。一元相对误差的放大系数为
-\(\left|x^\ast f'(x^\ast)/f(x^\ast)\right|\)，见\cref{ch01-sec03-prop-differential}。\\
+\(\left|x^\ast f'(x^\ast)/f(x^\ast)\right|\)，见\cref{ch01-sec03-prop-univariate}。\\
 四则运算 & 和差的绝对误差限可取两输入限之和。积、商的一阶相对误差限可取两输入相对限之和。\\
 递推误差 & \(d_n=-nd_{n-1}\) 放大前步的初值误差，倒推系数为 \(-1/n\)。\\
 \bottomrule
@@ -667,7 +1022,7 @@
 \end{tabularx}
 \end{table}
 
-\Needspace{13\baselineskip}
+\ifprintmode\Needspace{26\baselineskip}\else\Needspace{13\baselineskip}\fi
 \section{教材与课程材料对应}\label{ch01-sec06-sources}
 \begin{table}[H]
 \centering
@@ -678,7 +1033,7 @@
 \midrule
 \cref{ch01-sec01-subject} & §1.1，书页 1–3 & 课件 1-1 第 6–29 张，9 月 15 日导论，手写第 1 页。\\
 \cref{ch01-sec02-errors} & §1.2.1–1.2.2，书页 3–5，§1.3.2 的病态概念 & 课件 1-2 第 1–21 张，9 月 15 日误差课，手写第 2–3 页。\\
-\cref{ch01-sec03-accuracy} & §1.2.2–1.2.3，书页 4–8 & 课件 1-2 第 22–50 张，9 月 17、22 日转写与 9 月 24 日讲评，手写第 3–5 页和补发笔记第一章。\\
+\cref{ch01-sec03-accuracy} & §1.2.2–1.2.3，书页 4–8 & 课件 1-2 第 22–50 张，9 月 17、22 日转写与 9 月 24 日讲评，手写第 3–5 页、补发笔记第一章及 12 月 14 日期末复习。\\
 \cref{ch01-sec04-stability} & §1.3，书页 8–12 的对应内容 & 9 月 17、22 日转写与 9 月 24 日试算回顾，手写第 6–8 页和补发笔记第一章。倒推初值比较例据第 6 版书页 9。\\
 \bottomrule
 \end{tabularx}

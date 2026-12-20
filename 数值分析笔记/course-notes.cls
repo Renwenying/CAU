@@ -43,10 +43,10 @@
 \AtBeginDocument{\special{pdf:minorversion 7}}
 
 \definecolor{BookBlue}{HTML}{244A5F}
-\definecolor{DefinitionBlue}{HTML}{2F5B78}
-\definecolor{DefinitionWash}{HTML}{F0F6FA}
-\definecolor{ResultGreen}{HTML}{38624D}
-\definecolor{ResultWash}{HTML}{F1F7F2}
+\definecolor{DefinitionGreen}{HTML}{38624D}
+\definecolor{DefinitionWash}{HTML}{F1F7F2}
+\definecolor{ResultBlue}{HTML}{2F5B78}
+\definecolor{ResultWash}{HTML}{F0F6FA}
 \definecolor{ExamplePurple}{HTML}{654C78}
 \definecolor{ExampleWash}{HTML}{F6F2F8}
 \definecolor{AttentionOrange}{HTML}{87501F}
@@ -74,8 +74,8 @@
   \colorlet{NoteAccent}{BookBlue}
   \colorlet{NoteSecondary}{BookBlue}
   \colorlet{NoteMuted}{SourceGray}
-  \colorlet{NoteDefinition}{DefinitionBlue}
-  \colorlet{NoteResult}{ResultGreen}
+  \colorlet{NoteDefinition}{DefinitionGreen}
+  \colorlet{NoteResult}{ResultBlue}
   \colorlet{NoteExample}{ExamplePurple}
   \colorlet{NoteAttention}{AttentionOrange}
   \colorlet{NoteFocus}{FocusRed}
