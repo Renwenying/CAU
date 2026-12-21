@@ -10,9 +10,16 @@ $ErrorActionPreference = 'Stop'
 $compiler = Get-Command -Name $XeLaTeX -CommandType Application -ErrorAction Stop
 $editions = if ($Edition -eq 'all') { @('color', 'print') } else { @($Edition) }
 $completedEditions = @()
+$savedTemp = $env:TEMP
+$savedTmp = $env:TMP
+$savedTmpDir = $env:TMPDIR
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    New-Item -ItemType Directory -Force -Path 'build' | Out-Null
+    # Keep compiler scratch files beside the project for this run only.
+    $scratch = (New-Item -ItemType Directory -Force -Path 'build/temp').FullName
+    $env:TEMP = $scratch
+    $env:TMP = $scratch
+    $env:TMPDIR = $scratch
     foreach ($currentEdition in $editions) {
         foreach ($currentPass in 1..$Passes) {
             & $compiler.Source '-halt-on-error' '-interaction=nonstopmode' '-file-line-error' '-recorder' '-output-directory=build' "main-$currentEdition.tex"
@@ -34,5 +41,8 @@ try {
         Copy-Item -LiteralPath "build/main-$currentEdition.pdf" -Destination "main-$currentEdition.pdf" -Force
     }
 } finally {
+    $env:TEMP = $savedTemp
+    $env:TMP = $savedTmp
+    $env:TMPDIR = $savedTmpDir
     Pop-Location
 }

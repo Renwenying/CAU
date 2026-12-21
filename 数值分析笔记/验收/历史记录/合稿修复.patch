@@ -1,0 +1,57 @@
+--- a/build.ps1
++++ b/build.ps1
+@@ -21,7 +21,7 @@
+             }
+         }
+         $log = Get-Content -LiteralPath "build/main-$currentEdition.log" -Raw -Encoding UTF8
+-        if ($log -match 'undefined references|Reference .+ undefined|multiply defined|Missing character:|LaTeX Error:|LaTeX Font Warning:|Overfull \\hbox|Label\(s\) may have changed') {
++        if ($log -match 'undefined references|Reference .+ undefined|multiply defined|Missing character:|LaTeX Error:|LaTeX Font Warning:|Overfull \\[hv]box|Label\(s\) may have changed') {
+             throw "Unresolved references, duplicate labels, missing glyphs, substituted fonts, overflow, or unstable labels: build/main-$currentEdition.log."
+         }
+         if (-not (Test-Path -LiteralPath "build/main-$currentEdition.pdf" -PathType Leaf)) {
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # 数值分析课程笔记
+ 
+-更新：2026-12-17。当前整理第一至第七章和第九章；第八章按用户确认不讲，保留原课程编号。教材沿已核定的李庆扬编《数值分析》第6版，清华大学出版社。第九章范围依据12月10日、14日原始转写、课件与手写，未系统讲的理论不因教材存在而扩写。
++更新：2026-12-18（全书合稿验收）。当前整理第一至第七章和第九章；第八章按用户确认不讲，保留原课程编号。教材沿已核定的李庆扬编《数值分析》第6版，清华大学出版社。第九章范围依据12月10日、14日原始转写、课件与手写，未系统讲的理论不因教材存在而扩写。
+ 
+ ## 文件与入口
+ 
+@@ -14,6 +14,7 @@
+ | figures/ | 五幅既有TikZ图，无外部照片依赖 |
+ | exam-information.tex | 12月14日全书考试说明与考务更新 |
+ | build.ps1 | XeLaTeX双版构建脚本 |
++| 合稿修复.patch | 本轮工程与文档修改的完整统一差异 |
+ | 课程大纲与考试信息.md | 当前范围、考试总表与明确标识的历史记录 |
+ | 第九章核查与材料对照.md、合稿验收.md | 本次三轮核查、要求打钩、编号及交付验收 |
+ | TODO-summary-final.md、TODO.md | 现行逐条定位与原有历史TODO记录 |
+@@ -33,7 +34,7 @@
+ .\build.ps1 -XeLaTeX 'D:\texlive2025-20250308\texlive\2025\bin\windows\xelatex.exe'
+ ```
+ 
+-默认每个入口编译三遍，创建build目录，所有请求版本都成功并通过日志检查后才更新根目录PDF。检查包括未定义引用、重复标签、缺字、字体替代、横向溢出、标签未稳定及预期PDF存在性。两份输出依次复制，不构成文件系统原子事务；PDF被查看器占用时应关闭后重试。
++默认每个入口编译三遍，创建build目录，所有请求版本都成功并通过日志检查后才更新根目录PDF。检查包括未定义引用、重复标签、缺字、字体替代、横向或纵向溢出、标签未稳定及预期PDF存在性。两份输出依次复制，不构成文件系统原子事务；PDF被查看器占用时应关闭后重试。
+ 
+ 不能运行PowerShell脚本时，依次执行以下完整顺序：
+ 
+@@ -61,7 +62,7 @@
+ 
+ 本轮两版各三遍编译通过：彩色129页、打印133页。未定义引用、重复标签、缺字、溢出及最终常规Warning均0；打印另有6处原章Underfull hbox提示（第一章5处、第五章1处），新增内容无此提示。日志另各有3条fontspec Info，实际字形及14种字体嵌入正常。
+ 
+-全书680个标签目标页核验通过，238组编号连续、两版一致；598个未使用标签保留。新章与考试模块18页／版已逐页渲染查看，打印全书133页灰度检查通过；尚未实物试印。原七章、共用类／导言／打印样式及TODO.md共11文件校验不变。
++全书680个标签实际目标页核验通过，238组编号连续、两版一致；598个未使用标签保留。彩色129页和打印133页均逐页渲染，与本轮验收前像素一致；打印全书灰度检查通过，另抽查章首页、定理、例题和考点页。尚未实物试印。全部TeX／类文件及原TODO.md共21个受保护文件SHA256不变。
+ 
+ 第九章两次课各两段转写接续，但未见对应独立新音频，不能认证逐秒无缺录；第七章12月7日独立转写仍缺。第七章三份补充例题原件现已在4页补充PDF找到，原件缺失不再是现行事实，尚需对入旧章。54处实际TODO全部保留；疑点不随编译通过消失。
+ 
+--- a/TODO-summary-final.md
++++ b/TODO-summary-final.md
+@@ -1,6 +1,6 @@
+ # 全书TODO汇总
+ 
+-2026-12-17。现行正文为第一至第七章及第九章，第八章不讲。实际todo宏54处：旧章48处、第九章5处、全书考试信息更新1处。以下逐条复制宏参数及源码定位，不将同一问题的多次出现静默合并。原TODO.md仍为历史记录，原样保留。
++2026-12-18合稿复核：以下宏参数及原有标注全部保留。现行正文为第一至第七章及第九章，第八章不讲。实际todo宏54处：旧章48处、第九章5处、全书考试信息更新1处。以下逐条复制宏参数及源码定位，不将同一问题的多次出现静默合并。原TODO.md仍为历史记录，原样保留。
+ 
+ ## 各章统计
+ 

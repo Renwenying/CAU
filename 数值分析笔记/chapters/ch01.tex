@@ -384,7 +384,7 @@
 \(0.5\,\mathrm{mm}=0.05\,\mathrm{cm}\)。面积 \(S=x^2\) 的近似值为
 \(S^\ast=5.13^2=26.3169\,\mathrm{cm}^2\)。一阶估计为
 \[
- \varepsilon(S^\ast)\approx 2(5.13)(0.05)=0.513\,\mathrm{cm}^2.
+ \widehat\varepsilon_S=2(5.13)(0.05)=0.513\,\mathrm{cm}^2.
 \]
 为什么是边长误差的 \(2x^\ast\) 倍？直接作差，
 \[
@@ -395,7 +395,7 @@
  |S^\ast-S|\le (0.513+0.05^2)\,\mathrm{cm}^2=0.5155\,\mathrm{cm}^2 .
 \]
 相对误差的一阶放大系数为 \(x^\ast(2x^\ast)/(x^\ast)^2=2\)。
-因此，面积的相对误差限约为边长的两倍，即 \(\widehat\varepsilon_r(S^\ast)=2(0.05/5.13)\approx1.95\%\)。
+取一阶估计，面积的相对误差限约为边长的两倍，即 \(\widehat\varepsilon_r(S^\ast)=2(0.05/5.13)\approx1.95\%\)。
 \end{example}
 
 \begin{proposition}[二元函数的误差估计]\label{ch01-sec03-prop-bivariate}
@@ -477,6 +477,25 @@
 用 \(e_i/x_i^\ast\approx e_r(x_i^\ast)\) 估计带符号量，用 \(|e_i/x_i^\ast|\le\widehat\varepsilon_r(x_i^\ast)\) 估计其大小，即得最后两式。
 \end{proof}
 \sourcehint{课件 1-2 第 29–34 张，9 月 17 日全微分讲解。余项及分母条件按第 6 版书页 4–7 补明。}
+
+\paragraph{怎样从一阶估计得到严格保证（补充推导）}
+设 \(f\) 在误差盒 \(B=\prod_{i=1}^m[x_i^\ast-\varepsilon_i,x_i^\ast+\varepsilon_i]\)
+的邻域内连续可微。把近似点和真值点沿直线连接，令
+\(z(t)=X^\ast-te,\ 0\le t\le1\)。由链式法则与微积分基本定理，
+\[
+ e_y=-\int_0^1\frac{\diff}{\diff t}f(z(t))\diff t
+ =\sum_{i=1}^m e_i\int_0^1
+ \frac{\partial f}{\partial x_i}(x_1^\ast-te_1,\ldots,x_m^\ast-te_m)\diff t .
+\]
+整条线段都在 \(B\) 内。设 \(M_i=\max_{Z\in B}|(\partial f/\partial x_i)(Z)|\)，则
+\[
+ |e_y|\le\sum_{i=1}^m M_i\varepsilon_i=:\varepsilon_y,\qquad
+ |e_r(y^\ast)|\le\frac{\varepsilon_y}{|y^\ast|-\varepsilon_y}
+ \quad (|y^\ast|>\varepsilon_y).
+\]
+最后一步用\cref{ch01-sec02-prop-relative}。把 \(M_i\) 换成单点的 \(|A_i|\) 通常只得到估计。
+例如 \(f(x)=x^2,\ x^\ast=0\) 时，一阶项为零，而 \(|x|\le\varepsilon_x\) 仍可使
+\(|e_y|=\varepsilon_x^2\)。这时可直接用平方恒等式得到更紧的界。
 
 \subsection{加减乘除的误差}\label{ch01-sec03-sub-operations}
 
@@ -662,7 +681,8 @@
 \end{example}
 
 \begin{example}[综合应用的作答格式]\label{ch01-sec03-ex-cosine}
-9 月 22 日讲评的历年题以 \(u=\cos y/x\) 为例。
+9 月 22 日讲评历年题，取 \(u=(\cos y)/x\)。开头口述为 \(\cos x\)，
+随后明确说要算 \(\cos y\)（第一章复习录音 17:37），并说明 \(0.871\) 用弧度，故依后文订正。
 录音可确认 \(x^\ast=1.30\)，\(\varepsilon_x=0.005\)，\(y^\ast=0.871\)，本题计算器设为弧度制。
 先算 \(u^\ast=\cos(0.871)/1.30\approx0.495432\)，再对 \(x,y\) 分别取偏导，
 \[
@@ -1052,7 +1072,7 @@
     同日讲到浮点表示的组成术语时说明这一处考试不考。导论谈到方程组规模时，
     老师提到考试手算题一般不超过四个未知量，相关计算在第五章。
   \item \textbf{考核记录。} 开课课件与手写《考核标准》均记期末闭卷 70 分、平时 30 分。
-    手写记录提醒百分数保留至小数点后两位。
+    课件 1-1 第 5 张把平时分分成书后作业 20 分和其他 10 分，手写第 1 页记为书后作业、论文、其他各 10 分。手写还提醒百分数保留至小数点后两位。
     \todo{待核对：两份材料对平时分细项的分配有差异；手写所记第一章 10–12 分待正式确认。}
 \end{itemize}
 \sourcehint{课件 1-1 第 5 张，9 月 15、17、22 日课堂转写，手写《考核标准》第 1 页。
@@ -1133,8 +1153,8 @@
 \midrule
 \cref{ch01-sec01-subject} & §1.1，书页 1–3 & 课件 1-1 第 6–29 张，9 月 15 日导论，手写第 1 页。\\
 \cref{ch01-sec02-errors} & §1.2.1–1.2.2，书页 3–5，§1.3.2 的病态概念 & 课件 1-2 第 1–21 张，9 月 15 日误差课，手写第 2–3 页。\\
-\cref{ch01-sec03-accuracy} & §1.2.2–1.2.3，书页 4–8 & 课件 1-2 第 22–50 张，9 月 17、22 日转写与 9 月 24 日讲评，手写第 3–5 页、补发笔记第一章及 12 月 14 日期末复习。\\
-\cref{ch01-sec04-stability} & §1.3，书页 8–12 的对应内容 & 9 月 17、22 日转写与 9 月 24 日试算回顾，手写第 6–8 页和补发笔记第一章。倒推初值比较例据第 6 版书页 9。\\
+\cref{ch01-sec03-accuracy} & §1.2.2–1.2.3，书页 4–8 & 课件 1-2 第 22–50 张，9 月 17、22 日转写与 9 月 24 日讲评，手写第 3–5 页及 12 月 14 日期末复习。\\
+\cref{ch01-sec04-stability} & §1.3，书页 8–12 的对应内容 & 9 月 17、22 日转写与 9 月 24 日试算回顾，手写第 6–8 页。倒推初值比较例据第 6 版书页 9。\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1146,5 +1166,5 @@
 积分递推中，课堂用 \(E_n\) 表示积分并从 \(E_1\) 起算。
 第 6 版书中用 \(I_n\) 表示同一积分，从 \(I_0\) 起算，
 并用 \(E_n\) 表示误差。笔记保留课堂积分记号，改以 \(d_n\) 表示带符号误差。
-该章课堂材料覆盖主要讲授时段，缺课补记对应第四章。
+旧稿另引“补发笔记第一章”，本次未找到能确认为该版本的独立原件。缺课补记见第四章。
 

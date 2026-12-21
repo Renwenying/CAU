@@ -491,6 +491,11 @@ $h(0+h^2)/2=h^3/2$，故 $R_1=-h^3/6$，正好对应 $f_y=0,B=2$。
 只有当 $y_j=y(x_j)$ 时，才可进一步等同于精确导数 $y'(x_j)$。
 下面第11、12题按课堂已明确的解题提示补齐展开计算，不伪称老师逐项写过以下全部系数。
 
+以下取足够小的正步长，第11题假定精确解为 $C^4$，第12题为 $C^5$，参数 $b$ 固定。
+隐式计算取精确新值附近的解，假设 $f$ 在该处连续可微且对第二个变量的偏导有界。
+下文的 $f_y(x_j,\eta)$ 表示 $\frac{\partial f}{\partial y}(x_j,\eta)$，
+其中 $\eta$ 介于精确新值和从精确旧值出发算出的新值之间。
+
 \begin{exercise}[隐式两步格式：教材第11题]\label{ch09-sec05-exercise-eleven}
 证明格式
 \begin{equation}\label{ch09-sec05-eq-exercise-eleven}
@@ -572,9 +577,14 @@ $h(0+h^2)/2=h^3/2$，故 $R_1=-h^3/6$，正好对应 $f_y=0,B=2$。
 \end{proof}
 \begin{noteattention}
 “用了几步就大概有几阶”只是课堂的直觉性说法，不能代替系数计算；此题本身就有两步三阶的特例。
-形式精度不自动给出整体收敛性或稳定性。本章未据该题补讲未授的多步法收敛理论。
+形式精度不自动给出整体收敛性或稳定性。
+\textbf{补充检验。}令 $b=-1$ 并取 $y'=0$，格式化为 $y_{n+2}-2y_{n+1}+y_n=0$。
+两组启动值相差 $e_0=0,e_1=\delta$ 时，差分 $e_{n+1}-e_n$ 恒为 $\delta$，故 $e_n=n\delta$。
+在 $nh=T$ 处若取 $\delta=h$，初始偏差趋零，末点偏差却为 $T$。这说明此特例不具零稳定性，
+即不能在固定时间区间上用与步长无关的常数控制初始误差的放大倍数。
 \end{noteattention}
 
+\Needspace{11\baselineskip}
 \section{变限积分转化为初值问题}\label{ch09-sec06-integrals}
 \begin{example}[课堂指定第4题：欧拉法计算积分]\label{ch09-sec06-ex-integral}
 教材题为求
@@ -612,7 +622,16 @@ $h(0+h^2)/2=h^3/2$，故 $R_1=-h^3/6$，正好对应 $f_y=0,B=2$。
  Y'(x)=g(b(x))b'(x)-g(a(x))a'(x).
 \end{equation}
 这正是课堂的“上限代入乘上限导数，减去下限代入乘下限导数”。
-被积函数还显含 $x$ 时，需另加对参数求偏导后的积分项；课堂末尾只作讨论，不将不清楚的题面重造为例题。
+若被积函数还显含 $x$，需另计它本身的变化。作为基础补充，设 $a,b$ 连续可微，
+$g(t,x)$ 与 $\partial g/\partial x$ 在覆盖积分范围的闭矩形上连续，则
+\[
+ \frac{\diff}{\diff x}\int_{a(x)}^{b(x)}g(t,x)\diff t
+ =g(b(x),x)b'(x)-g(a(x),x)a'(x)
+ +\int_{a(x)}^{b(x)}\frac{\partial g}{\partial x}(t,x)\diff t .
+\]
+取固定的 $c$，写成 $F(b(x),x)-F(a(x),x)$，其中 $F(u,x)=\int_c^u g(t,x)\diff t$。
+第一变量求导用微积分基本定理，第二变量求导时上下限固定，连续偏导保证可在积分号内求导。
+再对两项分别使用链式法则即得。
 \todo{待核对：12月14日首段50:25--51:49讨论同时变上下限并可得两个初值，但转写未完整读出修改后的积分限；不根据自动摘要把它改写为积分下限为1便有两个初值。}
 给两步格式启动值时，必须明确\textbf{两个不同节点的精确值或合适近似值}。
 
@@ -840,8 +859,13 @@ $|G|\le1$ 保证不放大，$|G|<1$ 才保证逐渐衰减。直接代入各格�
  y_{n+1}=y_{n-1}+\frac h3(f_{n-1}+4f_n+f_{n+1}).
 \]
 这正是第四章辛甫生公式作用于长度 $2h$ 的区间和被积函数 $y'$。
-精确代入余量的首项为 $-(2h)^5y^{(5)}(x_n)/2880=-h^5y^{(5)}(x_n)/90$，
-隐式分母 $1-hf_y/3$ 不改变该主项。若 $r=2$ 而只要求四阶，
+设 $y\in C^6$，在 $x_n$ 处展开，精确代入余量为
+\[
+ T_{n+1}=-\frac{(2h)^5}{2880}y^{(5)}(x_n)+O(h^6)
+ =-\frac{h^5}{90}y^{(5)}(x_n)+O(h^6).
+\]
+在前述光滑和小步长条件下，隐式分母 $1-hf_y(x_{n+1},\eta)/3$ 不改变该主项。
+若 $r=2$ 而只要求四阶，
 七个未知量只有五条匹配方程，尚须另加条件才能唯一选定格式。
 
 \section{本章小结、公式、考试要求与材料对应}\label{ch09-sec08-summary}
@@ -889,7 +913,7 @@ $|G|\le1$ 保证不放大，$|G|<1$ 才保证逐渐衰减。直接代入各格�
 \item 变限积分要同时写导数和已知初值；上下限带复合函数时乘上对应导数。
 \item 分量方程可以耦合，显式欧拉对整个向量同时使用旧值。
 \item 高阶降阶时保留所有初值，最后一行才代入原右端；不多设或少设一个变量。
-\item 不把未讲的稳定性课件、未布置习题或“可能”的题型提示冒充必考要求。
+\item 不把授课范围未确认的稳定性课件、未布置习题或“可能”的题型提示冒充必考要求。
 \end{enumerate}
 
 \subsection{考点与考试要求}\label{ch09-sec08-sub-exam}
@@ -912,8 +936,8 @@ $|G|\le1$ 保证不放大，$|G|<1$ 才保证逐渐衰减。直接代入各格�
 12月10日首段00:23说本章“会考十几分”，仅按当时课堂概述记录，不编造固定分值分配。
 本次更新中的全书考试范围及考场、答疑、课程论文安排，另见合稿末尾的“\nameref{exam-update-final}”。
 
+\Needspace{16\baselineskip}
 \subsection{术语表}\label{ch09-sec08-sub-terms}
-\Needspace{9\baselineskip}
 \begin{table}[H]
 \centering\caption{本章中英文术语对照}\label{ch09-sec08-tab-terms}
 \small\begin{tabularx}{\linewidth}{@{}l Y@{}}
@@ -931,8 +955,8 @@ $|G|\le1$ 保证不放大，$|G|<1$ 才保证逐渐衰减。直接代入各格�
 \end{tabularx}
 \end{table}
 
+\Needspace{21\baselineskip}
 \subsection{教材、课件对应与待核对清单}\label{ch09-sec08-sub-sources}
-\Needspace{10\baselineskip}
 \begin{table}[H]
 \centering\caption{本章材料对应与范围边界}\label{ch09-sec08-tab-sources}
 \small\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
