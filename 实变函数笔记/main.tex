@@ -1,0 +1,24 @@
+% !TeX program = xelatex
+\ifcsname ifprintmode\endcsname\else
+  \expandafter\newif\csname ifprintmode\endcsname
+\fi
+\documentclass[UTF8,a4paper,11pt,twoside,openany,fontset=fandol]{ctexbook}
+\input{preamble.tex}
+\renewcommand{\NotesTitle}{实变函数课程笔记}
+\renewcommand{\NotesCourseName}{实变函数}
+\renewcommand{\NotesTerm}{2026 年秋季学期 · 第一至五章}
+\renewcommand{\NotesTeacher}{课堂材料整理}
+\begin{document}
+\NotesFrontMatter{%
+本笔记依据课堂转写、课件、批注及手写笔记整理，
+以郑维行、王声望编《实变函数与泛函分析概要》第五版第一册核对标准表述。
+本版收录第一至五章，课堂记录截至2026年12月21日的傅里叶变换微分性质。课堂材料不能确认之处保留待核标记，
+教材补足与课堂原有内容分别说明。
+彩色版与黑白打印版共用正文，按入口文件切换。
+}
+\input{chapters/ch01.tex}
+\input{chapters/ch02.tex}
+\input{chapters/ch03.tex}
+\input{chapters/ch04.tex}
+\input{chapters/ch05.tex}
+\end{document}

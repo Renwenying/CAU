@@ -6,8 +6,10 @@ $build = Join-Path $project ('.optimization-figures-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $build | Out-Null
 $completed = $false
 
+$previousTemp, $previousTmp, $previousTmpDir = $env:TEMP, $env:TMP, $env:TMPDIR
 Push-Location -LiteralPath $project
 try {
+    $env:TEMP = $env:TMP = $env:TMPDIR = $build
     foreach ($name in $figures) {
         xelatex -interaction=nonstopmode -halt-on-error -file-line-error "-output-directory=$build" "figures/$name.tex" | Select-Object -Last 6
         if ($LASTEXITCODE -ne 0) {
@@ -22,6 +24,7 @@ try {
     $completed = $true
 }
 finally {
+    $env:TEMP, $env:TMP, $env:TMPDIR = $previousTemp, $previousTmp, $previousTmpDir
     Pop-Location
     if ($completed) {
         $projectResolved = (Resolve-Path -LiteralPath $project).Path

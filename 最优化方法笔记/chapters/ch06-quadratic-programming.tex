@@ -18,7 +18,7 @@
 
 \subsection*{课堂顺序说明}
 12 月 4 日课堂前段结束第五章，约 10 分 51 秒起讲二次规划模型，随后通过板书推导直接消去法，再讲拉格朗日乘子法、教材例 6.2.2 及课件最后的练习。
-本章无独立缺课时段；课程缺课补记位于第三章。主要材料为第六章批注课件第 1--10 页、12 月 4 日转写以及教材纸面第 184--192 页中对应内容。第 11 页为空白。
+【缺课补记】12 月 4 日有授课转写，二次规划部分可据当日后半段复原。主要材料为第六章批注课件第 1--10 页、12 月 4 日转写以及教材纸面第 184--192 页中对应内容。第 11 页为空白。
 
 \section{二次规划的模型与性质}\label{ch06-sec01-model}
 \begin{definition}[二次规划]\label{ch06-sec01-def-qp}
@@ -161,6 +161,13 @@
  \end{aligned}
 \end{equation}
 原板书先收集四个二次项，两个交叉块带负号，再提示类似整理一次项。这里把由 $b$ 产生的一次项也按教材补齐；否则 $\widehat g$ 一般不正确。
+具体地，批注第 7 页方框只圈出了 $g^\T x$ 的贡献。由 $x_B^\T=b^\T A_B^{-1}-x_N^\T A_N A_B^{-1}$，另有
+\[
+ \underbrace{c^\T G_{BB}D x_N}_{\text{基本变量的平方项产生}}
+ +\underbrace{c^\T G_{BN} x_N}_{\text{两个交叉块合并产生}}
+ =x_N^\T(D^\T G_{BB}+G_{NB})c .
+\]
+例如下文的\cref{ch06-sec02-ex-textbook}中，原线性部分代入后为 $-24+8t$，二次部分又贡献 $(-18-6+3)t=-21t$，两者合并才得到 $-13t$。
 \begin{keyidea}{老师强调}
 求 $\widehat q$ 的极小点，只需要 $\widehat G$ 与 $\widehat g$，因为
 $\grad\widehat q(x_N)=\widehat Gx_N+\widehat g$ 中不包含常数 $\widehat c$。常数项可以不整理；若题目要求最优目标值，仍须代回原函数计算。
@@ -199,9 +206,24 @@ $\widehat G\succ0$ 等价于对所有非零的可行方向 $d\in\ker A^\T$ 有 $
 若 $\widehat G\succ0$，则 $\widehat q$ 是正定二次函数，令梯度为零得到唯一全局极小点。再由 \cref{ch06-sec02-eq-elimination} 回代得到原变量。
 \end{proof}
 
+\textbf{自学补充：消去哪一组变量会影响判断吗？} 换一组零空间基 $\widetilde Z$，有 $\widetilde Z=ZT$，其中 $T$ 可逆。因而
+\[
+ v^\T\widetilde Z^\T G\widetilde Zv=(Tv)^\T\widehat G(Tv).
+\]
+非零 $v$ 与非零 $Tv$ 一一对应，正定性的结论与选基无关。若换特解 $x_p'=x_p+Zh$，同一点写作 $x_p'+Z(y-h)$。因此特解只改变自由坐标的原点，不会改变最优点。
+
 \Needspace{6\baselineskip}
 \begin{remark}[半正定和不定的情形]\label{ch06-sec02-rem-semidefinite}
-教材第 185--186 页进一步说明：若 $\widehat G\succeq0$ 但奇异，$\widehat Gy=-\widehat g$ 相容时驻点为全局极小点，解一般不唯一；若不相容，则沿某个零曲率方向线性项使目标无下界。若 $\widehat G$ 有负特征值，沿对应方向的二次项使目标趋于 $-\infty$。
+把教材第 185--186 页的分类写成可检验的条件。对任意自由坐标 $y$ 和方向 $v$，展开得
+\[
+ \widehat q(y+tv)-\widehat q(y)=
+ t v^\T(\widehat Gy+\widehat g)+\tfrac12t^2v^\T\widehat Gv .
+\]
+若某个方向的二次项为负，令 $t\to+\infty$ 即得目标无下界。剩下看 $\widehat G\succeq0$ 但奇异的情形。
+\begin{enumerate}
+\item 若 $\widehat Gy_0=-\widehat g$ 有解，取 $y=y_0$，右端只剩非负二次项。取等号恰当位移在 $\ker\widehat G$ 中，故全部最优坐标为 $y_0+\ker\widehat G$，有无穷多解。
+\item 若无解，因实对称矩阵的列空间是其零空间的正交补，必有 $v\in\ker\widehat G$ 使 $v^\T\widehat g\ne0$。必要时换成 $-v$ 使内积为负。上式只剩严格下降的一次项，故目标仍无下界。
+\end{enumerate}
 这是本章曲率判断的数学边界，不将教材未展讲的广义逆求解公式作为课堂算法另行展开。
 \end{remark}
 
@@ -267,6 +289,16 @@ $d^\T Gd=d^\T A\mu=0$。由 $d=Zy$ 与 $Z^\T GZ\succ0$ 得 $y=0$，从而 $d=0$�
 再由 $A\mu=0$ 及 $A$ 列满秩得到 $\mu=0$。故齐次系统只有零解，$K$ 非奇异。
 \end{proof}
 
+\textbf{为什么两种解法会给出同一个点？} 从 $Gx+g=A\lambda$ 左乘 $Z^\T$，由 $A^\T Z=0$ 消去乘子，再代入 $x=x_p+Zy$，得
+\[
+ 0=Z^\T(Gx_p+g)+Z^\T GZy=\widehat g+\widehat G y .
+\]
+反过来，若约化方程成立，$Gx+g$ 与 $\ker A^\T$ 正交，故属于 $\operatorname{range} A$，可恢复乘子。由于 $A$ 列满秩，解 $(A^\T A)\lambda=A^\T(Gx+g)$ 可唯一恢复它。手算中直接挑选独立的行通常更简便。
+
+\begin{noteattention}
+\textbf{补充反例。} 方程组非奇异只说明驻点唯一。令 $q(x)=(x_1^2-x_2^2)/2$，约束 $x_1=0$。驻点方程为 $x_1-\lambda=0,\ -x_2=0,\ x_1=0$，只有零解，但沿可行线 $q(0,t)=-t^2/2$ 无下界。必须另查可行方向上的曲率。
+\end{noteattention}
+
 \begin{theorem}[KKT 点的全局最优性]\label{ch06-sec02-thm-sufficient}
 若 $(x^\ast,\lambda^\ast)$ 满足 \cref{ch06-sec02-eq-kkt}，则对任意可行点 $x=x^\ast+d$，
 \begin{equation}\label{ch06-sec02-eq-difference}
@@ -323,7 +355,7 @@ $\lambda^\ast=A_B^{-1}(g_B+G_{BB}x_B^\ast+G_{BN}x_N^\ast)$。
  A^\T=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix},\
  b=\begin{pmatrix}3\\0\end{pmatrix}.
 \]
-注意两条约束的系数分别构成 $A$ 的两列。直接检查 $G$ 的顺序主子式为 $6,26,83$，均为正，所以 $G\succ0$，可行域上的极小点唯一。
+注意两条约束的系数分别构成 $A$ 的两列。第二条约束右端按课件第 9 页取 $0$，这也与课堂列方程及最终回代一致。直接检查 $G$ 的顺序主子式为 $6,26,83$，均为正，所以 $G\succ0$，可行域上的极小点唯一。
 \end{example}
 
 \textbf{方法一：拉格朗日乘子法（课堂先讲）。}
@@ -415,7 +447,7 @@ $-2t+4t-2+2t=0$。所以 $t=\frac12$，代回得
 \]
 选 $Z=(-2,1,1)^\T$，有 $A^\T Z=0$，且
 $Z^\T GZ=8-2-2=4>0$，因此根据 \cref{ch06-sec02-thm-sufficient}，所得点是唯一全局极小点。
-直接验证 $A^\T x^\ast=b$ 及 $Gx^\ast=(-2,-3,-1)^\T=A\lambda^\ast$。
+代回两组方程，有 $A^\T x^\ast=b$ 及 $Gx^\ast=(-2,-3,-1)^\T=A\lambda^\ast$。令 $h=t-1/2$，任意可行点可写成 $x^\ast+hZ$。由\cref{ch06-sec02-eq-difference}，目标增量恰为 $2h^2$。这与消去法把 $2t^2-2t-1$ 配方为 $2(t-1/2)^2-3/2$ 完全一致。
 
 \begin{noteattention}
 本练习中 $G=\operatorname{diag}(2,-2,-2)$ 是不定矩阵，然而约束把可以移动的方向限制在一维零空间内，约化矩阵为正数 $4$。判断等式约束二次规划的解是否最优，应关注可行方向的曲率，而不是机械地要求整个 $G$ 正定。
@@ -423,6 +455,12 @@ $Z^\T GZ=8-2-2=4>0$，因此根据 \cref{ch06-sec02-thm-sufficient}，所得点�
 \end{noteattention}
 
 \section{本章复习}\label{ch06-sec03-review}
+\subsection*{本章重点}
+把约束写成 $A^\T x=b$，用特解定位可行集，用零空间描述允许的位移。直接消去和乘子法都要求可行方向上的一阶变化为零。
+\subsection*{本章难点}
+读出 $G$ 时平方项系数要乘二，混合项填到对称位置。先检验可行性和驻点式，再检查约化曲率。原矩阵不定时，可行方向上的曲率仍可能全为正。
+\subsection*{考点与考试要求}
+12 月 4 日课堂要求会用直接消去法与拉格朗日乘子法，允许直接写分块方程。消去法不必另求乘子。第 10 页练习不提交，教材 §6.3 未讲。
 \subsection{本章小结}\label{ch06-sec03-sub-summary}
 本章考虑的二次规划具有常海塞矩阵和线性可行域。直接消去法用约束消掉基本变量，将问题变成关于自由变量的二次极小化；拉格朗日乘子法则保留全部变量，用约束法向空间刻画驻点。两法在数学上等价。
 等式约束下，真正控制目标变化的是 $Z^\T GZ$，而不是原空间中所有方向的曲率。这也是课堂末尾不定二次目标例题的关键。
@@ -460,6 +498,8 @@ $Z^\T GZ=8-2-2=4>0$，因此根据 \cref{ch06-sec02-thm-sufficient}，所得点�
 \end{enumerate}
 
 \subsection{术语表}\label{ch06-sec03-sub-terms}
+特解决定平移，零空间基决定自由坐标。约化海塞矩阵刻画沿可行位移的曲率。乘子把目标梯度表示为各约束法向量的线性组合。
+
 \begin{table}[H]
 \centering
 \caption{本章主要术语}\label{ch06-tab-terms}

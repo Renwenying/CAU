@@ -4,8 +4,10 @@ $build = Join-Path $project ('.optimization-notes-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $build | Out-Null
 $completed = $false
 
+$previousTemp, $previousTmp, $previousTmpDir = $env:TEMP, $env:TMP, $env:TMPDIR
 Push-Location -LiteralPath $project
 try {
+    $env:TEMP = $env:TMP = $env:TMPDIR = $build
     foreach ($mode in 'color', 'print') {
         $entry = "main-$mode"
         $log = Join-Path $build "$entry.log"
@@ -33,6 +35,7 @@ try {
     $completed = $true
 }
 finally {
+    $env:TEMP, $env:TMP, $env:TMPDIR = $previousTemp, $previousTmp, $previousTmpDir
     Pop-Location
     if ($completed) {
         $projectResolved = (Resolve-Path -LiteralPath $project).Path
